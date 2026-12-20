@@ -1,0 +1,62 @@
+{
+	"name": "@avances/portal",
+	"version": "0.0.1",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "tsx scripts/local-config.ts dev && vite dev",
+		"build": "wrangler types --check && vite build",
+		"preview": "tsx scripts/local-config.ts preview --port 4173",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "wrangler types --check && pnpm paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check:watch": "pnpm paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"gen": "wrangler types",
+		"test": "pnpm paraglide && svelte-kit sync && vitest --run",
+		"test:e2e": "playwright test",
+		"test:a11y": "tsx e2e/lighthouse.ts",
+		"capturas": "tsx e2e/capturas.ts",
+		"demo:local": "tsx e2e/demo-data.ts",
+		"db:generate": "drizzle-kit generate",
+		"db:studio": "drizzle-kit studio",
+		"paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --emit-ts-declarations",
+		"auth:schema": "auth generate --config src/lib/server/auth/cli-config.ts --output src/lib/server/db/auth-schema.ts --yes && prettier --write src/lib/server/db/auth-schema.ts",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local",
+		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+		"db:seed:local": "tsx scripts/seed-local.ts",
+		"ci:deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+	},
+	"dependencies": {
+		"@avances/core": "workspace:*",
+		"@better-auth/drizzle-adapter": "1.7.30",
+		"better-auth": "1.7.30",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@avances/cli": "workspace:*",
+		"@inlang/paraglide-js": "3.5.0",
+		"@playwright/test": "1.65.2",
+		"@sveltejs/adapter-cloudflare": "9.0.1",
+		"@sveltejs/kit": "3.5.0",
+		"@sveltejs/vite-plugin-svelte": "7.3.3",
+		"@tailwindcss/vite": "4.3.5",
+		"@types/node": "24.19.4",
+		"auth": "1.7.30",
+		"drizzle-kit": "0.31.11",
+		"drizzle-orm": "0.45.4",
+		"lighthouse": "13.7.0",
+		"puppeteer-core": "26.0.0",
+		"svelte": "5.60.2",
+		"svelte-check": "4.7.9",
+		"tailwindcss": "4.3.5",
+		"tsx": "4.23.15",
+		"typescript": "6.0.3",
+		"vite": "8.4.1",
+		"vitest": "5.1.2",
+		"wrangler": "4.171.1"
+	}
+}

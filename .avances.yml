@@ -1,0 +1,44 @@
+# El portal reporta su propio avance (ver docs/contexto/especificacion-tecnica.md §2).
+# v1 mínima: 001 a 005 (004 básica, 005 sin página /admin). v1.1: 006 y 007. Mejoras: 008 en adelante (T93).
+proyecto: avances
+estado: activo
+etapas:
+  - nombre: Base
+    specs:
+      - id: 001-base
+        titulo: Fundación técnica del portal
+        tecnico: true
+  - nombre: Acceso
+    specs:
+      - id: 002-acceso
+        titulo: Entrada con código por correo y aislamiento entre proyectos
+  - nombre: Datos
+    specs:
+      - id: 003-ingesta
+        titulo: Recepción del avance desde los repositorios de cada proyecto
+  - nombre: Portal
+    specs:
+      - id: 004-portal
+        titulo: Vista del avance para el cliente
+  - nombre: Administración
+    specs:
+      - id: 005-admin
+        titulo: Alta de clientes, proyectos, invitaciones y tokens por línea de comandos
+  - nombre: Versión 1.1
+    specs:
+      - id: 006-detalle-cliente
+        titulo: Pendientes del cliente, avisos de cambios y detalle de tareas
+      - id: 007-admin-web
+        titulo: Página de administración
+  - nombre: Mejoras
+    specs:
+      - id: 008-ayuda-admin
+        titulo: Ayuda en las pantallas de administración
+      - id: 009-conexion-github
+        titulo: Conexión del repositorio con GitHub en pocos pasos
+      - id: 010-nombre-licencia
+        titulo: Nombre propio y licencia del software para publicarlo
+      - id: 011-reporte-cliente
+        titulo: El portal se lee como un reporte de avance, con historial e impresión
+      - id: 012-admin-guiada
+        titulo: Administración más sencilla, con alta en tres pasos y avisos de lo que falta

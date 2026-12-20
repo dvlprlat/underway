@@ -1,0 +1,40 @@
+{
+	"name": "underway",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"packageManager": "pnpm@12.26.0",
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"dev": "pnpm --filter @avances/portal dev",
+		"build": "pnpm --filter @avances/portal build",
+		"check": "pnpm -r --workspace-concurrency=1 check",
+		"test": "pnpm -r --workspace-concurrency=1 test",
+		"test:e2e": "pnpm --filter @avances/portal test:e2e",
+		"test:a11y": "pnpm --filter @avances/portal test:a11y",
+		"demo:local": "pnpm --filter @avances/portal demo:local",
+		"lint": "prettier --check . && node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js .",
+		"format": "prettier --write .",
+		"db:generate": "pnpm --filter @avances/portal db:generate",
+		"db:migrate:local": "pnpm --filter @avances/portal db:migrate:local",
+		"db:migrate:remote": "pnpm --filter @avances/portal db:migrate:remote",
+		"db:seed:local": "pnpm --filter @avances/portal db:seed:local",
+		"ci:deploy": "pnpm --filter @avances/portal ci:deploy",
+		"bundle": "pnpm --filter @avances/cli bundle"
+	},
+	"devDependencies": {
+		"@eslint/js": "10.0.1",
+		"@types/node": "24.19.4",
+		"eslint": "10.16.0",
+		"eslint-config-prettier": "10.1.9",
+		"eslint-plugin-svelte": "3.24.1",
+		"globals": "17.15.0",
+		"prettier": "3.10.2",
+		"prettier-plugin-svelte": "4.2.0",
+		"prettier-plugin-tailwindcss": "0.8.1",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.74.0"
+	}
+}

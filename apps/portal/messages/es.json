@@ -1,0 +1,880 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"email_otp_subject": "Tu código de acceso: {code}",
+	"email_otp_heading": "Tu código de acceso",
+	"email_otp_body": "Escribe este código en la pantalla de entrada del portal. Vence en {minutes} minutos y solo sirve una vez.",
+	"email_otp_ignore": "Si no pediste este código, puedes ignorar este correo: nadie puede entrar sin él.",
+	"email_invite_subject": "Te invitaron a ver el avance de {project}",
+	"email_invite_heading": "Te invitaron a ver el avance de {project}",
+	"email_invite_body": "Ya puedes ver el avance del proyecto {project} de {client}.",
+	"email_invite_how": "Para entrar, abre el portal y escribe tu correo: te enviaremos un código de un solo uso. No necesitas contraseña.",
+	"email_invite_button": "Entrar al portal",
+	"email_invite_link_help": "Si el botón no funciona, copia esta dirección en tu navegador: {url}",
+	"email_footer": "Este correo lo envió {portal}.",
+	"page_title": "{page} · {portal}",
+	"admin_error_not_found": "No encontrado. Revisa AVANCES_ADMIN_TOKEN y AVANCES_URL.",
+	"admin_error_method_not_allowed": "Esa operación no acepta este método.",
+	"admin_error_payload_too_large": "La petición pesa demasiado.",
+	"admin_error_invalid_body": "Los datos enviados no son válidos.",
+	"admin_error_invalid_email": "El correo no tiene un formato válido.",
+	"admin_error_client_exists": "Ya existe un cliente con ese identificador.",
+	"admin_error_project_exists": "Ya existe un proyecto con ese identificador.",
+	"admin_error_client_not_found": "El cliente no existe.",
+	"admin_error_project_not_found": "El proyecto no existe.",
+	"admin_error_member_not_found": "Esa persona no es miembro del proyecto.",
+	"admin_error_user_not_found": "No hay ninguna cuenta con ese correo.",
+	"admin_error_token_not_found": "No hay ningún token con ese identificador.",
+	"admin_error_spec_state_not_found": "No había avance guardado para ese spec en ese proyecto.",
+	"admin_error_internal_error": "Error interno del portal. Vuelve a intentarlo.",
+	"admin_error_repo_not_available": "Ese repo ya no está disponible para la App. Pulsa «Actualizar lista».",
+	"admin_error_repo_already_connected": "Ese repo ya está conectado a otro proyecto.",
+	"admin_error_project_already_connected": "Este proyecto ya tiene un repo conectado. Desconéctalo primero.",
+	"admin_error_github_not_configured": "La App de GitHub no está configurada en este portal.",
+	"admin_error_client_name_exists": "Ya tienes un cliente llamado {name}. Elígelo en «Uno que ya tengo».",
+	"admin_error_project_name_exists": "{client} ya tiene un proyecto llamado {name}.",
+	"admin_error_slug_unusable_name": "De este nombre no sale una dirección. Escríbela con letras sin acento, números y guiones, por ejemplo tienda-en-linea.",
+	"admin_error_slug_unusable_manual": "Usa solo minúsculas sin acento, números y guiones. Puedes usar {suggestion}.",
+	"admin_error_slug_taken": "Esa dirección ya está ocupada. Puedes usar {suggestion}.",
+	"admin_error_slug_locked": "La dirección ya no se puede cambiar: el repo o alguna persona ya la usa.",
+	"admin_error_member_already_entered": "{email} ya entró; no hace falta otra invitación.",
+	"admin_error_invite_person_limit": "Ya le enviamos otra invitación hace poco. Podrás repetirla a las {time}.",
+	"admin_error_invite_admin_limit": "Llegaste a 30 invitaciones en una hora. Podrás enviar más a las {time}.",
+	"admin_title": "Administración",
+	"admin_title_error": "Error: {title}",
+	"admin_nav_projects": "Proyectos",
+	"admin_nav_admins": "Administradores",
+	"admin_notice_no_access_title": "El portal ya no puede leer el repo",
+	"admin_notice_no_access_detail": "Tu cliente sigue viendo el avance anterior.",
+	"admin_notice_no_access_action": "Ver cómo resolverlo",
+	"admin_notice_read_failed_title": "La última lectura del repo falló",
+	"admin_notice_read_failed_detail": "Tu cliente sigue viendo el avance anterior.",
+	"admin_notice_read_failed_action": "Ver el error",
+	"admin_notice_no_source_title": "Falta conectar el repo",
+	"admin_notice_no_source_detail": "Sin él no llega el avance.",
+	"admin_notice_no_source_detail_with_progress": "Ya no llega avance nuevo.",
+	"admin_notice_no_source_action": "Conectar el repo",
+	"admin_notice_no_progress_title": "El repo aún no envía avance",
+	"admin_notice_no_progress_detail": "Revisa que tenga su archivo .avances.yml.",
+	"admin_notice_no_progress_action": "Ver qué falta",
+	"admin_notice_no_people_title": "Falta invitar al cliente",
+	"admin_notice_no_people_detail": "Nadie tiene acceso todavía.",
+	"admin_notice_no_people_action": "Invitar",
+	"admin_notice_not_entered_title": "El cliente aún no ha entrado",
+	"admin_notice_not_entered_detail_one": "Su invitación es de hace {days} días.",
+	"admin_notice_not_entered_detail_many": "La primera invitación es de hace {days} días.",
+	"admin_notice_not_entered_action_many": "Ver personas",
+	"admin_summary_progress_heading": "Avance: {percent}%, {done} de {total} tareas",
+	"admin_summary_progress_heading_plain": "Avance",
+	"admin_summary_progress_no_tasks": "Avance: sin tareas planeadas todavía",
+	"admin_summary_empty_body": "Todavía no llega ningún avance. Aparece en cuanto el repo esté conectado y tenga su archivo .avances.yml.",
+	"admin_summary_condensed_counts": "{inProgress} en desarrollo. Además: {done} terminadas y {pending} por empezar.",
+	"admin_summary_condensed_link": "Ver las {total} partes",
+	"admin_summary_repo_heading": "Repositorio",
+	"admin_summary_repo_none": "Sin conectar",
+	"admin_summary_repo_ok": "Conectado. Última lectura: {when}, sin errores.",
+	"admin_summary_repo_never": "Conectado. Todavía no hay una lectura correcta.",
+	"admin_summary_repo_error": "Conectado. La última lectura falló ({when}).",
+	"admin_summary_repo_no_access": "Sin acceso. Revísalo en Repositorio.",
+	"admin_summary_repo_keys": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} llave de envío vigente.",
+				"countPlural=other": "{countText} llaves de envío vigentes."
+			}
+		}
+	],
+	"admin_summary_repo_keys_note": "Sin repo conectado por la App.",
+	"admin_summary_people_heading": "Personas",
+	"admin_summary_people_empty": "Nadie tiene acceso todavía",
+	"admin_summary_person_entered": "Ya entró.",
+	"admin_summary_person_pending_days": [
+		{
+			"declarations": ["input days", "input daysText", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Aún no entra. Invitación de hace {daysText} día.",
+				"daysPlural=other": "Aún no entra. Invitación de hace {daysText} días."
+			}
+		}
+	],
+	"admin_summary_person_pending_today": "Aún no entra. Invitación de hoy.",
+	"admin_summary_invite_more": "Invitar a alguien más",
+	"admin_project_tab_title": "{project}, {tab}",
+	"admin_project_tabs_label": "Secciones del proyecto",
+	"admin_project_tab_summary": "Resumen",
+	"admin_project_tab_people": "Personas",
+	"admin_project_tab_repo": "Repositorio",
+	"admin_project_tab_settings": "Ajustes",
+	"admin_when_today": "Hoy, {time}",
+	"admin_when_yesterday": "Ayer, {time}",
+	"admin_when_days": "Hace {days} días",
+	"admin_when_never": "Nunca",
+	"admin_field_slug": "Usa solo minúsculas, números y guiones simples, hasta 64 caracteres.",
+	"admin_field_name": "Escribe un nombre de 1 a 120 caracteres, en una sola línea.",
+	"admin_field_email": "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+	"admin_field_status": "Elige un estado válido: activo o terminado.",
+	"admin_home_page_title": "Administración",
+	"admin_home_attention_heading": "Necesitan tu atención",
+	"admin_home_uptodate_heading": "Al corriente",
+	"admin_home_finished_heading": "Terminados",
+	"admin_home_all_clear": "Nada pendiente: todos tus proyectos activos están al corriente.",
+	"admin_home_empty_heading": "Crea tu primer proyecto",
+	"admin_home_empty_body": "Son tres pasos: el cliente y el nombre, el repo donde se trabaja y la invitación. Puedes dejar los dos últimos para después.",
+	"admin_home_no_progress_yet": "Sin avance todavía",
+	"admin_home_no_tasks_yet": "Sin tareas todavía",
+	"admin_home_finished_on": "Terminado el {date}",
+	"admin_home_finished_label": "Terminado",
+	"admin_home_finished_empty": "No hay proyectos terminados.",
+	"admin_home_more_notices": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "y {countText} aviso más",
+				"countPlural=other": "y {countText} avisos más"
+			}
+		}
+	],
+	"admin_home_people_access": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} persona con acceso",
+				"countPlural=other": "{countText} personas con acceso"
+			}
+		}
+	],
+	"admin_home_show_finished": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ver {countText} proyecto terminado",
+				"countPlural=other": "Ver {countText} proyectos terminados"
+			}
+		}
+	],
+	"admin_home_hide_finished": "Ocultar proyectos terminados",
+	"admin_clients_title": "Clientes",
+	"admin_clients_meta": "Identificador: {slug} · Alta: {date}",
+	"admin_clients_name_label": "Nombre del cliente",
+	"admin_clients_no_projects_inline": "Sin proyectos.",
+	"admin_clients_create_one": "Crear uno",
+	"admin_clients_rename_help_none": "Se cambia en sus próximos proyectos y correos.",
+	"admin_clients_rename_help_projects": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Se cambia en su proyecto y en los próximos correos.",
+				"countPlural=other": "Se cambia en sus {countText} proyectos y en los próximos correos."
+			}
+		}
+	],
+	"admin_clients_add_without_project": "Agregar un cliente sin proyecto",
+	"admin_clients_custom_slug_toggle": "Elegir el identificador a mano",
+	"admin_slug_label": "Identificador",
+	"admin_clients_empty": "Todavía no hay clientes. Empieza por crear uno.",
+	"admin_new_client_submit": "Crear cliente",
+	"admin_client_created_ok": "Cliente {name} creado.",
+	"admin_new_project_heading": "Nuevo proyecto",
+	"admin_step_list_label": "Pasos para crear el proyecto",
+	"admin_step_state_done": "Completado",
+	"admin_step_state_current": "Paso actual",
+	"admin_step_state_pending": "Pendiente",
+	"admin_onboarding_step1_title": "Cliente y nombre",
+	"admin_onboarding_step2_title": "Conecta el repo",
+	"admin_onboarding_step2_pending": "Cada cambio que subas actualizará el avance solo.",
+	"admin_onboarding_step3_title": "Invita a tu cliente",
+	"admin_onboarding_step3_pending": "Recibe un correo y entra con un código, sin contraseña.",
+	"admin_onboarding_client_existing": "Uno que ya tengo",
+	"admin_onboarding_client_new": "Uno nuevo",
+	"admin_onboarding_client_new_label": "Nombre del cliente nuevo",
+	"admin_onboarding_project_name_help": "Es lo que verá tu cliente. Puedes cambiarlo cuando quieras.",
+	"admin_onboarding_choose_slug": "Elegir la dirección",
+	"admin_onboarding_slug_help": "Si la dejas vacía, se crea a partir del nombre. Va en el enlace de tu cliente y en el repo.",
+	"admin_onboarding_create_submit": "Crear y seguir",
+	"admin_onboarding_privacy_note": "Nadie más lo ve hasta que invites a alguien.",
+	"admin_onboarding_error_lead": "No se creó nada todavía.",
+	"admin_onboarding_error_body": "Corrige lo marcado y vuelve a intentarlo.",
+	"admin_onboarding_client_not_found": "Ese cliente ya no existe. Elige otro o crea uno nuevo.",
+	"admin_onboarding_open_existing_project": "Abrir ese proyecto",
+	"admin_onboarding_resumed_notice": "Este proyecto ya existía sin terminar de configurar; seguimos desde aquí.",
+	"admin_onboarding_resumed_ignored_slug": "Este proyecto ya existía con la dirección {slug} (no se usó «{ignored}»); seguimos desde aquí.",
+	"admin_onboarding_resumed_change_slug": "Cambiar la dirección",
+	"admin_onboarding_step1_summary": "de {client}",
+	"admin_onboarding_step1_slug_line": "Dirección: {url}.",
+	"admin_onboarding_step1_slug_from_name": "Se creó a partir del nombre.",
+	"admin_onboarding_step1_change": "Cambiar",
+	"admin_onboarding_step1_edit_slug_help": "Puedes cambiarla hasta que conectes el repo o invites a alguien.",
+	"admin_onboarding_step1_save_submit": "Guardar y seguir",
+	"admin_onboarding_connect_submit": "Conectar y seguir",
+	"admin_onboarding_next_step": "Seguir",
+	"admin_onboarding_do_later": "Hacerlo después",
+	"admin_onboarding_step2_done_parts": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Conectado. Se leyó {countText} parte.",
+				"countPlural=other": "Conectado. Se leyeron {countText} partes."
+			}
+		}
+	],
+	"admin_onboarding_step2_done_connected": "Conectado.",
+	"admin_onboarding_step2_done_key": "Llave de envío creada.",
+	"admin_onboarding_step2_done_key_detail": "El repo enviará su avance con esa llave.",
+	"admin_onboarding_step2_missing": "Todavía falta conectar el repo.",
+	"admin_onboarding_step2_connect_now": "Conectar ahora",
+	"admin_onboarding_step2_error_pending": "Conectado, pero hay un error al leerlo.",
+	"admin_onboarding_step2_fix_now": "Revisar",
+	"admin_onboarding_invite_label": "Correo de tu cliente",
+	"admin_onboarding_invite_help": "Solo verá este proyecto.",
+	"admin_onboarding_done_title": "Tu proyecto está listo",
+	"admin_onboarding_step3_done_detail": "Le enviamos la invitación por correo.",
+	"admin_onboarding_step3_invite_more": "Invitar a alguien más",
+	"admin_onboarding_step3_missing": "Todavía falta invitar a tu cliente.",
+	"admin_onboarding_step3_invite_now": "Invitar ahora",
+	"admin_onboarding_go_to_project": "Ir al proyecto",
+	"admin_onboarding_continue": "Continuar el alta",
+	"admin_new_project_client_label": "Cliente",
+	"admin_view_as_client": "Ver como cliente",
+	"admin_people_heading": "Tienen acceso",
+	"admin_people_badge_admin": "Administra el portal",
+	"admin_people_status_entered": "Ya entró. Invitación del {date}.",
+	"admin_people_status_pending": "Aún no entra. Invitación del {date}.",
+	"admin_people_invite_heading": "Invitar a alguien",
+	"admin_people_invite_submit": "Enviar invitación",
+	"admin_invite_placeholder": "nombre@empresa.com",
+	"admin_members_empty": "Nadie tiene acceso todavía.",
+	"admin_invite_email_label": "Correo electrónico",
+	"admin_invite_ok": "Enviamos la invitación a {email}.",
+	"admin_invite_notify_failed": "{email} ya tiene acceso, pero no pudimos enviar el correo. Pídele que entre en {origin}/login.",
+	"admin_invite_already_member": "{email} ya tenía acceso; no enviamos otro correo.",
+	"admin_invite_resend_button": "Volver a invitar",
+	"admin_invite_resent": "Enviamos otra vez la invitación a {email}.",
+	"admin_invite_resend_failed": "No pudimos enviar el correo. Vuelve a intentarlo en un momento.",
+	"admin_repo_connect_heading": "Conecta el repo",
+	"admin_repo_connect_subtitle": "Cada cambio que subas actualizará el avance solo.",
+	"admin_keys_disclosure_summary": "Enviar el avance sin la App de GitHub",
+	"admin_keys_heading": "Llave de envío",
+	"admin_keys_intro": "El repo manda su avance con una llave (token) guardada en GitHub. Úsala si no puedes instalar la App.",
+	"admin_keys_failure_note": "Si un envío falla, el error se ve en GitHub, en la pestaña Actions del repo; aquí no aparece.",
+	"admin_keys_rotate_note": "Genera otra, guárdala en GitHub y después revoca la anterior.",
+	"admin_keys_generate": "Generar llave",
+	"admin_keys_generate_another": "Generar otra llave",
+	"admin_keys_status_active": "Vigente. Creada: {created}. {lastUsed}.",
+	"admin_keys_last_used": "Último uso: {when}",
+	"admin_keys_never_used": "Nunca usada",
+	"admin_keys_status_revoked": "Revocada el {date}. Creada: {created}. {lastUsed}.",
+	"admin_keys_steps_summary": "Pasos para preparar el repo",
+	"admin_keys_two_paths": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Este proyecto recibe avance por dos caminos: la App de GitHub y {countText} llave de envío vigente. Si el repo ya no usa el workflow, revoca la llave abajo.",
+				"countPlural=other": "Este proyecto recibe avance por dos caminos: la App de GitHub y {countText} llaves de envío vigentes. Si el repo ya no usa el workflow, revoca las llaves abajo."
+			}
+		}
+	],
+	"admin_token_generated_ok": "Token nuevo generado.",
+	"admin_token_reveal_title": "Llave nueva para {project}",
+	"admin_token_reveal_copy_warning": "Copia esta llave ahora. No se vuelve a mostrar.",
+	"admin_token_reveal_secret_help": "Guárdala en el repo como secreto AVANCES_TOKEN: Settings, Secrets and variables, Actions.",
+	"admin_token_reveal_other_active_none": "Este proyecto no tiene otras llaves vigentes.",
+	"admin_token_reveal_other_active": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Este proyecto tiene {countText} llave vigente más. Cuando el repo use la nueva, revoca las que ya no sirvan.",
+				"countPlural=other": "Este proyecto tiene {countText} llaves vigentes más. Cuando el repo use la nueva, revoca las que ya no sirvan."
+			}
+		}
+	],
+	"admin_token_reveal_reload_note": "Si recargas esta página se puede generar otra.",
+	"admin_confirm_cancel": "Cancelar",
+	"admin_member_remove": "Quitar",
+	"admin_member_remove_confirm_title": "Quitar a {email}",
+	"admin_member_remove_confirm_consequence": "Dejará de ver {project} desde su siguiente visita. Su cuenta no se borra y puedes volver a invitar a esta persona.",
+	"admin_member_remove_confirm_submit": "Sí, quitar",
+	"admin_member_removed_ok": "Quitaste a {email}. Su cuenta sigue existiendo.",
+	"admin_token_revoke": "Revocar",
+	"admin_token_revoke_confirm_title": "Revocar la llave {prefix}…",
+	"admin_token_revoke_confirm_consequence": "El repo que la use ya no podrá enviar avance.",
+	"admin_token_revoke_confirm_last_active": "El repo que la use ya no podrá enviar avance. Es la única vigente: los envíos fallarán hasta que guardes otra en el repo.",
+	"admin_token_revoke_confirm_submit": "Sí, revocar",
+	"admin_token_revoked_ok": "Llave {prefix}… revocada.",
+	"admin_token_already_revoked": "Esa llave ya estaba revocada.",
+	"admin_settings_name_heading": "Nombre",
+	"admin_settings_name_label": "Nombre del proyecto",
+	"admin_settings_slug_heading": "Dirección",
+	"admin_settings_slug_label": "Dirección del proyecto",
+	"admin_settings_slug_editable_help": "Se puede cambiar mientras nadie la use: sin repo, sin llaves, sin personas y sin avance.",
+	"admin_settings_slug_locked_help": "Ya no se puede cambiar: el repo o tu cliente la usan.",
+	"admin_settings_slug_submit": "Guardar dirección",
+	"admin_slug_unchanged": "La dirección ya era esa; no hubo cambios.",
+	"admin_settings_client_heading": "Cliente",
+	"admin_settings_client_rename_link": "Cambiar el nombre del cliente",
+	"admin_settings_finish_heading": "Terminar el proyecto",
+	"admin_settings_finish_body": "Tu cliente verá «Terminado» y la fecha de hoy. El avance se sigue recibiendo y puedes reabrirlo.",
+	"admin_settings_finished_heading": "Proyecto terminado",
+	"admin_settings_finished_body": "Terminado el {date}. El avance se sigue recibiendo y puedes reabrirlo.",
+	"admin_settings_finished_body_nodate": "Marcado como terminado. El avance se sigue recibiendo y puedes reabrirlo.",
+	"admin_settings_specs_summary": "Borrar el avance guardado de una parte",
+	"admin_settings_specs_intro": "Úsalo si borraste la rama de una parte sin integrarla y tu cliente sigue viendo su avance. No toca el repo.",
+	"admin_settings_spec_meta": "{specId}, {status}, {tasks}, {when}",
+	"admin_settings_spec_meta_branch": "{specId}, {status}, rama {branch}, {tasks}, {when}",
+	"admin_settings_spec_delete": "Borrar avance",
+	"admin_rename_toggle": "Cambiar nombre",
+	"admin_sr_person": "a {email}",
+	"admin_sr_key": "llave {prefix}…",
+	"admin_sr_spec": "de {title}",
+	"admin_sr_client": "de {name}",
+	"admin_rename_submit": "Guardar nombre",
+	"admin_rename_ok": "Nombre cambiado: antes {previous}.",
+	"admin_rename_unchanged": "El nombre ya era ese; no hubo cambios.",
+	"admin_project_mark_finished": "Marcar como terminado",
+	"admin_project_reopen": "Reabrir",
+	"admin_project_marked_finished": "Proyecto marcado como terminado.",
+	"admin_project_reopened": "Proyecto reabierto.",
+	"admin_project_status_unchanged": "El proyecto ya tenía ese estado; no hubo cambios.",
+	"admin_specs_empty": "Todavía no llega avance de ningún spec.",
+	"admin_spec_tasks": "{done} de {total} tareas",
+	"admin_spec_reset_confirm_title": "Borrar el avance de {specId}",
+	"admin_spec_reset_confirm_consequence": "Tu cliente verá esta parte como «Por iniciar» hasta que el repo la vuelva a enviar. No toca el repo.",
+	"admin_spec_reset_confirm_submit": "Sí, borrar",
+	"admin_spec_reset_ok": "Se borró el avance guardado de {specId}. Volverá con el siguiente envío del repo.",
+	"admin_admins_heading": "Administradores",
+	"admin_admins_intro": "Ven todos los proyectos y entran a esta sección.",
+	"admin_admins_your_account": "Tu cuenta",
+	"admin_admins_entered": "Ya entró",
+	"admin_admins_pending": "Aún no entra",
+	"admin_admins_cli_toggle": "Agregar o quitar a alguien",
+	"admin_admins_cli_note": "Por seguridad se hace desde la terminal, en el repo del portal y con la llave maestra en",
+	"admin_admins_cli_variable": "AVANCES_ADMIN_TOKEN",
+	"admin_admins_cli_command": "AVANCES_URL={origin} node templates/avances.mjs admin usuario admin --email <correo>",
+	"admin_admins_cli_remove_before": "Agrega",
+	"admin_admins_cli_flag": "--quitar",
+	"admin_admins_cli_remove_after": "para quitar el permiso.",
+	"admin_help_client_slug": "Lo usa la terminal en --cliente. No se puede cambiar.",
+	"admin_help_name": "Es lo que ve tu cliente.",
+	"admin_help_invite_email": "Recibe un correo y entra con un código, sin contraseña. Solo ve este proyecto.",
+	"admin_repo_picker_legend": "Elige dónde se trabaja este proyecto",
+	"admin_repo_picker_required": "Elige un repo.",
+	"admin_repo_picker_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ver otro {countText} repo",
+				"countPlural=other": "Ver otros {countText} repos"
+			}
+		}
+	],
+	"admin_repo_not_listed_summary": "No veo mi repo",
+	"admin_repo_empty_heading": "Dale acceso a un repo",
+	"admin_repo_empty_body": "Todavía no hay repos libres para elegir.",
+	"admin_repo_empty_step_1_before": "En GitHub,",
+	"admin_repo_empty_step_1_link": "dale acceso al repo a la App del portal",
+	"admin_repo_empty_step_1_after": ". Lo puede hacer quien administre ese repo.",
+	"admin_repo_empty_step_2": "Vuelve aquí y actualiza la lista.",
+	"admin_repo_status_connected_read": "Conectado. Última lectura: {when}, rama {branch}, commit {commit}.",
+	"admin_repo_status_connected_ok": "Conectado. Última lectura correcta: {when}, rama {branch}, commit {commit}.",
+	"admin_repo_status_connected_never": "Conectado. Todavía no hay una lectura correcta.",
+	"admin_repo_reread_short": "Volver a leer",
+	"admin_repo_error_heading_at": "La última lectura falló ({when}).",
+	"admin_repo_error_heading": "La última lectura falló.",
+	"admin_repo_error_wizard_missing": "El repo quedó conectado, pero le falta un archivo.",
+	"admin_repo_error_wizard_failed": "El repo quedó conectado, pero la primera lectura falló.",
+	"admin_repo_error_missing_after": "Al subirlo, el avance llega solo.",
+	"admin_repo_error_example_summary": "Ver un archivo de ejemplo",
+	"admin_repo_error_keep_client": "Mientras tanto, tu cliente sigue viendo el avance anterior.",
+	"admin_github_connect": "Conectar",
+	"admin_github_refresh": "Actualizar lista",
+	"admin_github_refreshed": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Lista actualizada: {countText} repo disponible.",
+				"countPlural=other": "Lista actualizada: {countText} repos disponibles."
+			}
+		}
+	],
+	"admin_github_connected": "Conectado a {repo}.",
+	"admin_github_read_ok": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Lectura correcta: {countText} spec actualizado.",
+				"countPlural=other": "Lectura correcta: {countText} specs actualizados."
+			}
+		}
+	],
+	"admin_github_disconnect": "Desconectar",
+	"admin_github_confirm_disconnect_title": "Desconectar {repo}",
+	"admin_github_confirm_disconnect_consequence": "Dejará de llegar avance nuevo. Tu cliente sigue viendo lo que ya se guardó.",
+	"admin_github_confirm_disconnect_yes": "Sí, desconectar",
+	"admin_github_disconnected": "Repo desconectado. El avance guardado se conserva.",
+	"admin_github_error_owner_changed": "El repo cambió de cuenta en GitHub. Si es correcto, desconéctalo y vuelve a conectarlo.",
+	"admin_github_error_config_missing": "Falta el archivo .avances.yml en la raíz del repo. Créalo con esta línea y tus etapas:",
+	"admin_github_error_config_invalid": "El archivo .avances.yml tiene errores. Corrígelos y sube el cambio:",
+	"admin_github_error_coverage_missing": "Estas carpetas de specs/ no están en .avances.yml. Agrégalas a una etapa y sube el cambio:",
+	"admin_github_error_project_mismatch": ".avances.yml dice otro proyecto. Cambia la línea para que quede así:",
+	"admin_github_error_unknown_spec": "El avance trae partes que no están en .avances.yml. Agrégalas y sube el cambio:",
+	"admin_github_error_limits_exceeded": "El repo pasa los límites del portal (500 specs, 10 000 tareas por spec):",
+	"admin_github_error_limits_background": "El repo tiene más de 150 specs y la lectura completa no cabe en el aviso de GitHub. Pulsa «Volver a leer todo».",
+	"admin_github_error_tree_truncated": "La carpeta specs/ es demasiado grande para leerla.",
+	"admin_github_error_file_too_large": "Un archivo pasa de 1 MB:",
+	"admin_github_error_unsupported_entry": "Estas entradas del repo son enlaces simbólicos o submódulos y la App no puede leerlas:",
+	"admin_github_error_no_access": "La App ya no tiene permiso para leer el repo. Devuélvele el acceso en GitHub y la conexión vuelve sola.",
+	"admin_github_error_github_unavailable": "GitHub no respondió a tiempo. Se intentará con tu siguiente cambio, o pulsa «Volver a leer».",
+	"admin_github_error_github_rate_limited": "GitHub pidió esperar un rato. Se intentará con tu siguiente cambio, o pulsa «Volver a leer».",
+	"admin_github_error_app_misconfigured": "La App de GitHub no está bien configurada en el portal (llave o identificador). Revisa la guía de instalación.",
+	"admin_github_error_timeout": "La lectura no terminó. Se intentará con tu siguiente cambio, o pulsa «Volver a leer».",
+	"admin_github_error_internal_error": "Falló el portal. Se intentará con tu siguiente cambio, o pulsa «Volver a leer».",
+	"admin_guide_step_files": "Copia los tres archivos de la carpeta templates/ del repo del portal a estas rutas del repo del proyecto:",
+	"admin_guide_file_cli": "templates/avances.mjs → .github/avances.mjs",
+	"admin_guide_file_workflow": "templates/github-workflow.yml → .github/workflows/avances.yml",
+	"admin_guide_file_config": "templates/avances.yml → .avances.yml",
+	"admin_guide_step_config": "En .avances.yml escribe esta línea y agrega una entrada por cada carpeta de specs/. Si falta alguna, el envío falla a propósito, para que nada se quede fuera.",
+	"admin_guide_config_line": "proyecto: {slug}",
+	"admin_guide_step_token": "Genera un token en la sección «Tokens de ingesta» de esta página y guárdalo en GitHub como secreto AVANCES_TOKEN (Settings → Secrets and variables → Actions → New repository secret).",
+	"admin_guide_step_first_push": "Haz el primer envío completo: en GitHub, Actions → avances → Run workflow, marca «all» y ejecútalo. Desde ahí, cada push envía solo lo que cambió.",
+	"admin_guide_more": "Más detalle en templates/README.md del repo del portal.",
+	"login_title": "Entrar",
+	"login_intro": "Escribe tu correo y te enviaremos un código para entrar. No necesitas contraseña.",
+	"login_email_label": "Correo electrónico",
+	"login_email_submit": "Enviar código",
+	"login_email_invalid": "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+	"login_code_title": "Escribe tu código",
+	"login_code_sent": "Te enviamos un código de 6 dígitos a {email}.",
+	"login_code_help": "Vence en 10 minutos. Si no lo ves en unos momentos, revisa tu carpeta de spam o pide otro.",
+	"login_code_label": "Código de 6 dígitos",
+	"login_code_submit": "Entrar",
+	"login_code_resend": "Pedir otro código",
+	"login_code_other_email": "Usar otro correo",
+	"logout": "Cerrar sesión",
+	"login_code_invalid": "El código no es válido. Puede estar mal escrito, haber vencido (dura 10 minutos) o haber agotado sus 3 intentos. Revísalo o pide uno nuevo.",
+	"login_rate_limited": "Hiciste demasiadas solicitudes en poco tiempo. Espera un momento y vuelve a intentarlo. Si ya tienes un código vigente, puedes escribirlo aquí.",
+	"error_404_title": "No encontramos esta página",
+	"error_404_body": "La dirección no existe o no tienes acceso a ella. Si crees que es un error, pide acceso a quien te invitó.",
+	"error_503_title": "Servicio no disponible",
+	"error_503_body": "No pudimos cargar tu sesión. Intenta de nuevo en un momento.",
+	"error_generic_title": "Algo salió mal",
+	"error_generic_body": "Ocurrió un error inesperado. Intenta de nuevo en un momento.",
+	"error_home_link": "Ir al inicio",
+	"project_client": "Cliente: {client}",
+	"project_status_active": "Activo",
+	"project_status_finished": "Terminado",
+	"project_status_finished_on": "Terminado · {date}",
+	"project_spec_status_not_started": "Por iniciar",
+	"project_spec_status_defining": "En definición",
+	"project_spec_status_planned": "Planeado",
+	"project_spec_status_in_progress": "En desarrollo",
+	"project_spec_status_done": "Terminado",
+	"home_title": "Tus proyectos",
+	"home_empty_title": "Todavía no tienes proyectos",
+	"home_empty_body": "Tu correo aún no tiene acceso a ningún proyecto. Pide acceso a quien te invitó.",
+	"report_nav_label": "Navegación principal",
+	"report_projects_link": "Tus proyectos",
+	"report_print_short": "Imprimir",
+	"report_print_full_suffix": "completo",
+	"report_parts_heading": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "La {countText} parte del proyecto:",
+				"countPlural=other": "Las {countText} partes del proyecto:"
+			}
+		}
+	],
+	"report_parts_done": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} terminada",
+				"countPlural=other": "{countText} terminadas"
+			}
+		}
+	],
+	"report_parts_in_progress": "{countText} en desarrollo",
+	"report_parts_pending": "{countText} por empezar",
+	"report_parts_bar_label": "{done}, {inProgress}, {pending}",
+	"report_tabs_label": "Secciones del reporte",
+	"report_tab_summary": "Resumen",
+	"report_tab_stages": "Etapas",
+	"report_tab_history": "Historial",
+	"report_header_updated": "{client}. Actualizado el {date}, {time}",
+	"report_header_finished": "{client}. Terminado el {date}",
+	"report_header_finished_nodate": "{client}. Terminado",
+	"report_tasks_count": "{done} de {total} tareas",
+	"report_tasks_count_with_pending": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input pending",
+				"input pendingText",
+				"local pendingPlural = pending: plural"
+			],
+			"selectors": ["pendingPlural"],
+			"match": {
+				"pendingPlural=one": "{done} de {total} tareas, sin contar {pendingText} parte por empezar",
+				"pendingPlural=other": "{done} de {total} tareas, sin contar {pendingText} partes por empezar"
+			}
+		}
+	],
+	"report_no_tasks": "Sin tareas planeadas todavía",
+	"report_percent_note": "El porcentaje cuenta las tareas terminadas de las partes en desarrollo o terminadas. Puede bajar si se agregan tareas.",
+	"report_empty_title": "Todavía no hay avance publicado",
+	"report_empty_body": "El avance de este proyecto aparecerá aquí en cuanto el equipo lo envíe desde su repositorio.",
+	"report_fact_next_date": "Próxima fecha",
+	"report_fact_next_date_value": "{stage}, {date}",
+	"report_fact_next_date_overdue": "{stage}, {date} (ya pasó)",
+	"report_fact_next_date_unscheduled": "Por definir",
+	"report_fact_next_date_all_done": "Todas las etapas están terminadas",
+	"report_fact_recent_label": "Últimos 7 días",
+	"report_fact_recent_since_label": "Desde el {date}",
+	"report_fact_scope_label": "Alcance, últimos 7 días",
+	"report_fact_scope_since_label": "Alcance, desde el {date}",
+	"report_fact_no_history": "Sin registro todavía",
+	"report_fact_unavailable": "No disponible por ahora",
+	"report_fact_finished_none": "Ninguna tarea terminada",
+	"report_fact_finished_count": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} tarea terminada",
+				"countPlural=other": "{countText} tareas terminadas"
+			}
+		}
+	],
+	"report_fact_unfinished_suffix": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{base} y {countText} terminada menos",
+				"countPlural=other": "{base} y {countText} terminadas menos"
+			}
+		}
+	],
+	"report_fact_scope_none": "Sin cambios",
+	"report_fact_scope_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} tarea más",
+				"countPlural=other": "{countText} tareas más"
+			}
+		}
+	],
+	"report_fact_scope_fewer": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} tarea menos",
+				"countPlural=other": "{countText} tareas menos"
+			}
+		}
+	],
+	"report_fact_scope_both": [
+		{
+			"declarations": [
+				"input more",
+				"input moreText",
+				"input fewerText",
+				"local morePlural = more: plural"
+			],
+			"selectors": ["morePlural"],
+			"match": {
+				"morePlural=one": "{moreText} tarea más y {fewerText} menos",
+				"morePlural=other": "{moreText} tareas más y {fewerText} menos"
+			}
+		}
+	],
+	"report_pending_heading": "Pendiente de tu parte",
+	"report_pending_since": "desde el {date}",
+	"report_pending_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ver el {countText} restante",
+				"countPlural=other": "Ver los {countText} restantes"
+			}
+		}
+	],
+	"report_working_heading": "En qué estamos trabajando",
+	"report_working_empty": "Ninguna parte está en desarrollo por ahora.",
+	"report_working_count": "{done} de {total}",
+	"report_working_more": "Ver las {countText} partes en desarrollo",
+	"report_stages_heading": "Etapas del proyecto",
+	"report_stages_title": "{project}: Etapas",
+	"report_stage_parts_count": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} parte",
+				"countPlural=other": "{countText} partes"
+			}
+		}
+	],
+	"report_stage_finished_month": "Terminada en {monthYear}",
+	"report_stage_finished": "Terminada",
+	"report_stage_date_unscheduled": "Fecha por definir",
+	"report_stage_date_adjusted": "{date}, antes {before}",
+	"report_stage_date_removed": "Sin fecha, antes {before}",
+	"report_stage_meta": "{datePart} · {parts}",
+	"report_stage_status_done": "Terminado",
+	"report_stage_status_in_progress": "En desarrollo",
+	"report_stage_status_not_started": "Por empezar",
+	"report_part_status_not_started": "Por iniciar",
+	"report_part_status_defining": "En definición",
+	"report_part_status_planned": "Planeado",
+	"report_part_status_in_progress": "En desarrollo",
+	"report_part_status_done": "Terminado",
+	"report_technical_tag": "Técnico",
+	"report_technical_note": "Técnico: partes técnicas del proyecto, no cambian lo que ves, pero lo hacen posible. Sus tareas cuentan en el porcentaje.",
+	"report_part_tasks_toggle": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ver la tarea",
+				"countPlural=other": "Ver las {countText} tareas"
+			}
+		}
+	],
+	"report_part_tasks_toggle_of": "de {title}",
+	"report_task_done": "Hecha",
+	"report_task_pending": "Pendiente",
+	"report_history_chart_heading": "Avance por semana",
+	"report_history_chart_aria": "Avance por semana, del {from} al {to}: de {start}% a {end}%",
+	"report_history_chart_aria_plain": "Avance por semana, del {from} al {to}",
+	"report_history_drops_heading": "Por qué bajó",
+	"report_history_drop_line": "Semana del {week}: bajó de {from}% a {to}%. {causes}.",
+	"report_history_drop_line_plain": "Semana del {week}: bajó de {from}% a {to}%.",
+	"report_history_cause_stage_started": [
+		{
+			"declarations": [
+				"input stage",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Empezó {stage}, con {countText} tarea",
+				"countPlural=other": "Empezó {stage}, con {countText} tareas"
+			}
+		}
+	],
+	"report_history_cause_stage_more": [
+		{
+			"declarations": [
+				"input stage",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{stage}: {countText} tarea más",
+				"countPlural=other": "{stage}: {countText} tareas más"
+			}
+		}
+	],
+	"report_history_cause_multiple_more": [
+		{
+			"declarations": [
+				"input count",
+				"input countText",
+				"input parts",
+				"input partsText",
+				"local countPlural = count: plural",
+				"local partsPlural = parts: plural"
+			],
+			"selectors": ["countPlural", "partsPlural"],
+			"match": {
+				"countPlural=one, partsPlural=one": "{countText} tarea más en {partsText} parte",
+				"countPlural=one, partsPlural=other": "{countText} tarea más en {partsText} partes",
+				"countPlural=other, partsPlural=one": "{countText} tareas más en {partsText} parte",
+				"countPlural=other, partsPlural=other": "{countText} tareas más en {partsText} partes"
+			}
+		}
+	],
+	"report_history_cause_unfinished": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} tarea terminada menos",
+				"countPlural=other": "{countText} tareas terminadas menos"
+			}
+		}
+	],
+	"report_history_table_toggle": "Ver los datos en una tabla",
+	"report_history_table_caption": "Avance por semana en tabla",
+	"report_history_table_col_week": "Semana",
+	"report_history_table_col_percent": "Porcentaje",
+	"report_history_table_col_done": "Tareas terminadas",
+	"report_history_table_col_total": "Total",
+	"report_history_table_no_percent": "Sin tareas",
+	"report_history_changes_heading": "Cambios",
+	"report_history_changes_empty": "Sin cambios registrados todavía.",
+	"report_history_week_heading": "Semana del {date}",
+	"report_history_more_changes": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ver el {countText} cambio anterior",
+				"countPlural=other": "Ver los {countText} cambios anteriores"
+			}
+		}
+	],
+	"report_change_added": "{part}: se agregó al plan",
+	"report_change_added_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: se agregó al plan, con {countText} tarea",
+				"countPlural=other": "{part}: se agregó al plan, con {countText} tareas"
+			}
+		}
+	],
+	"report_change_removed": "{part}: se quitó del plan",
+	"report_change_removed_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: se quitó del plan, tenía {countText} tarea",
+				"countPlural=other": "{part}: se quitó del plan, tenía {countText} tareas"
+			}
+		}
+	],
+	"report_change_started": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: empezó, con {countText} tarea",
+				"countPlural=other": "{part}: empezó, con {countText} tareas"
+			}
+		}
+	],
+	"report_change_finished": "{part}: se terminó",
+	"report_change_finished_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: se terminó, con {countText} tarea",
+				"countPlural=other": "{part}: se terminó, con {countText} tareas"
+			}
+		}
+	],
+	"report_change_reopened": "{part}: volvió a desarrollo",
+	"report_change_stopped": "{part}: volvió a quedar por empezar",
+	"report_change_more": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} tarea más",
+				"countPlural=other": "{part}: {countText} tareas más"
+			}
+		}
+	],
+	"report_change_fewer": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} tarea menos",
+				"countPlural=other": "{part}: {countText} tareas menos"
+			}
+		}
+	],
+	"report_change_undone": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} tarea terminada menos",
+				"countPlural=other": "{part}: {countText} tareas terminadas menos"
+			}
+		}
+	],
+	"report_change_date_moved": "{stage}: la fecha pasó del {from} al {to}",
+	"report_change_date_removed": "{stage}: ya no tiene fecha (antes, {from})",
+	"report_history_title": "{project}: Historial",
+	"report_history_short": "Hay registro desde el {date}. La gráfica aparece a partir de la segunda semana.",
+	"report_history_unavailable": "El historial no está disponible por ahora. El resto del reporte está al día.",
+	"report_print_title": "{project}: Imprimir",
+	"report_print_button": "Imprimir o guardar como PDF",
+	"report_print_fallback": "Para imprimir, usa la opción Imprimir de tu navegador.",
+	"report_print_back": "Volver al reporte",
+	"report_home_pending_parts": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} parte por empezar",
+				"countPlural=other": "{countText} partes por empezar"
+			}
+		}
+	],
+	"report_home_note": "El porcentaje cuenta las tareas terminadas de las partes en desarrollo o terminadas."
+}

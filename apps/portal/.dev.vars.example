@@ -1,0 +1,30 @@
+# Secretos locales del portal. Copia este archivo a .dev.vars (ignorado por git) y llena los valores.
+# En producción se cargan con `wrangler secret put <NOMBRE>`.
+
+# Genera uno con: openssl rand -base64 32
+BETTER_AUTH_SECRET=
+# Llave de administración para `underway admin`. Genera una con: openssl rand -base64 32.
+# En local, el comando necesita además AVANCES_URL=http://localhost:5173 (variable de tu terminal).
+# En producción es el secreto ADMIN_TOKEN del Worker (quickstart §2 y §4).
+ADMIN_TOKEN=
+
+# En local se sobreescribe el origen público de wrangler.jsonc (https://avances.astel.mx) para que
+# Better Auth emita la cookie de sesión sin `Secure` y el navegador la acepte en http (research R5).
+PUBLIC_ORIGIN=http://localhost:5173
+
+# App de GitHub (spec 009, opcional). Sin las cuatro piezas, la sección "Repositorio de GitHub" no
+# aparece y /api/github/webhook responde 404. Guía: docs/guias/github-app.md.
+# Las dos primeras no son secretas (también están en `vars` de wrangler.jsonc); las dos últimas SÍ:
+# nunca van al repo, a un issue ni a un chat. `pnpm dev` y `preview` generan wrangler.local.jsonc
+# para que wrangler no las descarte (T129).
+# GITHUB_APP_CLIENT_ID=
+# GITHUB_APP_SLUG=
+# GITHUB_APP_PRIVATE_KEY=
+# GITHUB_WEBHOOK_SECRET=
+
+# Marca de la instancia (spec 011, opcional). Sin estos valores, el portal usa "Underway" y su ícono.
+# En producción se cargan una vez con `wrangler secret put` (T153). Tope: 60 caracteres para el nombre
+# y 5 KB para cada SVG (deben empezar con `<svg`).
+# BRAND_NAME=
+# BRAND_LOGO_SVG=
+# BRAND_ICON_SVG=

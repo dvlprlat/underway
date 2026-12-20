@@ -1,0 +1,148 @@
+# Underway
+
+[![CI](https://github.com/dvlprlat/underway/actions/workflows/ci.yml/badge.svg)](https://github.com/dvlprlat/underway/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Node 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![pnpm 12](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+
+Portal donde tus clientes ven el avance real de su proyecto, a partir de los specs de
+[GitHub Spec Kit](https://github.com/github/spec-kit).
+
+## Sobre este repo
+
+Underway se desarrolla en un repo privado, el de la instancia de Astel (`avances.astel.mx`), y aquí se
+publica cada versión como una copia de su rama `main`. Por eso este repo no trae el historial de commits
+del desarrollo: cada versión llega como un solo commit.
+
+Se aceptan **issues** (errores, dudas, ideas) y **pull requests**. Un pull request aceptado no se fusiona
+con el botón de GitHub: quien mantiene el proyecto lo aplica en el repo privado, con tu autoría, y llega aquí en la
+siguiente versión. Antes de escribir código, lee [CONTRIBUTING.md](CONTRIBUTING.md); para reportar una
+vulnerabilidad, [SECURITY.md](SECURITY.md) (no abras un issue público).
+
+## Para quién
+
+Para desarrolladores y estudios que trabajan con Spec Kit y tienen clientes no técnicos. Cada quien
+monta su propia instancia: este repo no es un servicio compartido.
+
+## Cómo funciona
+
+El cliente entra con un código de un solo uso que le llega por correo y ve su proyecto como
+**etapas → specs → porcentaje y conteo de tareas**. Es de solo lectura y solo pueden entrar los correos
+invitados. El avance sale de los repos del proyecto en cada push, por uno de dos caminos:
+
+- **App de GitHub** (recomendado): el portal lee los repos conectados. En ellos no se copia ni el
+  CLI ni un workflow.
+- **Workflow con token**: el repo copia el CLI `underway` (un solo archivo) y envía su avance.
+
+Reglas que el portal respeta:
+
+- El porcentaje se calcula sobre el total de tareas y **puede bajar** cuando crece el alcance.
+- Ningún spec se esconde: los técnicos aparecen con título, conteo y la etiqueta "Técnico".
+- El texto de las tareas de un spec `tecnico: true` o `detalle: false` no se guarda. Con token, ni
+  siquiera sale del repo.
+- Cada cliente ve solo sus proyectos, y el portal pide a los buscadores que no lo indexen.
+
+Con cualquiera de los dos, cada repo agrega un archivo `.avances.yml`; hay un [ejemplo comentado](templates/avances.yml).
+
+## Qué ve cada persona
+
+- **El cliente** entra en `/login` con su correo y recibe un código de 6 dígitos. Ve un reporte del
+  proyecto con el porcentaje y la barra de avance arriba, y tres pestañas: **Resumen**, **Etapas** (con
+  sus specs y el conteo de tareas) e **Historial** por semana. También puede imprimirlo completo.
+- **Quien administra la instancia** entra en `/admin` y da de alta clientes, proyectos e invitados, y
+  conecta cada proyecto con su repo. Las altas también se pueden hacer desde la terminal con
+  `underway admin`.
+
+Para verlo sin montar nada, sigue la sección siguiente: el _seed_ local deja un proyecto de ejemplo.
+
+## Probarlo en local
+
+Requisitos: Node 24 y pnpm (la versión está en `package.json`). No necesitas cuenta de Cloudflare.
+
+```sh
+pnpm install
+cp apps/portal/.dev.vars.example apps/portal/.dev.vars   # llena BETTER_AUTH_SECRET y ADMIN_TOKEN
+pnpm db:migrate:local
+pnpm db:seed:local    # admin@example.com, cliente@example.com y un proyecto de ejemplo
+pnpm dev              # http://localhost:5173
+```
+
+Cada secreto se genera con `openssl rand -base64 32`. En local los correos no se envían: el código de
+acceso queda escrito en `apps/portal/.wrangler/tmp/email/`.
+
+Antes de proponer un cambio: `pnpm check`, `pnpm test` y `pnpm lint` (más pruebas y detalles en [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Montar tu instancia
+
+Necesitas:
+
+- Cloudflare con el plan **Workers Paid**.
+- Un dominio en Cloudflare con **Email Sending** activado, para mandar los códigos de acceso.
+- Tu propia copia de este repo en GitHub y una base D1 nueva (`wrangler d1 create`).
+
+Primero cambia los valores de Astel, que es la instancia para la que está configurado el repo:
+
+| Dónde | Qué |
+|---|---|
+| [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` y `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` y `routes`; `GITHUB_APP_CLIENT_ID` y `GITHUB_APP_SLUG` (vacíos si no usas la App). Después: `pnpm --filter @avances/portal gen` |
+| [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, igual al anterior |
+| Secretos `BRAND_*` del Worker | Nombre, logo e ícono de tu marca (ver [Marca](#marca) abajo) |
+| [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) | Zona horaria de las fechas |
+| [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Zona horaria de las fechas de `underway admin`. Después: `pnpm bundle` |
+| [`.avances.yml`](.avances.yml) | `proyecto` y etapas de este mismo repo |
+| Repos que reportan con token | `AVANCES_URL` en el `env` de su workflow |
+| Tu terminal, al usar `underway admin` | `AVANCES_URL` (paso 3 de abajo) |
+
+> **No olvides `AVANCES_URL`.** Sin ella, `underway push` envía a `https://avances.astel.mx`. Ese portal
+> rechaza tu token y no guarda nada, pero los títulos y tareas de tu proyecto ya habrán viajado hasta él.
+> `underway admin` no tiene dirección por defecto: sin `AVANCES_URL` se detiene sin enviar nada, y solo
+> acepta `https` (`http` únicamente en `localhost`, `127.0.0.1` o `[::1]`), para que tu llave de
+> administración no viaje en claro ni a otro portal.
+
+Después:
+
+1. **Secretos:** carga `BETTER_AUTH_SECRET` y `ADMIN_TOKEN` en el Worker (panel de Cloudflare o
+   `wrangler secret put`). Nunca van en el repo.
+2. **Despliegue:** conecta el repo con Workers Builds, rama `main`, build `pnpm run build` y deploy
+   `pnpm run ci:deploy` (aplica las migraciones y despliega). El token de API necesita el permiso
+   D1 · Edit. Desactiva los builds de otras ramas: usarían la base de producción.
+3. **Primer administrador:** con el `ADMIN_TOKEN` a mano, desde la raíz del repo:
+
+   ```sh
+   export AVANCES_URL=https://tu-portal.example.com
+   read -rs AVANCES_ADMIN_TOKEN && export AVANCES_ADMIN_TOKEN   # pega la llave; no se ve
+   node templates/avances.mjs admin usuario admin --email tu-correo@example.com
+   ```
+
+4. Entra en `/login` con ese correo. Desde `/admin` das de alta clientes, proyectos e invitados.
+
+## Marca
+
+Sin configuración extra, el portal se muestra como **Underway** con un ícono neutro. Para usar tu propia identidad sin modificar el código, carga hasta tres valores opcionales en el Worker (`wrangler secret put` en producción o `apps/portal/.dev.vars` en local):
+
+- `BRAND_NAME`: nombre visible en la barra, el título del navegador y los correos (1 línea, máximo 60 caracteres).
+- `BRAND_LOGO_SVG`: logo en SVG servido en `/marca/logo.svg` (empieza con `<svg`, máximo **5 KB**).
+- `BRAND_ICON_SVG`: ícono/favicon en SVG servido en `/marca/icono.svg` (empieza con `<svg`, máximo **5 KB**).
+
+Los colores (`brand.css` y `colors.ts`) y la tipografía (**DM Sans**, licencia SIL OFL 1.1 en `apps/portal/src/lib/brand/fonts/OFL.txt`) viven en [`apps/portal/src/lib/brand/`](apps/portal/src/lib/brand/README.md), donde está el detalle completo de personalización.
+
+## Nombres
+
+El software se llama Underway, pero verás "avances" en paquetes (`@avances/*`), archivos
+(`.avances.yml`, `avances.mjs`), variables (`AVANCES_*`) y en el Worker. Ya están desplegados o viven en
+otros repos, y se quedan así para que nadie tenga que cambiar nada.
+
+## Guías
+
+- [Conectar un repo](templates/README.md): App de GitHub o workflow con token.
+- [Registrar la App de GitHub de tu instancia](docs/guias/github-app.md).
+- [Cómo contribuir](CONTRIBUTING.md) y [cómo reportar una vulnerabilidad](SECURITY.md).
+- [Instrucciones para agentes y convenciones del código](AGENTS.md).
+- [Especificación técnica y decisiones](docs/contexto/).
+
+Los documentos de `docs/` y `specs/` cuentan cómo se construyó Underway y mencionan a la instancia de
+Astel, que es la primera que lo usa.
+
+## Licencia
+
+[MIT](LICENSE).

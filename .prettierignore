@@ -1,0 +1,26 @@
+# Gestores de paquetes
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Generados
+**/src/lib/paraglide/
+**/.svelte-kit/
+**/.wrangler/
+**/migrations/
+**/worker-configuration.d.ts
+**/dist/
+**/project.inlang/cache/
+templates/avances.mjs
+
+# Estáticos del portal (formato propio: robots.txt, _headers)
+apps/portal/static/
+
+# Documentación de Spec Kit y docs: Markdown escrito a mano, no se reformatea
+.specify/
+**/*.md
+.claude/
+specs/
+docs/

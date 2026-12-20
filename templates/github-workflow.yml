@@ -1,0 +1,26 @@
+name: avances
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Enviar todos los specs (--all)
+        type: boolean
+        default: false
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node .github/avances.mjs push ${{ inputs.all && '--all' || '' }}
+        env:
+          AVANCES_TOKEN: ${{ secrets.AVANCES_TOKEN }}
+          AVANCES_URL: https://avances.astel.mx # cámbiala por la dirección de tu portal
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          AVANCES_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

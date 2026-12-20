@@ -1,0 +1,7 @@
+# Cabeceras para los archivos estáticos que sirve Cloudflare sin pasar por el Worker (§11).
+# adapter-cloudflare 9 exige este archivo en la raíz del proyecto (no en static/) y lo copia a la
+# salida del build, agregando sus propias reglas para /_app/*.
+/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: same-origin
+  X-Content-Type-Options: nosniff

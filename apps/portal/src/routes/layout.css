@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+@import '../lib/brand/brand.css';
+
+/* Base visual de la instancia (spec 011, contracts/marca.md, T161). */
+@layer base {
+	body {
+		background-color: var(--color-paper);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-variant-numeric: tabular-nums;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+
+	/* Encabezado fijo solo con ventana suficientemente alta (WCAG 1.4.10 y 2.4.11, research R7). */
+	@media (min-height: 30rem) {
+		html {
+			scroll-padding-top: 9.5rem;
+		}
+		.report-header-sticky {
+			position: sticky;
+			top: 0;
+			z-index: 20;
+		}
+	}
+
+	@media print {
+		@page {
+			margin: 14mm;
+		}
+		.report-header-sticky {
+			position: static;
+		}
+		.report-stage > summary::before {
+			display: none;
+		}
+		h2,
+		h3 {
+			break-after: avoid-page;
+		}
+		li,
+		tr {
+			break-inside: avoid-page;
+		}
+		body {
+			background-color: #ffffff;
+		}
+		* {
+			print-color-adjust: exact;
+		}
+	}
+}
+
+/* Renglón de etapa plegable con flecha violeta (spec 011, cliente-d-etapas.html). */
+.report-stage > summary {
+	list-style: none;
+}
+.report-stage > summary::-webkit-details-marker {
+	display: none;
+}
+.report-stage > summary::before {
+	content: '';
+	width: 8px;
+	height: 8px;
+	border: solid var(--color-accent);
+	border-width: 0 2px 2px 0;
+	transform: rotate(-45deg);
+	justify-self: center;
+}
+.report-stage[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+/* Piezas comunes de formularios (contraste AA y foco visible, §10). */
+@layer components {
+	.field {
+		@apply min-h-11 w-full rounded-md border-[1.5px] border-ink-2 bg-white px-3.5 py-2 text-base text-ink;
+	}
+	.field:focus-visible {
+		@apply border-accent outline-2 outline-offset-2 outline-accent;
+	}
+	.field[aria-invalid='true'] {
+		@apply border-danger;
+	}
+	.button {
+		@apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-accent px-5.5 py-2 font-semibold text-white no-underline hover:bg-accent-hover;
+	}
+	.button-secondary {
+		@apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink bg-transparent px-5.5 py-2 font-semibold text-ink no-underline hover:bg-band;
+	}
+	.button-danger {
+		@apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-danger bg-transparent px-5.5 py-2 font-semibold text-danger no-underline hover:bg-danger-soft;
+	}
+	.button:focus-visible,
+	.button-secondary:focus-visible,
+	.button-danger:focus-visible,
+	.link:focus-visible {
+		@apply outline-2 outline-offset-2 outline-accent;
+	}
+	.link {
+		@apply cursor-pointer text-accent underline underline-offset-2 hover:text-accent-hover;
+	}
+	.error {
+		@apply text-sm text-danger;
+	}
+	/* Plegable de la administración (spec 012): `<details class="disclosure">` con flecha violeta. */
+	.disclosure > summary {
+		@apply inline-flex min-h-11 cursor-pointer list-none items-center gap-2.5 font-semibold text-accent;
+	}
+	.disclosure > summary::-webkit-details-marker {
+		display: none;
+	}
+	.disclosure > summary::before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		flex: none;
+		border: solid var(--color-accent);
+		border-width: 0 2px 2px 0;
+		transform: rotate(-45deg);
+	}
+	.disclosure[open] > summary::before {
+		transform: rotate(45deg);
+	}
+}
+
+/* Alternancia sin JavaScript en /admin/nuevo (research R9, T178): sin soporte se ven los dos campos. */
+@supports selector(:has(*)) {
+	.client-choice:has(input[name='clientMode'][value='existing']:checked) .client-new-field {
+		display: none;
+	}
+	.client-choice:has(input[name='clientMode'][value='new']:checked) .client-existing-field {
+		display: none;
+	}
+}

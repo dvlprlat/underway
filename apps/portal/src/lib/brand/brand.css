@@ -1,0 +1,31 @@
+/* Base visual de la marca (spec 011, contracts/marca.md, T161).
+ * Un solo lugar para colores y letra. Solo agrega nombres nuevos en @theme;
+ * los colores de Tailwind (zinc, blue, red…) no se redefinen para no afectar /admin. */
+
+@font-face {
+	font-family: 'DM Sans';
+	src: url('./fonts/dm-sans-latin.woff2') format('woff2');
+	font-weight: 100 1000;
+	font-style: normal;
+	font-display: swap;
+}
+
+@theme {
+	--color-ground: #f3f1f5;
+	--color-paper: #fffefb;
+	--color-ink: #121015;
+	--color-ink-2: #3c3746;
+	--color-muted: #5e5868;
+	--color-rule: #d8d3df;
+	--color-accent: #5b2fd1;
+	--color-accent-hover: #4822b0;
+	--color-progress: #9b6dff;
+	--color-done: #62d6c4;
+	--color-danger: #b42318;
+	--color-notice: #ffe2a8;
+	--color-band: #ece8f0;
+	--color-done-soft: #d6f3ee;
+	--color-danger-soft: #fff5f3;
+	--font-sans:
+		'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}

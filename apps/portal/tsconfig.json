@@ -1,0 +1,19 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"types": ["$app/types", "./worker-configuration.d.ts", "node"]
+	},
+	"include": [
+		"src",
+		"scripts",
+		"e2e",
+		"static/imprimir.js",
+		"vite.config.ts",
+		"drizzle.config.ts",
+		"playwright.config.ts"
+	],
+	// Paraglide genera .js con sus .d.ts; se revisan los tipos, no la implementación generada,
+	// que choca con los tipos globales de Request de workerd.
+	"exclude": ["src/lib/paraglide/**/*.js", "src/service-worker"]
+}

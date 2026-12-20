@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+
+# SvelteKit / Vite / Wrangler
+.svelte-kit/
+.wrangler/
+build/
+dist/
+.output/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Paraglide (se genera en cada build/check)
+apps/portal/src/lib/paraglide/
+
+# Variables locales y secretos (los ejemplos sí se versionan)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Config local de wrangler generada por apps/portal/scripts/local-config.ts (T129)
+apps/portal/wrangler.local.jsonc
+apps/portal/wrangler.local.preview.jsonc
+
+# Varios
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Inlang
+**/project.inlang/cache/
+
+# Playwright y Lighthouse (solo en local, decisión T50)
+test-results/
+playwright-report/
+apps/portal/e2e/.reports/

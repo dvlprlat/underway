@@ -1,0 +1,42 @@
+# .avances.yml · qué ve el cliente en el portal de avances
+#
+# Copia este archivo a la raíz de tu repo como `.avances.yml` y ajústalo. El CLI lo valida en cada
+# push (`node .github/avances.mjs validar`): si falta un spec de `specs/`, el workflow queda en rojo.
+# Las claves van en español porque lo escribe una persona; lo que digas en `titulo` es lo que lee el
+# cliente, así que usa lenguaje de negocio, no nombres técnicos.
+
+# Slug del proyecto en el portal (obligatorio). Solo minúsculas, números y guiones. Te lo da quien
+# dio de alta el proyecto; si no coincide, el portal rechaza el envío.
+proyecto: tienda-cliente-x
+
+# Estado del proyecto (opcional): activo (por defecto) o terminado. Cambiarlo cierra o reabre el
+# proyecto en el portal.
+estado: activo
+
+# Etapas en el orden en que el cliente las verá (obligatorio, al menos una).
+etapas:
+  - nombre: Base del sitio # obligatorio; identifica la etapa (no lo repitas)
+    fecha_estimada: 2026-12-20 # opcional, AAAA-MM-DD; si la cambias, el cliente ve "Fecha ajustada"
+    specs: # obligatorio, al menos uno
+      # `id`: nombre exacto de la carpeta en specs/. Cada carpeta de specs/ debe aparecer aquí
+      # una sola vez en todo el archivo.
+      - id: 001-setup
+        titulo: Preparar el servidor y la base de datos # obligatorio, lo que lee el cliente
+        # `tecnico: true` (opcional, por defecto false): se muestra con la etiqueta "Técnico", cuenta
+        # en el avance y nunca envía el texto de sus tareas al portal.
+        tecnico: true
+      - id: 002-catalogo
+        titulo: Catálogo de productos
+        # `detalle: false` (opcional, por defecto true): el cliente ve el conteo de tareas, pero no
+        # la lista; el texto de las tareas no sale del repo.
+        detalle: false
+
+  - nombre: Venta en línea
+    specs:
+      - id: 003-carrito
+        titulo: Carrito de compras
+
+# Lo que el equipo espera del cliente (opcional).
+pendientes_cliente:
+  - que: Logotipo en alta resolución # qué falta, en palabras del cliente
+    desde: 2026-12-10 # desde cuándo se espera, AAAA-MM-DD

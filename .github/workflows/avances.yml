@@ -1,0 +1,30 @@
+# El portal reporta su propio avance (FR-028): la plantilla de templates/github-workflow.yml con el
+# archivo único del CLI de templates/. Sin el secreto AVANCES_TOKEN solo valida.
+# Solo corre en el repo privado de la instancia de Astel: la copia pública (dvlprlat/underway) no tiene
+# el secreto ni un portal al que reportar, y fallaría en cada push.
+name: avances
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Enviar todos los specs (--all)
+        type: boolean
+        default: false
+jobs:
+  push:
+    if: github.repository == 'dvlprlat/underway-astel'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node templates/avances.mjs push ${{ inputs.all && '--all' || '' }}
+        env:
+          AVANCES_TOKEN: ${{ secrets.AVANCES_TOKEN }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          AVANCES_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

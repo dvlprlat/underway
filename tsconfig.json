@@ -1,0 +1,15 @@
+{
+	// Solo para los archivos de configuración de la raíz (eslint, prettier); cada paquete tiene el suyo.
+	"compilerOptions": {
+		"target": "ES2023",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"allowJs": true,
+		"checkJs": false,
+		"strict": true,
+		"types": ["node"],
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["*.js"]
+}

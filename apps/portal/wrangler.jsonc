@@ -1,0 +1,57 @@
+// Configuración del Worker del portal (docs/contexto/especificacion-tecnica.md §8, §9 y §11).
+//
+// Ya configurados: el id de la D1 de producción y el dominio personalizado avances.astel.mx
+// (la zona astel.mx está en la misma cuenta; el primer deploy crea el registro DNS).
+// Pendiente del dueño antes del primer deploy: los secretos BETTER_AUTH_SECRET y ADMIN_TOKEN, que se
+// cargan en el panel del Worker o con `wrangler secret put`. Nunca van en este archivo. En local se
+// leen de `.dev.vars` (ver `.dev.vars.example`).
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "avances",
+	"compatibility_date": "2026-12-08",
+	"compatibility_flags": ["nodejs_als"],
+	// adapter-cloudflare 9 fija el punto de entrada (`main`) y el directorio de assets al compilar.
+	"assets": {
+		"binding": "ASSETS"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "avances",
+			// Base de producción `avances` (creada el 2026-12-08). En local no se usa: wrangler
+			// trabaja sobre .wrangler/state.
+			"database_id": "6bd96058-99f6-46a3-b734-58fbf904d085",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Cloudflare Email Sending (§8). En local, wrangler solo registra los correos en consola.
+	"send_email": [{ "name": "EMAIL" }],
+	// Límite de /api/ingest (§9). `period` solo admite 10 o 60 segundos.
+	"ratelimits": [
+		{
+			"name": "INGEST_RATE_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 60, "period": 60 }
+		}
+	],
+	"vars": {
+		// Debe coincidir con `paths.origin` (PUBLIC_ORIGIN) de vite.config.ts: si cambia uno, cambia el otro.
+		"PUBLIC_ORIGIN": "https://avances.astel.mx",
+		"MAIL_FROM": "avances@astel.mx",
+		// App de GitHub de esta instancia (spec 009, R6). No son secretos: client ID y nombre corto de la
+		// App. Vacíos = App sin configurar (la sección de GitHub no aparece y el webhook responde 404).
+		// La llave privada y el secreto del webhook son secretos (`wrangler secret put`) y no van en
+		// `secrets.required`, para que una instancia sin App siga desplegando (T129).
+		"GITHUB_APP_CLIENT_ID": "Iv23li0cyq8peJDCYqTO",
+		"GITHUB_APP_SLUG": "underwayapp"
+	},
+	// Solo los nombres: los valores se cargan con `wrangler secret put`.
+	"secrets": {
+		"required": ["BETTER_AUTH_SECRET", "ADMIN_TOKEN"]
+	},
+	// El único origen público es avances.astel.mx (§9): un segundo origen en *.workers.dev rompería
+	// la protección CSRF y las cookies de Better Auth, y las previews usarían la D1 de producción.
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "avances.astel.mx", "custom_domain": true }]
+}

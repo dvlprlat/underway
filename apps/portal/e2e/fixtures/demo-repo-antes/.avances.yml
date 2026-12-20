@@ -1,0 +1,40 @@
+# Cómo estaba el repo de ejemplo "antes" (006, research R11). `demo-data.ts` envía primero
+# `demo-repo/` con estos archivos encima y después `demo-repo/` tal cual: de la diferencia nacen los
+# avisos. Cambian la fecha de "Base del sitio" y las tareas de 003-carrito (tenía 4 menos) y de
+# 004-pagos (tenía 2 más).
+proyecto: demo
+
+etapas:
+  - nombre: Base del sitio
+    fecha_estimada: 2026-12-05
+    specs:
+      - id: 001-base
+        titulo: Preparar el servidor y la base de datos
+        tecnico: true
+      - id: 002-catalogo
+        titulo: Catálogo de productos
+
+  - nombre: Venta en línea
+    specs:
+      - id: 003-carrito
+        titulo: Carrito de compras
+      - id: 004-pagos
+        titulo: Pagos con tarjeta
+        detalle: false
+      - id: 005-envios
+        titulo: Envíos a domicilio
+
+  - nombre: Después del lanzamiento
+    fecha_estimada: 2027-02-15
+    specs:
+      - id: 006-reportes
+        titulo: Reportes de ventas
+      - id: 007-app
+        titulo: Aplicación para el teléfono
+
+# Lo que el proyecto espera del cliente. Fechas fijas: la prueba de navegador no compara los días.
+pendientes_cliente:
+  - que: Logotipo en alta resolución
+    desde: 2026-11-28
+  - que: Fotos de los productos del catálogo
+    desde: 2026-12-04

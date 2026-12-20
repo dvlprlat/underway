@@ -1,0 +1,105 @@
+# Integración continua en cada PR y en cada push a main: `verificar` corre check, test y lint
+# (decisión T29) y `navegador`, la prueba de navegador de la vista del cliente (decisión T74).
+# No usa secretos ni credenciales de Cloudflare.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sin `version`: toma pnpm 12.26.0 de `packageManager` en package.json.
+      # pnpm 12 necesita pnpm/action-setup v6.1 o posterior (v4 no lo soporta).
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Paraglide descarga sus plugins de inlang (jsdelivr) al compilar; se guardan entre corridas.
+      # Sin caché, check y test necesitan red para bajarlos.
+      - uses: actions/cache@v4
+        with:
+          path: apps/portal/project.inlang/cache
+          key: inlang-${{ hashFiles('apps/portal/project.inlang/settings.json') }}
+      - run: pnpm check
+      - run: pnpm test
+      # ESLint con reglas de tipos ya roza los ~2 GB de memoria que Node usa por defecto (falló una vez en el PR #15).
+      - run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+  # En paralelo a `verificar` para no alargar la espera. Todo corre en la máquina: `pnpm dev` con
+  # workerd, una D1 local vacía y el correo simulado en disco.
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache@v4
+        with:
+          path: apps/portal/project.inlang/cache
+          key: inlang-${{ hashFiles('apps/portal/project.inlang/settings.json') }}
+
+      # Chromium se guarda entre corridas; la clave cambia con la versión de Playwright.
+      - id: playwright
+        run: |
+          version=$(pnpm --filter @avances/portal exec playwright --version | awk '{print $2}')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # Con la caché llena solo instala las librerías del sistema que falten.
+      - run: pnpm --filter @avances/portal exec playwright install --with-deps chromium
+
+      # Valores de un solo uso para esta corrida: ningún secreto del repo ni de Cloudflare. Las pruebas de
+      # navegador leen solo `.dev.vars.e2e` (spec 009, T046), con una App de GitHub de prueba cuya llave
+      # se genera aquí (nunca una real).
+      - name: Variables locales del portal
+        run: |
+          key=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null | awk 'NF {printf "%s\\n", $0}')
+          {
+            printf 'BETTER_AUTH_SECRET=%s\nADMIN_TOKEN=%s\nPUBLIC_ORIGIN=http://localhost:5174\n' \
+              "$(openssl rand -base64 32)" "$(openssl rand -base64 32)"
+            printf 'GITHUB_APP_CLIENT_ID=Iv23pruebae2e\nGITHUB_APP_SLUG=avances-prueba-e2e\n'
+            printf 'GITHUB_APP_PRIVATE_KEY=%s\nGITHUB_WEBHOOK_SECRET=%s\n' "$key" "$(openssl rand -hex 32)"
+          } > apps/portal/.dev.vars.e2e
+
+      - run: pnpm test:e2e
+        env:
+          CI: 'true'
+
+      # Trazas de las pruebas que fallaron.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-de-navegador
+          path: apps/portal/test-results/
+          retention-days: 7
