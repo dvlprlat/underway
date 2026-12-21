@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calendarDay } from '../src/lib/calendar.js';
+import { d, DEMO_LANG } from './demo-language.js';
 import { seedGithubInstallation } from './github-data.js';
 import { seedHistoryData } from './history-data.js';
 
@@ -28,9 +29,11 @@ import { seedHistoryData } from './history-data.js';
 export const DEMO_URL = 'http://localhost:5174';
 
 const PORTAL_DIR = fileURLToPath(new URL('..', import.meta.url));
-const FIXTURE_DIR = path.join(PORTAL_DIR, 'e2e', 'fixtures', 'demo-repo');
+/** Con `--idioma en`, el repo de ejemplo con contenido en inglés (spec 014, T017). */
+const FIXTURE_SUFFIX = DEMO_LANG === 'en' ? '-en' : '';
+const FIXTURE_DIR = path.join(PORTAL_DIR, 'e2e', 'fixtures', `demo-repo${FIXTURE_SUFFIX}`);
 /** Solo los archivos que eran distintos: se copian encima de `demo-repo/`. */
-const BEFORE_DIR = path.join(PORTAL_DIR, 'e2e', 'fixtures', 'demo-repo-antes');
+const BEFORE_DIR = path.join(PORTAL_DIR, 'e2e', 'fixtures', `demo-repo-antes${FIXTURE_SUFFIX}`);
 const CLI = path.join(PORTAL_DIR, '..', '..', 'templates', 'avances.mjs');
 const DEMO_TOKEN_FILE = path.join(PORTAL_DIR, '.wrangler', 'tmp', 'demo-ingest-token');
 
@@ -110,6 +113,16 @@ export async function loadDemoData(options: { ayer?: boolean } = {}): Promise<vo
 	if (!token) throw new Error('El seed no imprimió el token de ingesta de demo.');
 	mkdirSync(path.dirname(DEMO_TOKEN_FILE), { recursive: true });
 	writeFileSync(DEMO_TOKEN_FILE, token, 'utf8');
+	// El seed (compartido con las pruebas, que lo esperan en español) no pisa lo que ya existe: si una corrida
+	// anterior fue en otro idioma, los nombres se quedarían en ese. `d()` es la identidad en español.
+	executeLocal(
+		[
+			`UPDATE user SET name = ${q(d('Admin de ejemplo'))} WHERE email = 'admin@example.com'`,
+			`UPDATE user SET name = ${q(d('Cliente de ejemplo'))} WHERE email = 'cliente@example.com'`,
+			`UPDATE clients SET name = ${q(d('Cliente de ejemplo'))} WHERE slug = 'ejemplo'`,
+			`UPDATE projects SET name = ${q(d('Proyecto demo'))} WHERE slug = 'demo'`
+		].join('; ')
+	);
 	// El tope de 3 códigos por hora por correo (T30) haría fallar la cuarta entrada seguida.
 	executeLocal("DELETE FROM rate_limit WHERE key LIKE 'avances:%'");
 	pushFixture(token, BEFORE_DIR);
@@ -180,12 +193,12 @@ const ADMIN_DEMO_SLUGS = [
 
 const q = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-function sampleConfigJson(slug: string, specTitle = 'Funcionalidad principal'): string {
+function sampleConfigJson(slug: string, specTitle = d('Funcionalidad principal')): string {
 	return JSON.stringify({
 		proyecto: slug,
 		etapas: [
 			{
-				nombre: 'Primera etapa',
+				nombre: d('Primera etapa'),
 				specs: [{ id: '001-base', titulo: specTitle, tecnico: false, detalle: true }]
 			}
 		],
@@ -211,12 +224,12 @@ function seedAdminHomeData(): void {
 		// Conserva a lo sumo 1 llave revocada en `demo` para evitar acumulación de corridas repetidas.
 		`DELETE FROM ingest_tokens WHERE project_id IN (SELECT id FROM projects WHERE slug = 'demo') AND revoked_at IS NOT NULL AND id NOT IN (SELECT id FROM ingest_tokens WHERE project_id IN (SELECT id FROM projects WHERE slug = 'demo') AND revoked_at IS NOT NULL ORDER BY revoked_at DESC LIMIT 1);`,
 		// Clientes (INSERT OR IGNORE evita borrar filas referenciadas por corridas previas)
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-clinica', 'clinica-norte', 'Clínica Norte', ${now - 30 * day});`,
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-estudio', 'estudio-rio', 'Estudio Río', ${now - 25 * day});`,
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-logistica', 'logistica-sur', 'Logística Sur', ${now - 20 * day});`,
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-cafe', 'cafe-tres-rios', 'Café Tres Ríos', ${now - 15 * day});`,
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-refacciones', 'refacciones-sur', 'Refacciones Sur', ${now - 10 * day});`,
-		`INSERT OR IGNORE INTO clients (id, slug, name, created_at) VALUES ('cli-hotel', 'hotel-del-rio', 'Hotel del Río', ${now - 5 * day});`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-clinica', 'clinica-norte', ${q(d('Clínica Norte'))}, ${now - 30 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-estudio', 'estudio-rio', ${q(d('Estudio Río'))}, ${now - 25 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-logistica', 'logistica-sur', ${q(d('Logística Sur'))}, ${now - 20 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-cafe', 'cafe-tres-rios', ${q(d('Café Tres Ríos'))}, ${now - 15 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-refacciones', 'refacciones-sur', ${q(d('Refacciones Sur'))}, ${now - 10 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES ('cli-hotel', 'hotel-del-rio', ${q(d('Hotel del Río'))}, ${now - 5 * day}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
 		// Usuarios de muestra
 		`INSERT OR IGNORE INTO user (id, name, email, email_verified, is_admin, created_at, updated_at) VALUES ('usr-verificado', '', 'equipo-cliente@example.com', 1, 0, ${now - 20 * day}, ${now - 20 * day});`,
 		`UPDATE user SET email_verified = 1 WHERE email = 'equipo-cliente@example.com';`,
@@ -227,44 +240,44 @@ function seedAdminHomeData(): void {
 		`INSERT OR IGNORE INTO github_repositories (id, installation_id, full_name, available, updated_at) VALUES (995002, 990001, 'estudio-rio/sitio-web', 1, ${now});`,
 
 		// 1. no_access
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-no-access', id, 'aviso-sin-permiso', 'Portal de citas', 'active', ${q(sampleConfigJson('aviso-sin-permiso'))}, ${now - 3 * day}, ${now - 20 * day} FROM clients WHERE slug = 'clinica-norte';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-no-access', id, 'aviso-sin-permiso', ${q(d('Portal de citas'))}, 'active', ${q(sampleConfigJson('aviso-sin-permiso'))}, ${now - 3 * day}, ${now - 20 * day} FROM clients WHERE slug = 'clinica-norte';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-no-access', '001-base', 'in_progress', 100, 62, ${now - 3 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-no-access', id, ${now - 15 * day} FROM user WHERE email = 'equipo-cliente@example.com';`,
 		`INSERT INTO github_connections (id, project_id, repo_id, owner_id, installation_id, repo_full_name, default_branch, status, needs_full_read, connected_at, last_read_at, last_read_branch, last_read_commit, last_error_code, last_error_at) VALUES ('conn-no-access', 'prj-no-access', 995001, 990000, 990001, 'clinica-norte/portal-citas', 'main', 'no_access', 0, ${now - 15 * day}, ${now - 3 * day}, 'main', 'abc1234', 'no_access', ${now - 2 * day});`,
 
 		// 2. read_failed
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-read-failed', id, 'aviso-lectura', 'Sitio corporativo', 'active', ${q(sampleConfigJson('aviso-lectura'))}, ${now - 2 * day}, ${now - 18 * day} FROM clients WHERE slug = 'estudio-rio';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-read-failed', id, 'aviso-lectura', ${q(d('Sitio corporativo'))}, 'active', ${q(sampleConfigJson('aviso-lectura'))}, ${now - 2 * day}, ${now - 18 * day} FROM clients WHERE slug = 'estudio-rio';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-read-failed', '001-base', 'in_progress', 20, 9, ${now - 2 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-read-failed', id, ${now - 12 * day} FROM user WHERE email = 'equipo-cliente@example.com';`,
 		`INSERT INTO github_connections (id, project_id, repo_id, owner_id, installation_id, repo_full_name, default_branch, status, needs_full_read, connected_at, last_read_at, last_read_branch, last_read_commit, last_error_code, last_error_at) VALUES ('conn-read-failed', 'prj-read-failed', 995002, 990000, 990001, 'estudio-rio/sitio-web', 'main', 'active', 1, ${now - 12 * day}, ${now - 2 * day}, 'main', 'def5678', 'config_missing', ${now - day});`,
 
 		// 3. no_source (+ no_people = 2 avisos -> «y 1 aviso más»)
-		`INSERT INTO projects (id, client_id, slug, name, status, created_at) SELECT 'prj-no-source', id, 'aviso-sin-fuente', 'App de entregas', 'active', ${now - 6 * day} FROM clients WHERE slug = 'logistica-sur';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, created_at) SELECT 'prj-no-source', id, 'aviso-sin-fuente', ${q(d('App de entregas'))}, 'active', ${now - 6 * day} FROM clients WHERE slug = 'logistica-sur';`,
 
 		// 4. no_progress
-		`INSERT INTO projects (id, client_id, slug, name, status, created_at) SELECT 'prj-no-progress', id, 'aviso-sin-avance', 'Catálogo mayorista', 'active', ${now - 5 * day} FROM clients WHERE slug = 'logistica-sur';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, created_at) SELECT 'prj-no-progress', id, 'aviso-sin-avance', ${q(d('Catálogo mayorista'))}, 'active', ${now - 5 * day} FROM clients WHERE slug = 'logistica-sur';`,
 		`INSERT INTO ingest_tokens (id, project_id, token_hash, prefix, created_at) VALUES ('tok-no-progress', 'prj-no-progress', 'hash-no-progress', 'avn_np', ${now - 4 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-no-progress', id, ${now - 4 * day} FROM user WHERE email = 'equipo-cliente@example.com';`,
 
 		// 5. no_people
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-no-people', id, 'aviso-sin-personas', 'Panel interno', 'active', ${q(sampleConfigJson('aviso-sin-personas'))}, ${now - day}, ${now - 4 * day} FROM clients WHERE slug = 'estudio-rio';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-no-people', id, 'aviso-sin-personas', ${q(d('Panel interno'))}, 'active', ${q(sampleConfigJson('aviso-sin-personas'))}, ${now - day}, ${now - 4 * day} FROM clients WHERE slug = 'estudio-rio';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-no-people', '001-base', 'in_progress', 10, 7, ${now - day});`,
 		`INSERT INTO ingest_tokens (id, project_id, token_hash, prefix, created_at) VALUES ('tok-no-people', 'prj-no-people', 'hash-no-people', 'avn_pe', ${now - 4 * day});`,
 
 		// 6. not_entered
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-not-entered', id, 'aviso-no-entra', 'Tienda en línea', 'active', ${q(sampleConfigJson('aviso-no-entra'))}, ${now - 3600_000}, ${now - 8 * day} FROM clients WHERE slug = 'cafe-tres-rios';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-not-entered', id, 'aviso-no-entra', ${q(d('Tienda en línea'))}, 'active', ${q(sampleConfigJson('aviso-no-entra'))}, ${now - 3600_000}, ${now - 8 * day} FROM clients WHERE slug = 'cafe-tres-rios';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-not-entered', '001-base', 'in_progress', 20, 11, ${now - 3600_000});`,
 		`INSERT INTO ingest_tokens (id, project_id, token_hash, prefix, created_at) VALUES ('tok-not-entered', 'prj-not-entered', 'hash-not-entered', 'avn_ne', ${now - 8 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-not-entered', id, ${now - 5 * day} FROM user WHERE email = 'compras-cafe@example.com';`,
 
 		// Al corriente
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-al-corriente', id, 'al-corriente', 'Inventario', 'active', ${q(sampleConfigJson('al-corriente'))}, ${now - 1800_000}, ${now - 10 * day} FROM clients WHERE slug = 'refacciones-sur';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at) SELECT 'prj-al-corriente', id, 'al-corriente', ${q(d('Inventario'))}, 'active', ${q(sampleConfigJson('al-corriente'))}, ${now - 1800_000}, ${now - 10 * day} FROM clients WHERE slug = 'refacciones-sur';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-al-corriente', '001-base', 'in_progress', 100, 81, ${now - 1800_000});`,
 		`INSERT INTO ingest_tokens (id, project_id, token_hash, prefix, created_at) VALUES ('tok-al-corriente', 'prj-al-corriente', 'hash-al-corriente', 'avn_ok', ${now - 10 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-al-corriente', id, ${now - 9 * day} FROM user WHERE email = 'equipo-cliente@example.com';`,
 
 		// Terminado
-		`INSERT INTO projects (id, client_id, slug, name, status, closed_at, config_json, config_received_at, created_at) SELECT 'prj-cerrado', id, 'proyecto-cerrado', 'Sitio anterior', 'finished', ${now - 10 * day}, ${q(sampleConfigJson('proyecto-cerrado'))}, ${now - 12 * day}, ${now - 40 * day} FROM clients WHERE slug = 'cafe-tres-rios';`,
+		`INSERT INTO projects (id, client_id, slug, name, status, closed_at, config_json, config_received_at, created_at) SELECT 'prj-cerrado', id, 'proyecto-cerrado', ${q(d('Sitio anterior'))}, 'finished', ${now - 10 * day}, ${q(sampleConfigJson('proyecto-cerrado'))}, ${now - 12 * day}, ${now - 40 * day} FROM clients WHERE slug = 'cafe-tres-rios';`,
 		`INSERT INTO spec_states (project_id, spec_id, status, tasks_total, tasks_done, updated_at) VALUES ('prj-cerrado', '001-base', 'done', 12, 12, ${now - 12 * day});`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT 'prj-cerrado', id, ${now - 35 * day} FROM user WHERE email = 'equipo-cliente@example.com';`
 	];

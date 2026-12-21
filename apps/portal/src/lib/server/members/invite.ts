@@ -20,6 +20,7 @@ import type { Db } from '../db/index.js';
 import { clients, projectMembers, projects, user } from '../db/schema.js';
 import type { SendEmailFn } from '../email/send.js';
 import type { EmailLogo } from '../brand.js';
+import { localeForRecipient, withLocale } from '#lib/i18n/locale.js';
 import { inviteEmail } from '../email/templates.js';
 
 export interface InviteDeps {
@@ -102,16 +103,17 @@ function sendInvite(
 	email: string,
 	project: { name: string; clientName: string }
 ): Promise<void> {
-	return sendEmail({
-		to: email,
-		...inviteEmail({
+	// En el idioma de quien recibe la invitación (spec 014, research R4), no en el de la petición.
+	const content = withLocale(localeForRecipient({ email }), () =>
+		inviteEmail({
 			project: project.name,
 			client: project.clientName,
 			loginUrl: `${origin.replace(/\/+$/, '')}/login`,
 			brandName,
 			logo
 		})
-	});
+	);
+	return sendEmail({ to: email, ...content });
 }
 
 export interface ResendResult {

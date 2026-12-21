@@ -25,6 +25,7 @@ import {
 	projects
 } from '#lib/server/db/schema.js';
 import type { OutgoingEmail, SendEmailFn } from '#lib/server/email/send.js';
+import { localeForRecipient, withLocale } from '#lib/i18n/locale.js';
 import { progressEmail } from '#lib/server/email/templates.js';
 import { isRecipientEligible } from './eligible.js';
 import { parseBaselineSkip, parseStoredConfig } from './settings.js';
@@ -80,19 +81,22 @@ export function createProgressEmailRenderer({
 		const oneClickUnsubscribeUrl = `${baseOrigin}/baja/${token}/un-clic`;
 		const preferencesUrl = `${baseOrigin}/correos`;
 
-		const content = progressEmail({
-			project: project.name,
-			client: project.clientName,
-			reportUrl,
-			unsubscribeUrl,
-			oneClickUnsubscribeUrl,
-			preferencesUrl,
-			digest,
-			comparedDay,
-			baselineDay,
-			brandName,
-			logo
-		});
+		// Un render por destinatario, en su idioma (spec 014, research R4).
+		const content = withLocale(localeForRecipient({ email: recipient.email }), () =>
+			progressEmail({
+				project: project.name,
+				client: project.clientName,
+				reportUrl,
+				unsubscribeUrl,
+				oneClickUnsubscribeUrl,
+				preferencesUrl,
+				digest,
+				comparedDay,
+				baselineDay,
+				brandName,
+				logo
+			})
+		);
 
 		return {
 			to: recipient.email,

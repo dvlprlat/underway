@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calendarDay } from '../src/lib/calendar.js';
+import { d, DEMO_LANG } from './demo-language.js';
 
 export const HISTORY_SEED_IDS = {
 	clientLargo: 'seed-client-clinica-norte',
@@ -57,52 +58,52 @@ const DEMO_CONFIG_BEFORE: AvancesConfig = avancesConfigSchema.parse({
 	proyecto: 'demo',
 	etapas: [
 		{
-			nombre: 'Base del sitio',
+			nombre: d('Base del sitio'),
 			fecha_estimada: '2026-12-05',
 			specs: [
-				{ id: '001-base', titulo: 'Preparar el servidor y la base de datos', tecnico: true },
-				{ id: '002-catalogo', titulo: 'Catálogo de productos' }
+				{ id: '001-base', titulo: d('Preparar el servidor y la base de datos'), tecnico: true },
+				{ id: '002-catalogo', titulo: d('Catálogo de productos') }
 			]
 		},
 		{
-			nombre: 'Venta en línea',
+			nombre: d('Venta en línea'),
 			specs: [
-				{ id: '003-carrito', titulo: 'Carrito de compras' },
-				{ id: '004-pagos', titulo: 'Pagos con tarjeta', detalle: false },
-				{ id: '005-envios', titulo: 'Envíos a domicilio' }
+				{ id: '003-carrito', titulo: d('Carrito de compras') },
+				{ id: '004-pagos', titulo: d('Pagos con tarjeta'), detalle: false },
+				{ id: '005-envios', titulo: d('Envíos a domicilio') }
 			]
 		},
 		{
-			nombre: 'Después del lanzamiento',
+			nombre: d('Después del lanzamiento'),
 			fecha_estimada: '2027-02-15',
 			specs: [
-				{ id: '006-reportes', titulo: 'Reportes de ventas' },
-				{ id: '007-app', titulo: 'Aplicación para el teléfono' }
+				{ id: '006-reportes', titulo: d('Reportes de ventas') },
+				{ id: '007-app', titulo: d('Aplicación para el teléfono') }
 			]
 		}
 	],
 	pendientes_cliente: [
-		{ que: 'Logotipo en alta resolución', desde: '2026-11-28' },
-		{ que: 'Fotos de los productos del catálogo', desde: '2026-12-04' }
+		{ que: d('Logotipo en alta resolución'), desde: '2026-11-28' },
+		{ que: d('Fotos de los productos del catálogo'), desde: '2026-12-04' }
 	]
 });
 
 const DEMO_CONFIG_CURRENT: AvancesConfig = avancesConfigSchema.parse({
 	...DEMO_CONFIG_BEFORE,
 	etapas: DEMO_CONFIG_BEFORE.etapas.map((e) =>
-		e.nombre === 'Base del sitio' ? { ...e, fecha_estimada: '2026-12-20' } : e
+		e.nombre === d('Base del sitio') ? { ...e, fecha_estimada: '2026-12-20' } : e
 	)
 });
 
 /** 9 etapas, 33 partes, 226 de 267 tareas (84%), de `maquetas/generar-d.py`. */
 const LARGO_STAGES: readonly StageSpec[] = [
 	{
-		name: 'Arranque',
+		name: d('Arranque'),
 		finishedAt: '2026-06-24T18:00:00Z',
 		parts: [
 			{
 				id: '001-servidor',
-				title: 'Servidor y base de datos',
+				title: d('Servidor y base de datos'),
 				status: 'done',
 				done: 14,
 				total: 14,
@@ -110,14 +111,14 @@ const LARGO_STAGES: readonly StageSpec[] = [
 			},
 			{
 				id: '002-entrada',
-				title: 'Entrada segura para el personal',
+				title: d('Entrada segura para el personal'),
 				status: 'done',
 				done: 12,
 				total: 12
 			},
 			{
 				id: '003-sucursales',
-				title: 'Sucursales y consultorios',
+				title: d('Sucursales y consultorios'),
 				status: 'done',
 				done: 9,
 				total: 9
@@ -125,31 +126,43 @@ const LARGO_STAGES: readonly StageSpec[] = [
 		]
 	},
 	{
-		name: 'Agenda',
+		name: d('Agenda'),
 		finishedAt: '2026-07-22T18:00:00Z',
 		parts: [
-			{ id: '004-calendario', title: 'Calendario por médico', status: 'done', done: 16, total: 16 },
-			{ id: '005-citas', title: 'Crear y mover citas', status: 'done', done: 14, total: 14 },
-			{ id: '006-horarios', title: 'Horarios y días festivos', status: 'done', done: 8, total: 8 },
-			{ id: '007-espera', title: 'Lista de espera', status: 'done', done: 7, total: 7 }
+			{
+				id: '004-calendario',
+				title: d('Calendario por médico'),
+				status: 'done',
+				done: 16,
+				total: 16
+			},
+			{ id: '005-citas', title: d('Crear y mover citas'), status: 'done', done: 14, total: 14 },
+			{
+				id: '006-horarios',
+				title: d('Horarios y días festivos'),
+				status: 'done',
+				done: 8,
+				total: 8
+			},
+			{ id: '007-espera', title: d('Lista de espera'), status: 'done', done: 7, total: 7 }
 		]
 	},
 	{
-		name: 'Citas en línea',
+		name: d('Citas en línea'),
 		finishedAt: '2026-08-19T18:00:00Z',
 		parts: [
-			{ id: '008-reservar', title: 'Página para reservar', status: 'done', done: 15, total: 15 },
+			{ id: '008-reservar', title: d('Página para reservar'), status: 'done', done: 15, total: 15 },
 			{
 				id: '009-confirmacion',
-				title: 'Confirmación por correo',
+				title: d('Confirmación por correo'),
 				status: 'done',
 				done: 6,
 				total: 6
 			},
-			{ id: '010-cancelar', title: 'Cancelar y reprogramar', status: 'done', done: 9, total: 9 },
+			{ id: '010-cancelar', title: d('Cancelar y reprogramar'), status: 'done', done: 9, total: 9 },
 			{
 				id: '011-whatsapp',
-				title: 'Recordatorios por WhatsApp',
+				title: d('Recordatorios por WhatsApp'),
 				status: 'done',
 				done: 11,
 				total: 11
@@ -157,13 +170,19 @@ const LARGO_STAGES: readonly StageSpec[] = [
 		]
 	},
 	{
-		name: 'Pacientes',
+		name: d('Pacientes'),
 		finishedAt: '2026-09-29T18:00:00Z',
 		parts: [
-			{ id: '012-registro', title: 'Registro de pacientes', status: 'done', done: 12, total: 12 },
+			{
+				id: '012-registro',
+				title: d('Registro de pacientes'),
+				status: 'done',
+				done: 12,
+				total: 12
+			},
 			{
 				id: '013-importar',
-				title: 'Importar los datos anteriores',
+				title: d('Importar los datos anteriores'),
 				status: 'done',
 				done: 18,
 				total: 18,
@@ -171,7 +190,7 @@ const LARGO_STAGES: readonly StageSpec[] = [
 			},
 			{
 				id: '014-duplicados',
-				title: 'Buscar y unir duplicados',
+				title: d('Buscar y unir duplicados'),
 				status: 'done',
 				done: 10,
 				total: 10
@@ -179,22 +198,28 @@ const LARGO_STAGES: readonly StageSpec[] = [
 		]
 	},
 	{
-		name: 'Expediente clínico',
+		name: d('Expediente clínico'),
 		date: '2027-01-15',
 		parts: [
-			{ id: '015-notas', title: 'Notas de consulta', status: 'done', done: 16, total: 16 },
-			{ id: '016-historia', title: 'Historia clínica', status: 'done', done: 13, total: 13 },
-			{ id: '017-recetas', title: 'Recetas con firma', status: 'in_progress', done: 9, total: 14 },
+			{ id: '015-notas', title: d('Notas de consulta'), status: 'done', done: 16, total: 16 },
+			{ id: '016-historia', title: d('Historia clínica'), status: 'done', done: 13, total: 13 },
+			{
+				id: '017-recetas',
+				title: d('Recetas con firma'),
+				status: 'in_progress',
+				done: 9,
+				total: 14
+			},
 			{
 				id: '018-estudios',
-				title: 'Estudios y archivos',
+				title: d('Estudios y archivos'),
 				status: 'in_progress',
 				done: 6,
 				total: 12
 			},
 			{
 				id: '019-permisos',
-				title: 'Permisos por especialidad',
+				title: d('Permisos por especialidad'),
 				status: 'in_progress',
 				done: 4,
 				total: 11
@@ -202,30 +227,48 @@ const LARGO_STAGES: readonly StageSpec[] = [
 		]
 	},
 	{
-		name: 'Cobros y facturas',
+		name: d('Cobros y facturas'),
 		date: '2027-02-12',
 		parts: [
-			{ id: '020-recepcion', title: 'Cobro en recepción', status: 'done', done: 10, total: 10 },
-			{ id: '021-pago-linea', title: 'Pago en línea', status: 'in_progress', done: 5, total: 13 },
+			{ id: '020-recepcion', title: d('Cobro en recepción'), status: 'done', done: 10, total: 10 },
+			{
+				id: '021-pago-linea',
+				title: d('Pago en línea'),
+				status: 'in_progress',
+				done: 5,
+				total: 13
+			},
 			{
 				id: '022-facturacion',
-				title: 'Facturación electrónica',
+				title: d('Facturación electrónica'),
 				status: 'in_progress',
 				done: 2,
 				total: 17
 			},
-			{ id: '023-cortes', title: 'Cortes de caja', status: 'planned', done: 0, total: 0 }
+			{ id: '023-cortes', title: d('Cortes de caja'), status: 'planned', done: 0, total: 0 }
 		]
 	},
 	{
-		name: 'Reportes',
+		name: d('Reportes'),
 		date: '2027-03-12',
 		parts: [
-			{ id: '024-ocupacion', title: 'Ocupación por médico', status: 'planned', done: 0, total: 0 },
-			{ id: '025-ingresos', title: 'Ingresos por sucursal', status: 'planned', done: 0, total: 0 },
+			{
+				id: '024-ocupacion',
+				title: d('Ocupación por médico'),
+				status: 'planned',
+				done: 0,
+				total: 0
+			},
+			{
+				id: '025-ingresos',
+				title: d('Ingresos por sucursal'),
+				status: 'planned',
+				done: 0,
+				total: 0
+			},
 			{
 				id: '026-ausencias',
-				title: 'Pacientes que no llegaron',
+				title: d('Pacientes que no llegaron'),
 				status: 'defining',
 				done: 0,
 				total: 0
@@ -233,51 +276,63 @@ const LARGO_STAGES: readonly StageSpec[] = [
 		]
 	},
 	{
-		name: 'Portal del paciente',
+		name: d('Portal del paciente'),
 		date: '2027-04-09',
 		parts: [
 			{
 				id: '027-entrada-pac',
-				title: 'Entrada del paciente',
+				title: d('Entrada del paciente'),
 				status: 'defining',
 				done: 0,
 				total: 0
 			},
 			{
 				id: '028-consultar',
-				title: 'Consultar citas y recetas',
+				title: d('Consultar citas y recetas'),
 				status: 'not_started',
 				done: 0,
 				total: 0
 			},
 			{
 				id: '029-descargar',
-				title: 'Descargar estudios',
+				title: d('Descargar estudios'),
 				status: 'not_started',
 				done: 0,
 				total: 0
 			},
-			{ id: '030-datos', title: 'Actualizar sus datos', status: 'not_started', done: 0, total: 0 }
+			{
+				id: '030-datos',
+				title: d('Actualizar sus datos'),
+				status: 'not_started',
+				done: 0,
+				total: 0
+			}
 		]
 	},
 	{
-		name: 'Segunda sucursal',
+		name: d('Segunda sucursal'),
 		parts: [
 			{
 				id: '031-alta-sucursal',
-				title: 'Alta de la sucursal',
+				title: d('Alta de la sucursal'),
 				status: 'not_started',
 				done: 0,
 				total: 0
 			},
 			{
 				id: '032-capacitacion',
-				title: 'Capacitación del personal',
+				title: d('Capacitación del personal'),
 				status: 'not_started',
 				done: 0,
 				total: 0
 			},
-			{ id: '033-traslado', title: 'Traslado de agendas', status: 'not_started', done: 0, total: 0 }
+			{
+				id: '033-traslado',
+				title: d('Traslado de agendas'),
+				status: 'not_started',
+				done: 0,
+				total: 0
+			}
 		]
 	}
 ];
@@ -287,7 +342,7 @@ function buildLargoConfig(expedienteDate: string): AvancesConfig {
 		proyecto: 'demo-largo',
 		etapas: LARGO_STAGES.map((stage) => ({
 			nombre: stage.name,
-			...(stage.name === 'Expediente clínico'
+			...(stage.name === d('Expediente clínico')
 				? { fecha_estimada: expedienteDate }
 				: stage.date
 					? { fecha_estimada: stage.date }
@@ -300,8 +355,8 @@ function buildLargoConfig(expedienteDate: string): AvancesConfig {
 			}))
 		})),
 		pendientes_cliente: [
-			{ que: 'Cédulas profesionales de los médicos', desde: '2026-12-01' },
-			{ que: 'Certificado para facturar', desde: '2026-12-10' }
+			{ que: d('Cédulas profesionales de los médicos'), desde: '2026-12-01' },
+			{ que: d('Certificado para facturar'), desde: '2026-12-10' }
 		]
 	});
 }
@@ -524,7 +579,7 @@ export function buildDemoLargoHistory(now: Date): { day: string; state: DayState
 function buildVisibleItems(part: PartSpec): string | null {
 	if (part.technical || part.detail === false || part.total === 0) return null;
 	const items = Array.from({ length: part.total }, (_, i) => ({
-		text: `Paso ${i + 1} de ${part.title}`,
+		text: DEMO_LANG === 'en' ? `Step ${i + 1} of ${part.title}` : `Paso ${i + 1} de ${part.title}`,
 		done: i < part.done,
 		phase: null
 	}));
@@ -548,9 +603,9 @@ export function buildDemoHistorySql(now: Date): string {
 
 	// 1. Cliente Clínica Norte, proyecto demo-largo y usuario varios@example.com (en ambos proyectos)
 	statements.push(
-		`INSERT INTO clients (id, slug, name, created_at) VALUES (${q(clientLargo)}, 'clinica-norte', 'Clínica Norte', ${nowMs}) ON CONFLICT DO NOTHING;`,
-		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at, history_backfilled_at) VALUES (${q(projectLargo)}, ${q(clientLargo)}, 'demo-largo', 'Plataforma de citas y expedientes', 'active', ${q(JSON.stringify(DEMO_LARGO_CONFIG))}, ${nowMs}, ${nowMs}, ${nowMs}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, status = 'active', closed_at = NULL, config_json = excluded.config_json, config_received_at = excluded.config_received_at, history_backfilled_at = excluded.history_backfilled_at;`,
-		`INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at, is_admin) VALUES (${q(userVarios)}, 'Persona con varios proyectos', 'varios@example.com', 0, ${nowMs}, ${nowMs}, 0) ON CONFLICT DO NOTHING;`,
+		`INSERT INTO clients (id, slug, name, created_at) VALUES (${q(clientLargo)}, 'clinica-norte', ${q(d('Clínica Norte'))}, ${nowMs}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name;`,
+		`INSERT INTO projects (id, client_id, slug, name, status, config_json, config_received_at, created_at, history_backfilled_at) VALUES (${q(projectLargo)}, ${q(clientLargo)}, 'demo-largo', ${q(d('Plataforma de citas y expedientes'))}, 'active', ${q(JSON.stringify(DEMO_LARGO_CONFIG))}, ${nowMs}, ${nowMs}, ${nowMs}) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, status = 'active', closed_at = NULL, config_json = excluded.config_json, config_received_at = excluded.config_received_at, history_backfilled_at = excluded.history_backfilled_at;`,
+		`INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at, is_admin) VALUES (${q(userVarios)}, ${q(d('Persona con varios proyectos'))}, 'varios@example.com', 0, ${nowMs}, ${nowMs}, 0) ON CONFLICT(email) DO UPDATE SET name = excluded.name;`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT id, ${q(userVarios)}, ${nowMs} FROM projects WHERE slug = 'demo' ON CONFLICT DO NOTHING;`,
 		`INSERT INTO project_members (project_id, user_id, created_at) SELECT id, ${q(userVarios)}, ${nowMs} FROM projects WHERE slug = 'demo-largo' ON CONFLICT DO NOTHING;`
 	);
@@ -597,7 +652,7 @@ export function buildDemoHistorySql(now: Date): string {
 
 	// Evento de cambio de fecha en Expediente clínico (dentro de los últimos 30 días, T70)
 	statements.push(
-		`INSERT INTO events (id, project_id, spec_id, stage_name, type, detail_json, snapshot_id, created_at) SELECT 'seed-ev-date-expediente', id, NULL, 'Expediente clínico', 'date_changed', '{"from":"2026-12-18","to":"2027-01-15"}', NULL, ${dateChangedMs} FROM projects WHERE slug = 'demo-largo';`
+		`INSERT INTO events (id, project_id, spec_id, stage_name, type, detail_json, snapshot_id, created_at) SELECT 'seed-ev-date-expediente', id, NULL, ${q(d('Expediente clínico'))}, 'date_changed', '{"from":"2026-12-18","to":"2027-01-15"}', NULL, ${dateChangedMs} FROM projects WHERE slug = 'demo-largo';`
 	);
 
 	// 13 semanas de `demo-largo` en `project_days`

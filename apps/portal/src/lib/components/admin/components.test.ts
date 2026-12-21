@@ -105,19 +105,22 @@ describe('componentes base de /admin', () => {
 		expect(html).not.toContain('style=');
 	});
 
-	it('ninguna clave admin_* de messages/es.json queda sin uso en el código de producción (T033)', () => {
-		const messages = JSON.parse(
-			readFileSync(path.join(PORTAL_DIR, 'messages', 'es.json'), 'utf8')
-		) as Record<string, unknown>;
-		const adminKeys = Object.keys(messages).filter((key) => key.startsWith('admin_'));
-		expect(adminKeys.length).toBeGreaterThan(0);
+	it.each(['es.json', 'en.json'])(
+		'ninguna clave admin_* de messages/%s queda sin uso en el código de producción (T033, spec 014)',
+		(catalog) => {
+			const messages = JSON.parse(
+				readFileSync(path.join(PORTAL_DIR, 'messages', catalog), 'utf8')
+			) as Record<string, unknown>;
+			const adminKeys = Object.keys(messages).filter((key) => key.startsWith('admin_'));
+			expect(adminKeys.length).toBeGreaterThan(0);
 
-		const source = listProdFiles(path.join(PORTAL_DIR, 'src'))
-			.map((file) => readFileSync(file, 'utf8'))
-			.join('\n');
-		const unused = adminKeys.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
-		expect(unused).toEqual([]);
-	});
+			const source = listProdFiles(path.join(PORTAL_DIR, 'src'))
+				.map((file) => readFileSync(file, 'utf8'))
+				.join('\n');
+			const unused = adminKeys.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
+			expect(unused).toEqual([]);
+		}
+	);
 
 	it('botones repetidos en listas incluyen contexto accesible sr-only con el objeto (m5)', () => {
 		const now = new Date('2026-12-19T18:00:00Z');

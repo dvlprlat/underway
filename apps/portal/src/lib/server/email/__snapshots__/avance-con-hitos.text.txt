@@ -1,0 +1,27 @@
+Underway
+
+Tienda en línea · Café Tres Ríos
+Terminó la etapa Base del sitio
+Novedades del martes 15 de diciembre.
+
+74 % (Antes: 70 %)
+148 de 200 tareas
+
+Qué terminó
+Etapa Base del sitio
+- Preparar el servidor (Técnico)
+- Catálogo de productos
+- Carrito de compras
+
+Qué cambió
+La fecha de Tienda abierta cambió del 20 de diciembre al 10 de enero.
+La etapa Lanzamiento ya no tiene fecha estimada (antes: 1 de febrero).
+Acceso volvió a desarrollo: se agregaron 3 tareas.
+
+Se terminaron 18 tareas desde el 7 de diciembre.
+
+Ver el reporte: https://avances.astel.mx/p/tienda-en-linea
+
+Recibes este correo porque tienes acceso a Tienda en línea en Underway. Llega a lo más una vez al día, solo cuando hay novedades.
+Dejar de recibir estos correos: https://avances.astel.mx/baja/tok.1.2
+Elegir qué correos recibo: https://avances.astel.mx/correos

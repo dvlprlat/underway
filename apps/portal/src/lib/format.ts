@@ -1,8 +1,9 @@
-// Números, fechas y horas como se leen en México (decisiones T52 y T55). Paraglide pone las frases
-// y los plurales; los valores llegan a los mensajes ya formateados desde aquí, porque con el idioma
-// `es` a secas saldría "10.000" y "… a las 14:05".
+// Números, fechas y horas como se leen en México o en EE. UU. (decisiones T52, T55 y T201). Paraglide
+// pone las frases y los plurales; los valores llegan a los mensajes ya formateados desde aquí, porque con
+// el idioma `es` a secas saldría "10.000" y "… a las 14:05". Cada idioma tiene su perfil (spec 014,
+// contracts/formatos.md): español de México con 24 horas, inglés de EE. UU. con 12 horas.
 //
-// La zona horaria es fija, así el servidor y el navegador escriben lo mismo. Eso importa en las
+// La zona horaria es fija (la de México en los dos idiomas), así el servidor y el navegador escriben lo mismo. Eso importa en las
 // páginas que se hidratan (sin saltos al hidratar); `/p/[slug]` ya no se hidrata (T76).
 import { calendarDay, TIME_ZONE } from '#lib/calendar.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -10,10 +11,42 @@ import { getLocale } from '#lib/paraglide/runtime.js';
 
 export { calendarDay };
 
-/** Idioma de Paraglide → región de `Intl`. Al agregar un idioma, TypeScript pide su región. */
-const INTL_REGION: Record<ReturnType<typeof getLocale>, string> = { es: 'es-MX' };
+interface RegionProfile {
+	/** Región de `Intl`. */
+	region: string;
+	/** Hora: `2-digit` da "04:20", `numeric` da "4:20". */
+	hour: 'numeric' | '2-digit';
+	hourCycle: 'h23' | 'h12';
+	/** Entre el día de la semana y el resto: "martes 15 de diciembre" / "Tuesday, December 15". */
+	weekdaySeparator: string;
+	/** Orden del eje de la gráfica: "21 sep" / "Sep 21". */
+	axisMonthFirst: boolean;
+	/** `Intl` en español puede cerrar el mes corto con punto ("sep."); aquí se quita. */
+	trimMonthDot: boolean;
+}
 
-const region = () => INTL_REGION[getLocale()];
+/** Idioma de Paraglide → perfil regional. Al agregar un idioma, TypeScript pide su perfil. */
+const PROFILES: Record<ReturnType<typeof getLocale>, RegionProfile> = {
+	es: {
+		region: 'es-MX',
+		hour: '2-digit',
+		hourCycle: 'h23',
+		weekdaySeparator: ' ',
+		axisMonthFirst: false,
+		trimMonthDot: true
+	},
+	en: {
+		region: 'en-US',
+		hour: 'numeric',
+		hourCycle: 'h12',
+		weekdaySeparator: ', ',
+		axisMonthFirst: true,
+		trimMonthDot: false
+	}
+};
+
+const profile = () => PROFILES[getLocale()];
+const region = () => profile().region;
 
 function longDate(at: Date, timeZone: string): string {
 	return new Intl.DateTimeFormat(region(), { dateStyle: 'long', timeZone }).format(at);
@@ -48,12 +81,13 @@ export function formatDate(at: Date): string {
 	return longDate(at, TIME_ZONE);
 }
 
-/** Hora de un instante en la hora del centro de México, de 24 horas → "14:05". */
+/** Hora de un instante en la hora del centro de México → "14:05" (24 horas) o "2:05 PM" (12 horas, inglés). */
 export function formatTime(at: Date): string {
+	const { hour, hourCycle } = profile();
 	return new Intl.DateTimeFormat(region(), {
-		hour: '2-digit',
+		hour,
 		minute: '2-digit',
-		hourCycle: 'h23',
+		hourCycle,
 		timeZone: TIME_ZONE
 	}).format(at);
 }
@@ -90,8 +124,8 @@ export function formatShortDate(at: Date, now: Date): string {
 }
 
 /**
- * Día de calendario `AAAA-MM-DD` con día de la semana en español de México, sin coma:
- * "martes 15 de diciembre" (o con año si está a más de 6 meses de `reference`).
+ * Día de calendario `AAAA-MM-DD` con día de la semana: "martes 15 de diciembre" en español de México
+ * (sin coma) y "Tuesday, December 15" en inglés (con coma); con año si está a más de 6 meses de `reference`.
  */
 export function formatWeekdayCalendarDate(isoDate: string, reference?: Date): string {
 	const at = new Date(`${isoDate}T00:00:00Z`);
@@ -106,7 +140,7 @@ export function formatWeekdayCalendarDate(isoDate: string, reference?: Date): st
 				month: 'long',
 				timeZone: 'UTC'
 			}).format(at);
-	return `${weekday} ${dayMonth}`;
+	return `${weekday}${profile().weekdaySeparator}${dayMonth}`;
 }
 
 /**
@@ -132,12 +166,13 @@ export function formatMonthYear(at: Date): string {
 	}).format(at);
 }
 
-/** Etiqueta compacta para el eje de la gráfica → "21 sep", "5 oct", "14 dic". */
+/** Etiqueta compacta para el eje de la gráfica → "21 sep", "5 oct" o, en inglés, "Sep 21", "Oct 5". */
 export function formatAxisDate(isoDate: string): string {
 	const at = new Date(`${isoDate}T00:00:00Z`);
 	const day = new Intl.DateTimeFormat(region(), { day: 'numeric', timeZone: 'UTC' }).format(at);
-	const month = new Intl.DateTimeFormat(region(), { month: 'short', timeZone: 'UTC' })
-		.format(at)
-		.replace(/\.$/, '');
-	return `${day} ${month}`;
+	const shortMonth = new Intl.DateTimeFormat(region(), { month: 'short', timeZone: 'UTC' }).format(
+		at
+	);
+	const month = profile().trimMonthDot ? shortMonth.replace(/\.$/, '') : shortMonth;
+	return profile().axisMonthFirst ? `${month} ${day}` : `${day} ${month}`;
 }

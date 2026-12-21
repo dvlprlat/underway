@@ -61,15 +61,19 @@ export function githubErrorList(detail: unknown): string[] {
 	return [];
 }
 
-/** Ejemplo mínimo y válido de `.avances.yml` para un proyecto (contracts/textos.md). */
+/**
+ * Ejemplo mínimo y válido de `.avances.yml` para un proyecto (contracts/textos.md). Las claves de YAML
+ * (`proyecto`, `etapas`, `nombre`, `specs`, `id`, `titulo`) son del formato y no cambian con el idioma;
+ * los valores de muestra salen del catálogo (spec 014, FR-011).
+ */
 export function exampleAvancesYaml(slug: string): string {
 	return [
 		`proyecto: ${slug}`,
 		'etapas:',
-		'  - nombre: Primera etapa',
+		`  - nombre: ${m.admin_github_example_stage_name()}`,
 		'    specs:',
-		'      - id: 001-nombre-de-la-carpeta',
-		'        titulo: Lo que leerá tu cliente'
+		`      - id: ${m.admin_github_example_spec_id()}`,
+		`        titulo: ${m.admin_github_example_spec_title()}`
 	].join('\n');
 }
 

@@ -5,8 +5,24 @@ import { env, resetTestEnv } from '#lib/server/testing/cloudflare-workers.js';
 import { createTestD1, type TestD1 } from '#lib/server/testing/d1.js';
 import { createMailbox } from '#lib/server/testing/mailbox.js';
 import type { RequestEvent } from '@sveltejs/kit';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withLocale } from '#lib/i18n/locale.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
 import { fallback } from './[...path]/+server.js';
+
+// Deja pasar la lógica real y anota en qué idioma corre (spec 014, T009): el `message` de la API no debe
+// cambiar con PORTAL_LANG, y con el catálogo en inglés vacío un mensaje en español no lo demostraría.
+const seenLocales: string[] = [];
+vi.mock('#lib/server/admin/api.js', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/server/admin/api.js')>();
+	return {
+		...actual,
+		handleAdminRequest: (...args: Parameters<typeof actual.handleAdminRequest>) => {
+			seenLocales.push(getLocale());
+			return actual.handleAdminRequest(...args);
+		}
+	};
+});
 
 let d1: TestD1;
 
@@ -20,6 +36,7 @@ afterAll(async () => {
 });
 
 beforeEach(() => {
+	seenLocales.length = 0;
 	resetTestEnv();
 	Object.assign(env, {
 		DB: d1.db,
@@ -73,5 +90,29 @@ describe('/api/admin/[...path]', () => {
 		expect(response.headers.get('x-robots-tag')).toBe('noindex');
 		expect(response.headers.get('referrer-policy')).toBe('same-origin');
 		expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+	});
+
+	it('con PORTAL_LANG=en y la petición en inglés, la API sigue respondiendo en español (spec 014, FR-012)', async () => {
+		Object.assign(env, { PORTAL_LANG: 'en' });
+		const request = new Request('http://localhost/api/admin/no-existe', {
+			method: 'GET',
+			headers: { authorization: `Bearer ${ADMIN_TEST_TOKEN}` }
+		});
+		// Como en producción: el hook de idioma ya puso el de la instancia antes de llegar a la ruta.
+		const response = await withLocale('en', () => callFallback(request));
+		expect(seenLocales).toEqual(['es']);
+		expect(response.status).toBe(404);
+		const body = await response.json<{ error: string; message: string }>();
+		expect(body.error).toBe('not_found');
+		expect(body.message).toContain('No encontrado');
+	});
+
+	it('la instancia en español también corre la API en español', async () => {
+		const request = new Request('http://localhost/api/admin/no-existe', {
+			method: 'GET',
+			headers: { authorization: `Bearer ${ADMIN_TEST_TOKEN}` }
+		});
+		await callFallback(request);
+		expect(seenLocales).toEqual(['es']);
 	});
 });

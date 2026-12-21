@@ -10,9 +10,10 @@
 A portal where your clients see the real progress of their project, built from the specs of
 [GitHub Spec Kit](https://github.com/github/spec-kit).
 
-> **A note on language:** the portal (what clients see) is in Spanish only for now. The internal
-> documentation (`docs/`, `specs/`, `AGENTS.md`) and the commit messages are also in Spanish. This README,
-> CONTRIBUTING and SECURITY are available in English and Spanish.
+> **A note on language:** the portal (what clients see, the emails and `/admin`) is in Spanish by default and
+> can be switched to US English per instance with `PORTAL_LANG` (see [Portal language](#portal-language)).
+> The internal documentation (`docs/`, `specs/`, `AGENTS.md`) and the commit messages are in Spanish. This
+> README, CONTRIBUTING and SECURITY are available in English and Spanish.
 
 ## About this repo
 
@@ -95,6 +96,7 @@ First change the Astel values, since that is the instance this repo is configure
 | [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` and `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` and `routes`; `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_SLUG` (empty if you do not use the App). Then: `pnpm --filter @avances/portal gen` |
 | [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, the same as above |
 | `BRAND_*` Worker secrets | Name, logo and icon of your brand (see [Branding](#branding) below) |
+| `PORTAL_LANG` Worker value (optional) | Portal language: `en` for English; without it, Spanish (see [Portal language](#portal-language) below) |
 | [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) and [`calendar.ts`](apps/portal/src/lib/calendar.ts) | Time zone for dates and for the end of the day in progress emails (also adjust `triggers.crons` in `wrangler.jsonc`) |
 | [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Time zone for the dates in `underway admin`. Then: `pnpm bundle` |
 | [`.avances.yml`](.avances.yml) | `proyecto` and stages for this very repo |
@@ -123,6 +125,35 @@ Then:
    ```
 
 4. Sign in at `/login` with that email. From `/admin` you create clients, projects and invitees.
+
+## Portal language
+
+The portal speaks Spanish by default. To use it in **US English**, set one value in the Worker: `PORTAL_LANG`.
+
+- **Valid values:** `es` (Spanish, the default) and `en` (US English). Case and region do not matter: `EN`, `en-US` and ` en ` all mean English.
+- **Without a value or with an empty one,** the portal stays in Spanish, exactly as before. **With an invalid value** (for example `english`) it also uses Spanish, and writes one `portal_lang_invalid` warning to the Worker logs (once per Worker instance), so a typo does not go unnoticed.
+- **One language per instance.** Everyone who signs in sees the same language: screens, `/admin`, sign-in codes, invitations and progress emails, plus dates, times and numbers (`December 20, 2026`, `2:05 PM`). No cookie, URL or browser setting changes it.
+- **How to load it.** Use `vars` in **your own** `wrangler.jsonc`:
+
+  ```jsonc
+  "vars": {
+    "PORTAL_LANG": "en"
+  }
+  ```
+
+  or a Worker secret: `npx wrangler secret put PORTAL_LANG`. Do **not** add it as a text variable in the Cloudflare dashboard: the next deploy from Workers Builds (`wrangler deploy`) replaces the dashboard variables with the ones in `wrangler.jsonc`, and the portal would quietly go back to Spanish. Values in `vars` and secrets survive every deploy. Locally, put `PORTAL_LANG=en` in `apps/portal/.dev.vars` (see `.dev.vars.example`).
+- **Try it locally.** With `PORTAL_LANG=en` in `.dev.vars`, run `pnpm demo:local -- --idioma en` (an example project with English content) and `pnpm dev`.
+
+**What is not translated:**
+
+- What your repos send: stage and spec titles, task text and "waiting on the client" items. They show exactly as written.
+- The keys of `.avances.yml` (`proyecto`, `etapas`, `pendientes_cliente`...), the `underway` CLI and the messages of its validations.
+- `/api/*`: `/api/admin` always answers its `message` in Spanish, and `/api/ingest` and the GitHub notice do not change.
+- The documentation under `docs/` and `specs/`.
+
+**Time zone:** dates, the end of the day for progress emails and their 8:00 AM delivery still follow Mexico City time, whatever the language. To change it, see the table above.
+
+Found a phrase that reads awkwardly in English? Suggestions are welcome: open an issue or a pull request that edits [`apps/portal/messages/en.json`](apps/portal/messages/en.json). Every new message goes into both catalogs (`es.json` and `en.json`), and the tests fail if one is missing.
 
 ## Branding
 

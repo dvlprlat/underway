@@ -63,7 +63,11 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
-			emitTsDeclarations: true
+			emitTsDeclarations: true,
+			// Un idioma por instancia (spec 014, research R3): `custom-instance` lo define hooks.server.ts (lee
+			// PORTAL_LANG) y hooks.client.ts (lee el `lang` del documento). Sin `cookie`, `url` ni
+			// `preferredLanguage`: ninguna cookie ni cabecera de la petición cambia el idioma.
+			strategy: ['custom-instance', 'baseLocale']
 		})
 	],
 	server: {
@@ -83,7 +87,11 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
-					include: ['src/**/*.{test,spec}.{js,ts}', 'scripts/**/*.{test,spec}.ts'],
+					include: [
+						'src/**/*.{test,spec}.{js,ts}',
+						'scripts/**/*.{test,spec}.ts',
+						'messages/**/*.{test,spec}.ts'
+					],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 					// Solo en pruebas (acuerdo A2 con 003): `cloudflare:workers` no existe en Node.
 					// En dev y build lo provee el adapter; nunca va en `resolve.alias`.

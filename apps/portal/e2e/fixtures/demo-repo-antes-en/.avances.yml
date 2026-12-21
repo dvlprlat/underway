@@ -1,0 +1,40 @@
+# How the example repo looked "before" (006, research R11), in English. `demo-data.ts` first sends
+# `demo-repo-en/` with these files on top and then `demo-repo-en/` as is: the notices come from the
+# difference. The date of "Site foundation" and the tasks of 003-carrito (it had 4 fewer) and of
+# 004-pagos (it had 2 more) change.
+proyecto: demo
+
+etapas:
+  - nombre: Site foundation
+    fecha_estimada: 2026-12-05
+    specs:
+      - id: 001-base
+        titulo: Set up the server and database
+        tecnico: true
+      - id: 002-catalogo
+        titulo: Product catalog
+
+  - nombre: Online store
+    specs:
+      - id: 003-carrito
+        titulo: Shopping cart
+      - id: 004-pagos
+        titulo: Card payments
+        detalle: false
+      - id: 005-envios
+        titulo: Home delivery
+
+  - nombre: After launch
+    fecha_estimada: 2027-02-15
+    specs:
+      - id: 006-reportes
+        titulo: Sales reports
+      - id: 007-app
+        titulo: Phone app
+
+# What the project expects from the client. Fixed dates: the browser test does not compare days.
+pendientes_cliente:
+  - que: High-resolution logo
+    desde: 2026-11-28
+  - que: Photos of the catalog products
+    desde: 2026-12-04

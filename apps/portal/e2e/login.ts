@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
+import { label } from './labels.js';
 
 /** En local, miniflare guarda cada correo en `.wrangler/tmp/email/<id>/email-text/`. */
 const EMAIL_DIR = fileURLToPath(new URL('../.wrangler/tmp/email/', import.meta.url));
@@ -39,12 +40,12 @@ export async function loginAsUser(page: Page, email: string, redirectTo: string)
 	await page.goto(`/login?redirectTo=${encodeURIComponent(redirectTo)}`, {
 		waitUntil: 'networkidle'
 	});
-	await page.getByLabel('Correo electrónico').fill(email);
+	await page.getByLabel(label('login_email_label')).fill(email);
 	const previous = new Set(textEmails());
-	await page.getByRole('button', { name: 'Enviar código' }).click();
+	await page.getByRole('button', { name: label('login_email_submit') }).click();
 	const code = await waitForCode(previous);
-	await page.getByLabel('Código de 6 dígitos').fill(code);
-	await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+	await page.getByLabel(label('login_code_label')).fill(code);
+	await page.getByRole('button', { name: label('login_code_submit'), exact: true }).click();
 	await page.waitForURL(`**${redirectTo}`);
 }
 

@@ -47,7 +47,7 @@
 			<div
 				class="mt-6 flex max-w-[720px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg bg-notice px-5.5 py-4 text-ink"
 			>
-				<p class="min-w-0 flex-1 wrap-anywhere">
+				<p class="min-w-0 flex-1 basis-24 wrap-anywhere">
 					<strong class="font-semibold">{m.prefs_global_title()}</strong>
 					{` ${m.prefs_global_since({ date: formatShortDate(data.globalOptOutAt, data.now) })}`}
 				</p>

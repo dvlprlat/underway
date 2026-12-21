@@ -1,0 +1,39 @@
+# Example repo for the browser test and `pnpm demo:local` (FR-022), with English content (spec 014, T017). Same stages
+# as `sampleConfig()` in the tests. `007-app` is here without a folder in specs/: "Not started".
+# `004-pagos` has `detalle: false`: it has tasks and notices, but the text of its tasks is not sent.
+proyecto: demo
+
+etapas:
+  - nombre: Site foundation
+    fecha_estimada: 2026-12-20
+    specs:
+      - id: 001-base
+        titulo: Set up the server and database
+        tecnico: true
+      - id: 002-catalogo
+        titulo: Product catalog
+
+  - nombre: Online store
+    specs:
+      - id: 003-carrito
+        titulo: Shopping cart
+      - id: 004-pagos
+        titulo: Card payments
+        detalle: false
+      - id: 005-envios
+        titulo: Home delivery
+
+  - nombre: After launch
+    fecha_estimada: 2027-02-15
+    specs:
+      - id: 006-reportes
+        titulo: Sales reports
+      - id: 007-app
+        titulo: Phone app
+
+# What the project expects from the client. Fixed dates: the browser test does not compare days.
+pendientes_cliente:
+  - que: High-resolution logo
+    desde: 2026-11-28
+  - que: Photos of the catalog products
+    desde: 2026-12-04

@@ -24,3 +24,6 @@ apps/portal/static/
 .claude/
 specs/
 docs/
+
+# Instantáneas de los correos (spec 014, T002): salida exacta de las plantillas, no se reformatea
+apps/portal/src/lib/server/email/__snapshots__/

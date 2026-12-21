@@ -1,0 +1,16 @@
+{
+	"page_title": "Solo variables y un separador: «{page} · {portal}» se escribe igual en los dos idiomas",
+	"report_parts_bar_label": "Solo variables y comas: «{done}, {inProgress}, {pending}»; cada variable ya llega traducida",
+	"report_fact_next_date_value": "Solo variables y una coma: «{stage}, {date}»",
+	"report_stage_meta": "Solo variables y un separador: «{datePart} · {parts}»",
+	"admin_title_error": "Solo la palabra «Error» y una variable: «Error: {title}» se escribe igual en inglés",
+	"admin_guide_file_cli": "Rutas de archivos y una flecha: se escriben igual en los dos idiomas",
+	"admin_guide_file_workflow": "Rutas de archivos y una flecha: se escriben igual en los dos idiomas",
+	"admin_guide_file_config": "Rutas de archivos y una flecha: se escriben igual en los dos idiomas",
+	"admin_guide_config_line": "Línea de YAML de .avances.yml: la clave «proyecto» es del formato y no se traduce",
+	"admin_project_tab_title": "Solo variables: «{project}, {tab}» no lleva texto propio",
+	"admin_settings_spec_meta": "Solo variables: «{specId}, {status}, {tasks}, {when}» no lleva texto propio",
+	"admin_admins_cli_variable": "Nombre de la variable de entorno AVANCES_ADMIN_TOKEN: no se traduce",
+	"admin_admins_cli_flag": "Opción --quitar del CLI, que sigue en español: no se traduce",
+	"email_progress_kicker": "Solo variables: «{project} · {client}» no lleva texto propio"
+}

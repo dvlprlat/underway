@@ -1,5 +1,6 @@
 import type { ProgressDigest } from '@avances/core';
 import { describe, expect, it } from 'vitest';
+import { withLocale } from '#lib/i18n/locale.js';
 import { escapeHtml, inviteEmail, otpEmail, progressEmail } from './templates.js';
 
 describe('otpEmail', () => {
@@ -486,5 +487,84 @@ describe('progressEmail (T012, contracts/correo.md)', () => {
 		expect(sample.html).not.toContain('https:/<wbr>/');
 		expect(sample.text).toContain('https://avances.astel.mx/p/tienda-en-linea');
 		expect(sample.text).not.toContain('<wbr>');
+	});
+});
+
+describe('progressEmail en inglés (spec 014, T021)', () => {
+	const common = {
+		project: 'Online store',
+		client: 'Three Rivers Café',
+		reportUrl: 'https://avances.astel.mx/p/online-store',
+		unsubscribeUrl: 'https://avances.astel.mx/baja/tok.1.2',
+		oneClickUnsubscribeUrl: 'https://avances.astel.mx/baja/tok.1.2/un-clic',
+		preferencesUrl: 'https://avances.astel.mx/correos',
+		comparedDay: '2026-12-15',
+		baselineDay: '2026-12-07'
+	};
+
+	it('una bajada se dice como bajada, con de cuánto a cuánto y por qué', () => {
+		const dropped = withLocale('en', () =>
+			progressEmail({
+				...common,
+				digest: baseDigest({
+					headline: 'percent_dropped',
+					progress: { before: 80, after: 74, done: 148, total: 200 },
+					finishedParts: [],
+					tasksAdded: 30,
+					tasksDone: 4
+				})
+			})
+		);
+		expect(dropped.subject).toBe('Online store: progress dropped to 74%');
+		for (const body of [dropped.html, dropped.text]) {
+			expect(body).toContain('Progress dropped from 80% to 74%');
+			expect(body).toContain('30 tasks were added to the plan.');
+			expect(body).toContain(
+				'The percentage is based on all tasks: it dropped because the plan grew, not because work was undone.'
+			);
+			expect(body).not.toMatch(/adjusted/i);
+		}
+		expect(dropped.html).toContain('lang="en"');
+	});
+
+	it('las tareas desmarcadas y las partes que vuelven a desarrollo se dicen igual de claro', () => {
+		const email = withLocale('en', () =>
+			progressEmail({
+				...common,
+				digest: baseDigest({
+					headline: 'percent_dropped',
+					progress: { before: 45, after: 36, done: 8, total: 22 },
+					finishedParts: [],
+					reopenedParts: [{ id: '002', title: 'Shopping cart', technical: false, added: 1 }],
+					tasksAdded: 2,
+					tasksDone: 1,
+					tasksUndone: 2
+				})
+			})
+		);
+		for (const body of [email.html, email.text]) {
+			expect(body).toContain('2 tasks were marked not done.');
+			expect(body).toContain('Shopping cart is back in progress: 1 task was added.');
+			expect(body).not.toContain('because the plan grew, not because work was undone');
+		}
+	});
+
+	it('el asunto, el encabezado, el botón y el pie salen en inglés', () => {
+		const email = withLocale('en', () =>
+			progressEmail({
+				...common,
+				digest: baseDigest({
+					headline: 'parts_finished',
+					finishedParts: [{ id: '001', title: 'Shopping cart', technical: false }]
+				})
+			})
+		);
+		expect(email.subject).toBe('Online store: Shopping cart is done');
+		expect(email.text).toContain('Updates for');
+		expect(email.text).toContain('10 tasks have been completed since December 7.');
+		expect(email.text).toContain('View the report');
+		expect(email.text).toContain('Stop getting these emails');
+		expect(email.text).toContain('Choose which emails I get');
+		expect(email.text).not.toMatch(/\bavance\b|\bcorreo\b|\bterminó\b/i);
 	});
 });

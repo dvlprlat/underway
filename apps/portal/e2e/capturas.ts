@@ -2,6 +2,13 @@
 // Solo en local, con el portal levantado en 5174 (`AVANCES_ENV_FILE=.dev.vars.e2e pnpm dev --port 5174 --strictPort`)
 // y luego `pnpm --filter @avances/portal capturas`.
 // Deja los PNG y un `index.html` comparativo en `apps/portal/e2e/.reports/capturas/`.
+//
+// Con `--idioma en` (spec 014, T025) toma las mismas pantallas con el portal en inglés: levántalo con
+// `AVANCES_ENV_FILE=.dev.vars.e2e-en pnpm dev --port 5174 --strictPort` (el archivo lo genera `e2e/setup.ts`
+// o `tsx e2e/vars-en.ts`) y corre `pnpm --filter @avances/portal capturas:en`. Deja todo en
+// `e2e/.reports/capturas-en/` (con `index.html` y los correos en `correos/`). Las maquetas aprobadas están en
+// español, así que ahí no se comparan: la comparación es contra el catálogo (`messages/en.json`) y la prueba
+// falla si alguna pantalla no sale en inglés.
 import {
 	copyFileSync,
 	existsSync,
@@ -16,10 +23,13 @@ import { backup, DatabaseSync } from 'node:sqlite';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { spanishFragments, spanishLeaks } from '../messages/spanish-fragments.js';
 import { calendarDay } from '../src/lib/calendar.js';
 import { signUnsubscribeToken } from '../src/lib/server/notifications/token.js';
 import { SAMPLE_EMAILS_DIR, writeSampleEmails } from './correos-muestra.js';
+import { DEMO_LANG } from './demo-language.js';
 import { clearLocalRateLimit, DEMO_URL, loadDemoData, removeLocalUser } from './demo-data.js';
+import { label } from './labels.js';
 import { loginAsAdmin, loginAsMultiClient } from './login.js';
 
 const PORTAL_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -28,7 +38,14 @@ const REPO_ROOT = path.resolve(PORTAL_DIR, '..', '..');
 const MOCKUPS_011 = path.join(REPO_ROOT, 'specs', '011-reporte-cliente', 'maquetas');
 const MOCKUPS_012 = path.join(REPO_ROOT, 'specs', '012-admin-guiada', 'maquetas');
 const MOCKUPS_013 = path.join(REPO_ROOT, 'specs', '013-notificaciones', 'maquetas');
-const OUT_DIR = path.join(PORTAL_DIR, 'e2e', '.reports', 'capturas');
+const OUT_DIR = path.join(
+	PORTAL_DIR,
+	'e2e',
+	'.reports',
+	DEMO_LANG === 'en' ? 'capturas-en' : 'capturas'
+);
+/** Las maquetas aprobadas están en español: en inglés no hay con qué comparar. */
+const WITH_MOCKUPS = DEMO_LANG === 'es';
 /** miniflare deja cada correo simulado en `.wrangler/tmp/email/<id>/email-html/`. */
 const EMAIL_DIR = path.join(PORTAL_DIR, '.wrangler', 'tmp', 'email');
 const INVITED_EMAIL = 'invitada-capturas@example.com';
@@ -117,7 +134,7 @@ const ADMIN_TARGETS: readonly ScreenTarget[] = [
 		id: 'admin-clientes',
 		label: 'Admin · Clientes',
 		route: '/admin/clientes',
-		expand: 'Cambiar nombre',
+		expand: label('admin_rename_toggle'),
 		mockup: 'admin-clientes.html',
 		mockupDir: MOCKUPS_012
 	},
@@ -125,7 +142,7 @@ const ADMIN_TARGETS: readonly ScreenTarget[] = [
 		id: 'admin-administradores',
 		label: 'Admin · Administradores',
 		route: '/admin/administradores',
-		expand: 'Agregar o quitar a alguien',
+		expand: label('admin_admins_cli_toggle'),
 		mockup: 'admin-administradores.html',
 		mockupDir: MOCKUPS_012
 	},
@@ -203,7 +220,7 @@ const ADMIN_TARGETS: readonly ScreenTarget[] = [
 		id: 'admin-ajustes',
 		label: 'Admin · Ajustes',
 		route: '/admin/proyectos/demo/ajustes',
-		expand: 'Borrar el avance guardado de una parte',
+		expand: label('admin_settings_specs_summary'),
 		mockup: 'admin-ajustes.html',
 		mockupDir: MOCKUPS_012
 	}
@@ -216,12 +233,119 @@ interface CapturedPair {
 	readonly mockupFile: string | null;
 }
 
+/** Rótulos de las capturas en inglés (el índice es lo que lee quien revisa; los de las pantallas están en español). */
+const LABELS_EN: Readonly<Record<string, string>> = {
+	'013 · Admin Ajustes (apagados)': 'Admin · Settings (progress emails off)',
+	'013 · Admin Ajustes (encendidos)': 'Admin · Settings (progress emails on)',
+	'013 · Admin Alta paso 3 (casilla correos)': 'Admin · Setup step 3 (emails checkbox)',
+	'013 · Admin Personas (correos)': 'Admin · People (emails)',
+	'013 · Baja (enlace inválido)': 'Unsubscribe · invalid link',
+	'013 · Baja (lista)': 'Unsubscribe · done',
+	'013 · Baja (pregunta)': 'Unsubscribe · question',
+	'013 · Correo de avance': 'Email · progress (milestones)',
+	'013 · Correo de bajada': 'Email · progress (drop)',
+	'013 · Correo de proyecto terminado': 'Email · project completed',
+	'013 · /correos (baja de todos)': '/correos · unsubscribed from all',
+	'013 · /correos (por proyecto)': '/correos · by project',
+	'Admin · Administradores': 'Admin · Admins',
+	'Admin · Ajustes': 'Admin · Settings',
+	'Admin · Alta corregir paso 1': 'Admin · Setup, fix step 1',
+	'Admin · Alta lista': 'Admin · Setup done',
+	'Admin · Alta paso 1': 'Admin · Setup step 1',
+	'Admin · Alta paso 1 con errores': 'Admin · Setup step 1 with errors',
+	'Admin · Alta paso 2 (archivo faltante)': 'Admin · Setup step 2 (missing file)',
+	'Admin · Alta paso 2 (con repos)': 'Admin · Setup step 2 (with repositories)',
+	'Admin · Alta paso 2 sin repos': 'Admin · Setup step 2 without repositories',
+	'Admin · Alta paso 3 (invitar)': 'Admin · Setup step 3 (invite)',
+	'Admin · Clientes': 'Admin · Clients',
+	'Admin · Confirmación': 'Admin · Confirmation',
+	'Admin · Inicio': 'Admin · Home',
+	'Admin · Inicio con terminados': 'Admin · Home with completed projects',
+	'Admin · Inicio vacío': 'Admin · Empty home',
+	'Admin · Personas': 'Admin · People',
+	'Admin · Repositorio (error de lectura)': 'Admin · Repository (read error)',
+	'Admin · Repositorio (llave nueva)': 'Admin · Repository (new push key)',
+	'Admin · Resumen (demo)': 'Admin · Summary (demo)',
+	'Admin · Resumen vacío': 'Admin · Empty summary',
+	'Correo de invitación': 'Email · invitation',
+	'Correo del código': 'Email · sign-in code',
+	'demo · Etapas': 'demo · Stages',
+	'demo · Historial': 'demo · History',
+	'demo · Imprimir': 'demo · Print',
+	'demo-largo · Etapas': 'demo-largo · Stages',
+	'demo-largo · Historial': 'demo-largo · History',
+	'demo-largo · Imprimir': 'demo-largo · Print',
+	'demo-largo · Resumen': 'demo-largo · Summary',
+	'demo · Resumen': 'demo · Summary',
+	Entrada: 'Sign in',
+	'Entrada · código': 'Sign in · code',
+	'Error 404': 'Error 404',
+	'Maqueta · Gráfica de historial': 'Mockup · History chart',
+	Portada: 'Home'
+};
+
+function captionLabel(spanish: string): string {
+	if (DEMO_LANG === 'es') return spanish;
+	const english = LABELS_EN[spanish];
+	if (english === undefined) throw new Error(`Falta el rótulo en inglés de «${spanish}».`);
+	return english;
+}
+
+const SPANISH_FRAGMENTS = DEMO_LANG === 'en' ? spanishFragments() : [];
+
+/**
+ * En inglés, falla si la página mostrada no está en inglés: el `lang` del documento y ningún texto del
+ * catálogo español (de más de 12 caracteres) en lo que se ve. Con `/login` es lo que descubre un portal que,
+ * al hidratar, vuelve al español.
+ */
+async function assertLanguage(page: Page, where: string): Promise<void> {
+	if (DEMO_LANG !== 'en') return;
+	const { lang, text } = await page.evaluate(() => ({
+		lang: document.documentElement.lang,
+		text: document.body.innerText
+	}));
+	if (lang !== DEMO_LANG) throw new Error(`${where}: lang="${lang}", se esperaba "${DEMO_LANG}".`);
+	const leaked = spanishLeaks(text, SPANISH_FRAGMENTS);
+	if (leaked.length > 0)
+		throw new Error(`${where}: texto en español en inglés: ${leaked.join('; ')}`);
+}
+
+/**
+ * En inglés y a 360 px, falla si algo se corta: la página que desborda en horizontal, o un elemento con
+ * `overflow` oculto cuyo contenido es más ancho que él (un texto largo en inglés que se recorta).
+ */
+async function assertNothingCut(page: Page, where: string): Promise<void> {
+	if (DEMO_LANG !== 'en') return;
+	await assertNoHorizontalOverflow(page, where);
+	const cut = await page.evaluate(() =>
+		[...document.body.querySelectorAll<HTMLElement>('*')]
+			.filter((el) => {
+				const style = getComputedStyle(el);
+				const clips = ['hidden', 'clip'].includes(style.overflowX);
+				return (
+					clips &&
+					style.display !== 'none' &&
+					// `sr-only` mide 1 px a propósito: no es texto recortado.
+					el.clientWidth > 1 &&
+					el.scrollWidth > el.clientWidth + 1 &&
+					(el.textContent ?? '').trim().length > 0
+				);
+			})
+			.map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80))
+	);
+	if (cut.length > 0) throw new Error(`${where}: contenido recortado: ${cut.join('; ')}`);
+}
+
 async function waitForReady(page: Page): Promise<void> {
 	await page.evaluate(async () => {
 		if ('fonts' in document) {
 			await document.fonts.ready;
 		}
 	});
+}
+
+function escapeRegExp(value: string): string {
+	return value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function escapeHtml(value: string): string {
@@ -251,10 +375,10 @@ function buildIndexHtml(pairs: readonly CapturedPair[]): string {
 		.join('\n');
 
 	return `<!doctype html>
-<html lang="es">
+<html lang="${DEMO_LANG}">
 <head>
 <meta charset="utf-8">
-<title>Capturas · 011, 012 y 013</title>
+<title>${DEMO_LANG === 'en' ? 'Screenshots in English · spec 014' : 'Capturas · 011, 012 y 013'}</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 24px; background: #f3f1f5; color: #121015; }
 section { margin: 0 0 40px; padding-top: 16px; border-top: 2px solid #121015; }
@@ -266,7 +390,7 @@ img { max-width: 100%; height: auto; display: block; border: 1px solid #d8d3df; 
 </style>
 </head>
 <body>
-<h1>Capturas del portal frente a las maquetas</h1>
+<h1>${DEMO_LANG === 'en' ? 'Portal screenshots in English (360 and 1280 px)' : 'Capturas del portal frente a las maquetas'}</h1>
 ${sections}
 </body>
 </html>
@@ -281,7 +405,7 @@ async function capture(
 	page: Page | null
 ): Promise<void> {
 	const dir = target.mockupDir ?? MOCKUPS_011;
-	const mockupPath = target.mockup ? path.join(dir, target.mockup) : null;
+	const mockupPath = WITH_MOCKUPS && target.mockup ? path.join(dir, target.mockup) : null;
 	for (const vp of VIEWPORTS) {
 		const size = { width: vp.width, height: vp.height };
 		let portalFile: string | null = null;
@@ -290,6 +414,8 @@ async function capture(
 		if (page) {
 			await page.setViewportSize(size);
 			await waitForReady(page);
+			await assertLanguage(page, `${target.label} (${vp.key})`);
+			if (vp.width === 360) await assertNothingCut(page, `${target.label} (360)`);
 			portalFile = `${target.id}-${vp.key}-portal.png`;
 			await page.screenshot({ path: path.join(OUT_DIR, portalFile), fullPage: true });
 			console.log(`Captura: ${portalFile}`);
@@ -306,7 +432,7 @@ async function capture(
 		}
 
 		if (portalFile || mockupFile) {
-			pairs.push({ label: target.label, viewport: vp.key, portalFile, mockupFile });
+			pairs.push({ label: captionLabel(target.label), viewport: vp.key, portalFile, mockupFile });
 		}
 	}
 }
@@ -462,6 +588,9 @@ async function captureAll(): Promise<void> {
 		// Sin sesión: entrada en sus dos pasos (con el correo del código) y la página de error.
 		const anonymous = await newPage();
 		await anonymous.goto('/login', { waitUntil: 'networkidle' });
+		// Se captura después de hidratar: si el portal en inglés volviera al español al cargar su JavaScript,
+		// `assertLanguage` (dentro de `capture`) lo detecta aquí y no en producción.
+		await sleep(1000);
 		await capture(
 			browser,
 			pairs,
@@ -469,9 +598,9 @@ async function captureAll(): Promise<void> {
 			anonymous
 		);
 		clearLocalRateLimit();
-		await anonymous.getByLabel('Correo electrónico').fill('cliente@example.com');
+		await anonymous.getByLabel(label('login_email_label')).fill('cliente@example.com');
 		let previous = new Set(htmlEmails());
-		await anonymous.getByRole('button', { name: 'Enviar código' }).click();
+		await anonymous.getByRole('button', { name: label('login_email_submit') }).click();
 		await anonymous.locator('#code').waitFor();
 		await capture(
 			browser,
@@ -504,10 +633,10 @@ async function captureAll(): Promise<void> {
 
 		// Estado de error en paso 1 del alta frente a `admin-nuevo-1-error.html`
 		await admin.goto('/admin/nuevo', { waitUntil: 'load' });
-		await admin.getByLabel('Uno nuevo').check();
-		await admin.getByLabel('Nombre del cliente nuevo').fill('Cafe tres rios');
-		await admin.getByLabel('Nombre del proyecto').fill('日本語');
-		await admin.getByRole('button', { name: 'Crear y seguir' }).click();
+		await admin.getByLabel(label('admin_onboarding_client_new')).check();
+		await admin.getByLabel(label('admin_onboarding_client_new_label')).fill('Cafe tres rios');
+		await admin.getByLabel(label('admin_settings_name_label')).fill('日本語');
+		await admin.getByRole('button', { name: label('admin_onboarding_create_submit') }).click();
 		await admin.getByRole('alert').waitFor();
 		await capture(
 			browser,
@@ -523,8 +652,8 @@ async function captureAll(): Promise<void> {
 
 		// Llave recién generada (mostrada una sola vez) frente a `admin-repositorio-llave.html`
 		await admin.goto('/admin/proyectos/demo/repositorio', { waitUntil: 'load' });
-		await admin.getByRole('button', { name: 'Generar otra llave' }).click();
-		await admin.getByText('Copia esta llave ahora').waitFor();
+		await admin.getByRole('button', { name: label('admin_keys_generate_another') }).click();
+		await admin.getByText(label('admin_token_reveal_copy_warning')).waitFor();
 		await capture(
 			browser,
 			pairs,
@@ -539,8 +668,12 @@ async function captureAll(): Promise<void> {
 
 		// Confirmación en dos pasos frente a `admin-confirmar.html`
 		await admin.goto('/admin/proyectos/aviso-no-entra/personas', { waitUntil: 'load' });
-		await admin.getByRole('button', { name: /^Quitar a / }).click();
-		await admin.getByRole('button', { name: 'Sí, quitar' }).waitFor();
+		await admin
+			.getByRole('button', { name: new RegExp(`^${escapeRegExp(label('admin_member_remove'))} `) })
+			.click();
+		await admin
+			.getByRole('button', { name: label('admin_member_remove_confirm_submit') })
+			.waitFor();
 		await capture(
 			browser,
 			pairs,
@@ -556,7 +689,7 @@ async function captureAll(): Promise<void> {
 		// Estados que los datos de muestra no tienen: sin repos libres y sin proyectos.
 		await withTemporaryData('UPDATE github_repositories SET available = 0', async () => {
 			await admin.goto('/admin/nuevo/aviso-sin-fuente', { waitUntil: 'load' });
-			await admin.getByText('Todavía no hay repos libres para elegir.').waitFor();
+			await admin.getByText(label('admin_repo_empty_body')).waitFor();
 			await capture(
 				browser,
 				pairs,
@@ -571,7 +704,7 @@ async function captureAll(): Promise<void> {
 		});
 		await withTemporaryData('DELETE FROM projects', async () => {
 			await admin.goto('/admin', { waitUntil: 'load' });
-			await admin.getByRole('heading', { name: 'Crea tu primer proyecto' }).waitFor();
+			await admin.getByRole('heading', { name: label('admin_home_empty_heading') }).waitFor();
 			await capture(
 				browser,
 				pairs,
@@ -588,9 +721,9 @@ async function captureAll(): Promise<void> {
 		// El correo de invitación, con una cuenta de usar y tirar que se borra al terminar.
 		removeLocalUser(INVITED_EMAIL);
 		await admin.goto('/admin/proyectos/demo/personas', { waitUntil: 'load' });
-		await admin.getByLabel('Correo electrónico').fill(INVITED_EMAIL);
+		await admin.getByLabel(label('admin_invite_email_label')).fill(INVITED_EMAIL);
 		previous = new Set(htmlEmails());
-		await admin.getByRole('button', { name: 'Enviar invitación' }).click();
+		await admin.getByRole('button', { name: label('admin_people_invite_submit') }).click();
 		await captureEmail(browser, pairs, previous, {
 			id: 'correo-invitacion',
 			label: 'Correo de invitación',
@@ -628,9 +761,11 @@ async function captureAll(): Promise<void> {
 
 				await Promise.all([
 					anonymous.waitForLoadState('load'),
-					anonymous.getByRole('button', { name: 'Dejar de recibirlos', exact: true }).click()
+					anonymous
+						.getByRole('button', { name: label('unsubscribe_submit_project'), exact: true })
+						.click()
 				]);
-				await anonymous.getByRole('heading', { name: 'Listo' }).waitFor();
+				await anonymous.getByRole('heading', { name: label('unsubscribe_done_title') }).waitFor();
 				await capture(
 					browser,
 					pairs,
@@ -732,7 +867,7 @@ async function captureAll(): Promise<void> {
 
 				await Promise.all([
 					admin.waitForLoadState('load'),
-					admin.getByRole('button', { name: 'Apagar los correos' }).click()
+					admin.getByRole('button', { name: label('admin_notify_turn_off') }).click()
 				]);
 				await admin.getByRole('status').waitFor();
 				await capture(

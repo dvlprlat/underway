@@ -11,8 +11,10 @@ import {
 	formatShortCalendarDate,
 	formatShortDate,
 	formatTime,
+	formatWeekdayCalendarDate,
 	formatWhen
 } from './format.js';
+import { withLocale } from '#lib/i18n/locale.js';
 
 describe('formatCount', () => {
 	it('separa los miles con coma', () => {
@@ -163,5 +165,124 @@ describe('formatWhen (spec 012, contracts/avisos.md)', () => {
 
 	it('sin fecha dice "Nunca"', () => {
 		expect(formatWhen(null, now)).toBe('Nunca');
+	});
+});
+
+// Spec 014, contracts/formatos.md: cada fila de la tabla, en los dos idiomas. Las del español repiten lo
+// de arriba con `withLocale('es')` para que la tabla quede completa en un solo lugar.
+describe.each([
+	{
+		locale: 'es' as const,
+		count: '10,000',
+		calendarDate: '20 de diciembre de 2026',
+		date: '9 de diciembre de 2026',
+		time: '14:05',
+		eveningTime: '16:20',
+		shortNear: '20 de diciembre',
+		shortFar: '15 de agosto de 2027',
+		weekdayNear: 'martes 15 de diciembre',
+		weekdayFar: 'domingo 15 de agosto de 2027',
+		monthYear: 'junio de 2026',
+		axis: '21 sep'
+	},
+	{
+		locale: 'en' as const,
+		count: '10,000',
+		calendarDate: 'December 20, 2026',
+		date: 'December 9, 2026',
+		time: '2:05 PM',
+		eveningTime: '4:20 PM',
+		shortNear: 'December 20',
+		shortFar: 'August 15, 2027',
+		weekdayNear: 'Tuesday, December 15',
+		weekdayFar: 'Sunday, August 15, 2027',
+		monthYear: 'June 2026',
+		axis: 'Sep 21'
+	}
+])('formatos en $locale (contracts/formatos.md)', (row) => {
+	const now = new Date('2026-12-19T18:00:00Z');
+	const at = new Date('2026-12-09T20:05:00Z');
+
+	it('formatCount, formatCalendarDate y formatDate', () => {
+		withLocale(row.locale, () => {
+			expect(formatCount(10000)).toBe(row.count);
+			expect(formatCalendarDate('2026-12-20')).toBe(row.calendarDate);
+			expect(formatDate(at)).toBe(row.date);
+		});
+	});
+
+	it('formatTime: 24 horas en español, 12 horas con AM/PM en inglés', () => {
+		withLocale(row.locale, () => {
+			expect(formatTime(at)).toBe(row.time);
+			expect(formatTime(new Date('2026-12-09T22:20:00Z'))).toBe(row.eveningTime);
+		});
+	});
+
+	it('formatShortCalendarDate: sin año a 6 meses o menos y con año si está más lejos', () => {
+		withLocale(row.locale, () => {
+			expect(formatShortCalendarDate('2026-12-20', now)).toBe(row.shortNear);
+			expect(formatShortCalendarDate('2027-08-15', now)).toBe(row.shortFar);
+		});
+	});
+
+	it('formatWeekdayCalendarDate: sin coma en español y con coma en inglés', () => {
+		withLocale(row.locale, () => {
+			expect(formatWeekdayCalendarDate('2026-12-15')).toBe(row.weekdayNear);
+			expect(formatWeekdayCalendarDate('2026-12-15', now)).toBe(row.weekdayNear);
+			expect(formatWeekdayCalendarDate('2027-08-15', now)).toBe(row.weekdayFar);
+		});
+	});
+
+	it('formatMonthYear y formatAxisDate', () => {
+		withLocale(row.locale, () => {
+			expect(formatMonthYear(new Date('2026-06-24T18:00:00Z'))).toBe(row.monthYear);
+			expect(formatAxisDate('2026-09-21')).toBe(row.axis);
+		});
+	});
+
+	it('ninguna fecha se escribe solo con números', () => {
+		withLocale(row.locale, () => {
+			for (const text of [
+				formatCalendarDate('2026-12-20'),
+				formatDate(at),
+				formatShortCalendarDate('2027-08-15', now),
+				formatWeekdayCalendarDate('2026-12-15', now),
+				formatMonthYear(at)
+			]) {
+				expect(text).toMatch(/\p{L}{3,}/u);
+			}
+		});
+	});
+});
+
+describe('formatWhen en inglés (contracts/formatos.md)', () => {
+	const now = new Date('2026-12-19T12:00:00-06:00');
+
+	it.each([
+		['hoy', '2026-12-19T16:20:00-06:00', 'Today, 4:20 PM'],
+		['ayer', '2026-12-18T18:40:00-06:00', 'Yesterday, 6:40 PM'],
+		['hace 3 días', '2026-12-16T09:00:00-06:00', '3 days ago'],
+		['medianoche', '2026-12-19T00:00:00-06:00', 'Today, 12:00 AM']
+	])('%s', (_case, at, text) => {
+		expect(withLocale('en', () => formatWhen(new Date(at), now))).toBe(text);
+	});
+
+	it('sin fecha dice "Never"', () => {
+		expect(withLocale('en', () => formatWhen(null, now))).toBe('Never');
+	});
+
+	it('la hora que lleva "hoy" y "ayer" es de 12 horas', () => {
+		withLocale('en', () => {
+			expect(formatTime(new Date('2026-12-19T16:20:00-06:00'))).toBe('4:20 PM');
+			expect(formatTime(new Date('2026-12-18T18:40:00-06:00'))).toBe('6:40 PM');
+			expect(formatTime(new Date('2026-12-19T00:00:00-06:00'))).toBe('12:00 AM');
+		});
+	});
+
+	it('de 7 días en adelante, la fecha corta en inglés', () => {
+		withLocale('en', () => {
+			expect(formatWhen(new Date('2026-12-12T23:59:00-06:00'), now)).toBe('December 12');
+			expect(formatWhen(new Date('2026-05-01T12:00:00-06:00'), now)).toBe('May 1, 2026');
+		});
 	});
 });

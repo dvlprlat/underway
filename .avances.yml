@@ -44,3 +44,5 @@ etapas:
         titulo: Administración más sencilla, con alta en tres pasos y avisos de lo que falta
       - id: 013-notificaciones
         titulo: Correos de avance a las personas del proyecto, con baja en un clic
+      - id: 014-idioma-ingles
+        titulo: Portal en inglés por instancia, con español por defecto

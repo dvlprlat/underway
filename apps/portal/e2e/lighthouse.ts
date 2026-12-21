@@ -3,6 +3,12 @@
 // Solo en local (T50), con el portal ya levantado:
 // `AVANCES_ENV_FILE=.dev.vars.e2e pnpm dev --port 5174 --strictPort` y luego `pnpm test:a11y`.
 //
+// Con `--idioma en` (spec 014, T027) mide la instancia en inglés: levanta el portal con
+// `AVANCES_ENV_FILE=.dev.vars.e2e-en pnpm dev --port 5174 --strictPort` y corre `pnpm test:a11y --idioma en`.
+// Los reportes llevan `-en` en el nombre para no pisar los de español, y antes de medir comprueba que el
+// portal que responde habla el idioma pedido. Las capturas de `capturas.ts --idioma en` ya comprueban que
+// nada se corta a 360 px.
+//
 // Un navegador a la vez: primero uno de Playwright para entrar y tomar la cookie de sesión; se cierra,
 // y después se abre el que mide Lighthouse. Sale con código 1 si alguna puntuación es menor que 100.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,6 +21,7 @@ import lighthouse, { desktopConfig, snapshot, type RunnerResult } from 'lighthou
 import puppeteer, { type Page as PuppeteerPage } from 'puppeteer-core';
 import { signUnsubscribeToken } from '../src/lib/server/notifications/token.js';
 import { clearLocalRateLimit, DEMO_URL, loadDemoData } from './demo-data.js';
+import { DEMO_LANG } from './demo-language.js';
 import { loginAsAdmin, loginAsMultiClient } from './login.js';
 
 const MINIMUM = 100;
@@ -122,7 +129,8 @@ function record(label: string, profile: Profile, result: RunnerResult | undefine
 	if (!result) throw new Error('Lighthouse no devolvió resultado.');
 	const accessibility = result.lhr.categories.accessibility;
 	const score = Math.floor((accessibility?.score ?? 0) * 100 + 1e-9);
-	const file = `accesibilidad-${label.replaceAll(/[^a-z0-9]+/gi, '-')}-${profile.name}.html`;
+	const suffix = DEMO_LANG === 'en' ? '-en' : '';
+	const file = `accesibilidad-${label.replaceAll(/[^a-z0-9]+/gi, '-')}-${profile.name}${suffix}.html`;
 	writeFileSync(`${REPORTS_DIR}${file}`, [result.report].flat().join(''));
 	console.log(`Accesibilidad ${label} (${profile.name}): ${score}`);
 	for (const ref of accessibility?.auditRefs ?? []) {
@@ -226,7 +234,19 @@ function demoUnsubscribeIds(): { userId: string; projectId: string } {
 	throw new Error('No se encontraron los datos de demo en la D1 local.');
 }
 
+/** Falla si el portal que responde no habla el idioma de la corrida (instancia equivocada). */
+async function assertInstanceLanguage(): Promise<void> {
+	const html = await (await fetch(`${DEMO_URL}/login`)).text();
+	const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1];
+	if (lang !== DEMO_LANG) {
+		throw new Error(
+			`El portal en ${DEMO_URL} habla "${lang ?? '?'}" y esta corrida es "${DEMO_LANG}": levántalo con el archivo de variables que corresponde.`
+		);
+	}
+}
+
 async function measure(): Promise<boolean> {
+	await assertInstanceLanguage();
 	await loadDemoData();
 	mkdirSync(REPORTS_DIR, { recursive: true });
 

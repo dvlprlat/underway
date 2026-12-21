@@ -81,11 +81,14 @@ Motivo: el siguiente agente no tiene acceso a la conversación anterior; el port
   `vite.config.ts`, alias `#lib`. Sin remote functions de SvelteKit.
 - Cloudflare Workers (Workers Paid), D1 con Drizzle, Better Auth con Email OTP de 6 dígitos y
   registro cerrado, Cloudflare Email Sending.
-- Tailwind CSS, Paraglide (solo `es` en la v1, cero textos fijos en componentes), zod para toda
-  entrada externa, Vitest; Playwright solo donde el plan lo pida.
+- Tailwind CSS, Paraglide con `es` (base) y `en`, un idioma por instancia (`PORTAL_LANG`), cero
+  textos fijos en componentes, zod para toda entrada externa, Vitest; Playwright solo donde el plan
+  lo pida.
 - pnpm workspaces, Node 24.
 - `X-Robots-Tag: noindex` en todas las respuestas y `robots.txt` con `Disallow: /`.
-- Código, tablas y JSON interno en inglés; lo que escribe o ve una persona, en español.
+- Código, tablas y JSON interno en inglés; lo que escribe una persona en `.avances.yml` y lo que
+  leen el CLI y las API, en español; lo que ve una persona en el portal y sus correos, en el idioma
+  de la instancia (español por defecto).
 
 ## Flujo de desarrollo
 
@@ -107,4 +110,4 @@ Motivo: el siguiente agente no tiene acceso a la conversación anterior; el port
 - El dueño del repo aprueba cualquier excepción a un principio MUST; la excepción queda escrita en
   el handoff del spec que la necesita.
 
-**Version**: 2.1.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-19
+**Version**: 2.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-21

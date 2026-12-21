@@ -26,7 +26,7 @@ Dominio de producción: `https://avances.astel.mx`.
 - Base de datos: Cloudflare D1 con Drizzle ORM (`drizzle-orm/d1`), migraciones con drizzle-kit y `wrangler d1 migrations apply`.
 - Auth: Better Auth + plugin Email OTP (código de 6 dígitos, nunca magic link), `disableSignUp: true`. En Workers la instancia se crea por request (los bindings solo existen dentro del handler).
 - Correo: Cloudflare Email Sending, binding `send_email` llamado `EMAIL`, remitente en `astel.mx`.
-- UI: Tailwind CSS. i18n: Paraglide (`npx sv add paraglide`), español como único idioma en la v1, cero textos fijos en componentes.
+- UI: Tailwind CSS. i18n: Paraglide (`npx sv add paraglide`) con `es` (base) y `en`, un idioma por instancia elegido con `PORTAL_LANG` (sin valor, español); estrategia `custom-instance`, sin cookie ni URL. Cero textos fijos en componentes: todo mensaje nuevo nace en `es.json` y en `en.json` en el mismo commit (lo exige `messages/catalog.test.ts`). `/api/admin`, `/api/ingest`, el CLI y los mensajes de validación de `.avances.yml` siguen en español.
 - App de GitHub opcional por instancia (spec 009): el portal lee repos conectados; el token de ingesta sigue disponible.
 - Validación: zod. Tests: Vitest (unidad e integración); Playwright solo donde el plan lo pida.
 

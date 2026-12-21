@@ -1,0 +1,1098 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"email_otp_subject": "Your sign-in code: {code}",
+	"email_otp_heading": "Your sign-in code",
+	"email_otp_body": "Enter this code on the portal's sign-in screen. It expires in {minutes} minutes and can be used only once.",
+	"email_otp_ignore": "If you didn't request this code, you can ignore this email: no one can sign in without it.",
+	"email_invite_subject": "You've been invited to see the progress of {project}",
+	"email_invite_heading": "You've been invited to see the progress of {project}",
+	"email_invite_body": "You can now see the progress of {project}, a project for {client}.",
+	"email_invite_how": "To sign in, open the portal and enter your email: we'll send you a one-time code. No password needed.",
+	"email_invite_button": "Sign in to the portal",
+	"email_invite_link_help": "If the button doesn't work, copy this address into your browser: {url}",
+	"email_footer": "This email was sent by {portal}.",
+	"page_title": "{page} · {portal}",
+	"admin_error_not_found": "Not found. Check AVANCES_ADMIN_TOKEN and AVANCES_URL.",
+	"admin_error_method_not_allowed": "That operation doesn't accept this method.",
+	"admin_error_payload_too_large": "The request is too large.",
+	"admin_error_invalid_body": "The data sent isn't valid.",
+	"admin_error_invalid_email": "The email doesn't have a valid format.",
+	"admin_error_client_exists": "A client with that identifier already exists.",
+	"admin_error_project_exists": "A project with that identifier already exists.",
+	"admin_error_client_not_found": "The client doesn't exist.",
+	"admin_error_project_not_found": "The project doesn't exist.",
+	"admin_error_member_not_found": "That person isn't a member of the project.",
+	"admin_error_user_not_found": "There's no account with that email.",
+	"admin_error_token_not_found": "There's no push key with that identifier.",
+	"admin_error_spec_state_not_found": "There was no saved progress for that spec in that project.",
+	"admin_error_internal_error": "Internal portal error. Try again.",
+	"admin_error_repo_not_available": "That repository is no longer available to the App. Press “Refresh list.”",
+	"admin_error_repo_already_connected": "That repository is already connected to another project.",
+	"admin_error_project_already_connected": "This project already has a repository connected. Disconnect it first.",
+	"admin_error_github_not_configured": "The GitHub App isn't set up on this portal.",
+	"admin_error_client_name_exists": "You already have a client named {name}. Choose it under “One I already have.”",
+	"admin_error_project_name_exists": "{client} already has a project named {name}.",
+	"admin_error_slug_unusable_name": "An address can't be made from this name. Use unaccented letters, numbers, and hyphens, for example online-store.",
+	"admin_error_slug_unusable_manual": "Use only lowercase unaccented letters, numbers, and hyphens. You can use {suggestion}.",
+	"admin_error_slug_taken": "That address is already taken. You can use {suggestion}.",
+	"admin_error_slug_locked": "The address can no longer be changed: the repository or someone is already using it.",
+	"admin_error_member_already_entered": "{email} has already signed in; no other invitation is needed.",
+	"admin_error_invite_person_limit": "We sent them an invitation a moment ago. You can send another one at {time}.",
+	"admin_error_invite_admin_limit": "You've reached 30 invitations in one hour. You can send more at {time}.",
+	"admin_title": "Admin",
+	"admin_title_error": "Error: {title}",
+	"admin_nav_projects": "Projects",
+	"admin_nav_admins": "Admins",
+	"admin_notice_no_access_title": "The portal can no longer read the repository",
+	"admin_notice_no_access_detail": "Your client still sees the previous progress.",
+	"admin_notice_no_access_action": "See how to fix it",
+	"admin_notice_read_failed_title": "The last repository read failed",
+	"admin_notice_read_failed_detail": "Your client still sees the previous progress.",
+	"admin_notice_read_failed_action": "See the error",
+	"admin_notice_no_source_title": "The repository isn't connected yet",
+	"admin_notice_no_source_detail": "Without it, no progress arrives.",
+	"admin_notice_no_source_detail_with_progress": "No new progress is arriving.",
+	"admin_notice_no_source_action": "Connect the repository",
+	"admin_notice_no_progress_title": "The repository hasn't sent progress yet",
+	"admin_notice_no_progress_detail": "Check that it has its .avances.yml file.",
+	"admin_notice_no_progress_action": "See what's missing",
+	"admin_notice_no_people_title": "Your client hasn't been invited yet",
+	"admin_notice_no_people_detail": "No one has access yet.",
+	"admin_notice_no_people_action": "Invite",
+	"admin_notice_not_entered_title": "Your client hasn't signed in yet",
+	"admin_notice_not_entered_detail_one": "Their invitation was sent {days} days ago.",
+	"admin_notice_not_entered_detail_many": "The first invitation was sent {days} days ago.",
+	"admin_notice_not_entered_action_many": "See people",
+	"admin_summary_progress_heading": "Progress: {percent}%, {done} of {total} tasks",
+	"admin_summary_progress_heading_plain": "Progress",
+	"admin_summary_progress_no_tasks": "Progress: no tasks planned yet",
+	"admin_summary_empty_body": "No progress has arrived yet. It shows up as soon as the repository is connected and has its .avances.yml file.",
+	"admin_summary_condensed_counts": "{inProgress} in progress. Also: {done} done and {pending} not started.",
+	"admin_summary_condensed_link": "See all {total} parts",
+	"admin_summary_repo_heading": "Repository",
+	"admin_summary_repo_none": "Not connected",
+	"admin_summary_repo_ok": "Connected. Last read: {when}, no errors.",
+	"admin_summary_repo_never": "Connected. No successful read yet.",
+	"admin_summary_repo_error": "Connected. The last read failed ({when}).",
+	"admin_summary_repo_no_access": "No access. Check it under Repository.",
+	"admin_summary_repo_keys": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} active push key.",
+				"countPlural=other": "{countText} active push keys."
+			}
+		}
+	],
+	"admin_summary_repo_keys_note": "No repository connected through the GitHub App.",
+	"admin_summary_people_heading": "People",
+	"admin_summary_people_empty": "No one has access yet",
+	"admin_summary_person_entered": "Has signed in.",
+	"admin_summary_person_pending_days": [
+		{
+			"declarations": ["input days", "input daysText", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Hasn't signed in yet. Invited {daysText} day ago.",
+				"daysPlural=other": "Hasn't signed in yet. Invited {daysText} days ago."
+			}
+		}
+	],
+	"admin_summary_person_pending_today": "Hasn't signed in yet. Invited today.",
+	"admin_summary_invite_more": "Invite someone else",
+	"admin_project_tab_title": "{project}, {tab}",
+	"admin_project_tabs_label": "Project sections",
+	"admin_project_tab_summary": "Summary",
+	"admin_project_tab_people": "People",
+	"admin_project_tab_repo": "Repository",
+	"admin_project_tab_settings": "Settings",
+	"admin_when_today": "Today, {time}",
+	"admin_when_yesterday": "Yesterday, {time}",
+	"admin_when_days": "{days} days ago",
+	"admin_when_never": "Never",
+	"admin_field_slug": "Use only lowercase letters, numbers, and single hyphens, up to 64 characters.",
+	"admin_field_name": "Enter a name of 1 to 120 characters, on a single line.",
+	"admin_field_email": "Enter a valid email address, for example name@company.com.",
+	"admin_field_status": "Choose a valid status: active or completed.",
+	"admin_home_page_title": "Admin",
+	"admin_home_attention_heading": "Need your attention",
+	"admin_home_uptodate_heading": "Up to date",
+	"admin_home_finished_heading": "Completed",
+	"admin_home_all_clear": "Nothing pending: all your active projects are up to date.",
+	"admin_home_empty_heading": "Create your first project",
+	"admin_home_empty_body": "It takes three steps: the client and name, the repository where the work happens, and the invitation. You can leave the last two for later.",
+	"admin_home_no_progress_yet": "No progress yet",
+	"admin_home_no_tasks_yet": "No tasks yet",
+	"admin_home_finished_on": "Completed on {date}",
+	"admin_home_finished_label": "Completed",
+	"admin_home_finished_empty": "There are no completed projects.",
+	"admin_home_more_notices": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "and {countText} more notice",
+				"countPlural=other": "and {countText} more notices"
+			}
+		}
+	],
+	"admin_home_people_access": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} person with access",
+				"countPlural=other": "{countText} people with access"
+			}
+		}
+	],
+	"admin_home_show_finished": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Show {countText} completed project",
+				"countPlural=other": "Show {countText} completed projects"
+			}
+		}
+	],
+	"admin_home_hide_finished": "Hide completed projects",
+	"admin_clients_title": "Clients",
+	"admin_clients_meta": "Identifier: {slug} · Added: {date}",
+	"admin_clients_name_label": "Client name",
+	"admin_clients_no_projects_inline": "No projects.",
+	"admin_clients_create_one": "Create one",
+	"admin_clients_rename_help_none": "The new name will show in its future projects and emails.",
+	"admin_clients_rename_help_projects": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "The new name will show in its project and in upcoming emails.",
+				"countPlural=other": "The new name will show in its {countText} projects and in upcoming emails."
+			}
+		}
+	],
+	"admin_clients_add_without_project": "Add a client without a project",
+	"admin_clients_custom_slug_toggle": "Set the identifier manually",
+	"admin_slug_label": "Identifier",
+	"admin_clients_empty": "There are no clients yet. Start by creating one.",
+	"admin_new_client_submit": "Create client",
+	"admin_client_created_ok": "Client {name} created.",
+	"admin_new_project_heading": "New project",
+	"admin_step_list_label": "Steps to create the project",
+	"admin_step_state_done": "Done",
+	"admin_step_state_current": "Current step",
+	"admin_step_state_pending": "Pending",
+	"admin_onboarding_step1_title": "Client and name",
+	"admin_onboarding_step2_title": "Connect the repository",
+	"admin_onboarding_step2_pending": "Every change you push will update the progress automatically.",
+	"admin_onboarding_step3_title": "Invite your client",
+	"admin_onboarding_step3_pending": "They get an email and sign in with a code, no password.",
+	"admin_onboarding_client_existing": "One I already have",
+	"admin_onboarding_client_new": "A new one",
+	"admin_onboarding_client_new_label": "New client name",
+	"admin_onboarding_project_name_help": "This is what your client will see. You can change it anytime.",
+	"admin_onboarding_choose_slug": "Choose the address",
+	"admin_onboarding_slug_help": "If you leave it empty, it's created from the name. It goes in your client's link and in the repository.",
+	"admin_onboarding_create_submit": "Create and continue",
+	"admin_onboarding_privacy_note": "No one else can see it until you invite someone.",
+	"admin_onboarding_error_lead": "Nothing was created yet.",
+	"admin_onboarding_error_body": "Fix what's marked and try again.",
+	"admin_onboarding_client_not_found": "That client no longer exists. Pick another one or create a new one.",
+	"admin_onboarding_open_existing_project": "Open that project",
+	"admin_onboarding_resumed_notice": "This project's setup wasn't finished, so let's pick up where you left off.",
+	"admin_onboarding_resumed_ignored_slug": "This project already exists at {slug} (“{ignored}” wasn't used). Let's pick up where you left off.",
+	"admin_onboarding_resumed_change_slug": "Change the address",
+	"admin_onboarding_step1_summary": "for {client}",
+	"admin_onboarding_step1_slug_line": "Address: {url}.",
+	"admin_onboarding_step1_slug_from_name": "It was created from the name.",
+	"admin_onboarding_step1_change": "Change",
+	"admin_onboarding_step1_edit_slug_help": "You can change it until you connect the repository or invite someone.",
+	"admin_onboarding_step1_save_submit": "Save and continue",
+	"admin_onboarding_connect_submit": "Connect and continue",
+	"admin_onboarding_next_step": "Continue",
+	"admin_onboarding_do_later": "Do it later",
+	"admin_onboarding_step2_done_parts": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Connected. {countText} part was read.",
+				"countPlural=other": "Connected. {countText} parts were read."
+			}
+		}
+	],
+	"admin_onboarding_step2_done_connected": "Connected.",
+	"admin_onboarding_step2_done_key": "Push key created.",
+	"admin_onboarding_step2_done_key_detail": "The repository will send its progress with that key.",
+	"admin_onboarding_step2_missing": "The repository still needs to be connected.",
+	"admin_onboarding_step2_connect_now": "Connect now",
+	"admin_onboarding_step2_error_pending": "Connected, but there was an error reading it.",
+	"admin_onboarding_step2_fix_now": "Review",
+	"admin_onboarding_invite_label": "Your client's email",
+	"admin_onboarding_invite_help": "They'll only see this project.",
+	"admin_onboarding_done_title": "Your project is ready",
+	"admin_onboarding_step3_done_detail": "We emailed them the invitation.",
+	"admin_onboarding_step3_invite_more": "Invite someone else",
+	"admin_onboarding_step3_missing": "Your client still needs to be invited.",
+	"admin_onboarding_step3_invite_now": "Invite now",
+	"admin_onboarding_go_to_project": "Go to the project",
+	"admin_onboarding_continue": "Continue setup",
+	"admin_new_project_client_label": "Client",
+	"admin_view_as_client": "View as client",
+	"admin_people_heading": "People with access",
+	"admin_people_badge_admin": "Portal admin",
+	"admin_people_status_entered": "Has signed in. Invited on {date}.",
+	"admin_people_status_pending": "Hasn't signed in yet. Invited on {date}.",
+	"admin_people_invite_heading": "Invite someone",
+	"admin_people_invite_submit": "Send invitation",
+	"admin_invite_placeholder": "name@company.com",
+	"admin_members_empty": "No one has access yet.",
+	"admin_invite_email_label": "Email address",
+	"admin_invite_ok": "We sent the invitation to {email}.",
+	"admin_invite_notify_failed": "{email} now has access, but we couldn't send the email. Ask them to sign in at {origin}/login.",
+	"admin_invite_already_member": "{email} already had access; we didn't send another email.",
+	"admin_invite_resend_button": "Invite again",
+	"admin_invite_resent": "We sent the invitation to {email} again.",
+	"admin_invite_resend_failed": "We couldn't send the email. Try again in a moment.",
+	"admin_repo_connect_heading": "Connect the repository",
+	"admin_repo_connect_subtitle": "Every change you push will update the progress automatically.",
+	"admin_keys_disclosure_summary": "Send progress without the GitHub App",
+	"admin_keys_heading": "Push key",
+	"admin_keys_intro": "The repository sends its progress with a key (token) stored in GitHub. Use it if you can't install the App.",
+	"admin_keys_failure_note": "If a push fails, the error shows up in GitHub, in the repository's Actions tab; it doesn't appear here.",
+	"admin_keys_rotate_note": "Generate another one, save it in GitHub, and then revoke the old one.",
+	"admin_keys_generate": "Generate a push key",
+	"admin_keys_generate_another": "Generate another push key",
+	"admin_keys_status_active": "Active. Created: {created}. {lastUsed}.",
+	"admin_keys_last_used": "Last used: {when}",
+	"admin_keys_never_used": "Never used",
+	"admin_keys_status_revoked": "Revoked on {date}. Created: {created}. {lastUsed}.",
+	"admin_keys_steps_summary": "Steps to set up the repository",
+	"admin_keys_two_paths": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "This project receives progress two ways: the GitHub App and {countText} active push key. If the repository no longer uses the workflow, revoke the key below.",
+				"countPlural=other": "This project receives progress two ways: the GitHub App and {countText} active push keys. If the repository no longer uses the workflow, revoke the keys below."
+			}
+		}
+	],
+	"admin_token_generated_ok": "New push key generated.",
+	"admin_token_reveal_title": "New push key for {project}",
+	"admin_token_reveal_copy_warning": "Copy this key now. It won't be shown again.",
+	"admin_token_reveal_secret_help": "Save it in the repository as the AVANCES_TOKEN secret: Settings, Secrets and variables, Actions.",
+	"admin_token_reveal_other_active_none": "This project has no other active push keys.",
+	"admin_token_reveal_other_active": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "This project has {countText} more active push key. Once the repository uses the new one, revoke any you no longer need.",
+				"countPlural=other": "This project has {countText} more active push keys. Once the repository uses the new one, revoke any you no longer need."
+			}
+		}
+	],
+	"admin_token_reveal_reload_note": "If you reload this page, another key can be generated.",
+	"admin_confirm_cancel": "Cancel",
+	"admin_member_remove": "Remove access",
+	"admin_member_remove_confirm_title": "Remove {email}",
+	"admin_member_remove_confirm_consequence": "They'll stop seeing {project} from their next visit. Their account isn't deleted, and you can invite this person again.",
+	"admin_member_remove_confirm_submit": "Yes, remove",
+	"admin_member_removed_ok": "You removed {email}. Their account still exists.",
+	"admin_token_revoke": "Revoke",
+	"admin_token_revoke_confirm_title": "Revoke key {prefix}…",
+	"admin_token_revoke_confirm_consequence": "The repository using it will no longer be able to send progress.",
+	"admin_token_revoke_confirm_last_active": "The repository using it will no longer be able to send progress. It's the only active key: pushes will fail until you save another one in the repository.",
+	"admin_token_revoke_confirm_submit": "Yes, revoke",
+	"admin_token_revoked_ok": "Key {prefix}… revoked.",
+	"admin_token_already_revoked": "That key was already revoked.",
+	"admin_settings_name_heading": "Name",
+	"admin_settings_name_label": "Project name",
+	"admin_settings_slug_heading": "Address",
+	"admin_settings_slug_label": "Project address",
+	"admin_settings_slug_editable_help": "It can be changed as long as no one is using it: no repository, no keys, no people, and no progress.",
+	"admin_settings_slug_locked_help": "It can no longer be changed: the repository or your client is using it.",
+	"admin_settings_slug_submit": "Save address",
+	"admin_slug_unchanged": "The address was already that; nothing changed.",
+	"admin_settings_client_heading": "Client",
+	"admin_settings_client_rename_link": "Change the client's name",
+	"admin_settings_finish_heading": "Finish the project",
+	"admin_settings_finish_body": "Your client will see “Completed” and today's date. Progress keeps coming in and you can reopen the project.",
+	"admin_settings_finished_heading": "Project completed",
+	"admin_settings_finished_body": "Completed on {date}. Progress keeps coming in and you can reopen the project.",
+	"admin_settings_finished_body_nodate": "Marked as completed. Progress keeps coming in and you can reopen the project.",
+	"admin_settings_specs_summary": "Delete the saved progress of a part",
+	"admin_settings_specs_intro": "Use this if you deleted a part's branch without merging it and your client still sees its progress. It doesn't touch the repository.",
+	"admin_settings_spec_meta": "{specId}, {status}, {tasks}, {when}",
+	"admin_settings_spec_meta_branch": "{specId}, {status}, branch {branch}, {tasks}, {when}",
+	"admin_settings_spec_delete": "Delete progress",
+	"admin_rename_toggle": "Rename",
+	"admin_sr_person": "for {email}",
+	"admin_sr_key": "key {prefix}…",
+	"admin_sr_spec": "of {title}",
+	"admin_sr_client": "for {name}",
+	"admin_rename_submit": "Save name",
+	"admin_rename_ok": "Name changed: it was {previous}.",
+	"admin_rename_unchanged": "The name was already that; nothing changed.",
+	"admin_project_mark_finished": "Mark as completed",
+	"admin_project_reopen": "Reopen",
+	"admin_project_marked_finished": "Project marked as completed.",
+	"admin_project_reopened": "Project reopened.",
+	"admin_project_status_unchanged": "The project already had that status; nothing changed.",
+	"admin_specs_empty": "No spec has sent progress yet.",
+	"admin_spec_tasks": "{done} of {total} tasks",
+	"admin_spec_reset_confirm_title": "Delete the progress of {specId}",
+	"admin_spec_reset_confirm_consequence": "Your client will see this part as “Not started” until the repository sends it again. It doesn't touch the repository.",
+	"admin_spec_reset_confirm_submit": "Yes, delete",
+	"admin_spec_reset_ok": "The saved progress of {specId} was deleted. It will come back with the repository's next push.",
+	"admin_admins_heading": "Admins",
+	"admin_admins_intro": "They see all projects and can open this section.",
+	"admin_admins_your_account": "Your account",
+	"admin_admins_entered": "Has signed in",
+	"admin_admins_pending": "Hasn't signed in yet",
+	"admin_admins_cli_toggle": "Add or remove someone",
+	"admin_admins_cli_note": "For security, this is done from the terminal, in the portal repository, with the master key in",
+	"admin_admins_cli_variable": "AVANCES_ADMIN_TOKEN",
+	"admin_admins_cli_command": "AVANCES_URL={origin} node templates/avances.mjs admin usuario admin --email <email>",
+	"admin_admins_cli_remove_before": "Add",
+	"admin_admins_cli_flag": "--quitar",
+	"admin_admins_cli_remove_after": "to remove the permission.",
+	"admin_help_client_slug": "The terminal uses it in --cliente. It can't be changed.",
+	"admin_help_name": "This is what your client sees.",
+	"admin_help_invite_email": "They get an email and sign in with a code, no password. They'll only see this project.",
+	"admin_repo_picker_legend": "Choose where this project is worked on",
+	"admin_repo_picker_required": "Choose a repository.",
+	"admin_repo_picker_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "See {countText} more repository",
+				"countPlural=other": "See {countText} more repositories"
+			}
+		}
+	],
+	"admin_repo_not_listed_summary": "I don't see my repository",
+	"admin_repo_empty_heading": "Give access to a repository",
+	"admin_repo_empty_body": "There are no available repositories to choose from yet.",
+	"admin_repo_empty_step_1_before": "On GitHub,",
+	"admin_repo_empty_step_1_link": "give the portal's App access to the repository",
+	"admin_repo_empty_step_1_after": ". Whoever administers that repository can do it.",
+	"admin_repo_empty_step_2": "Come back here and refresh the list.",
+	"admin_repo_status_connected_read": "Connected. Last read: {when}, branch {branch}, commit {commit}.",
+	"admin_repo_status_connected_ok": "Connected. Last successful read: {when}, branch {branch}, commit {commit}.",
+	"admin_repo_status_connected_never": "Connected. No successful read yet.",
+	"admin_repo_reread_short": "Read again",
+	"admin_repo_error_heading_at": "The last read failed ({when}).",
+	"admin_repo_error_heading": "The last read failed.",
+	"admin_repo_error_wizard_missing": "The repository is connected, but it's missing a file.",
+	"admin_repo_error_wizard_failed": "The repository is connected, but the first read failed.",
+	"admin_repo_error_missing_after": "Once you push it, progress arrives on its own.",
+	"admin_repo_error_example_summary": "See an example file",
+	"admin_repo_error_keep_client": "Meanwhile, your client still sees the previous progress.",
+	"admin_github_connect": "Connect",
+	"admin_github_refresh": "Refresh list",
+	"admin_github_refreshed": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "List refreshed: {countText} repository available.",
+				"countPlural=other": "List refreshed: {countText} repositories available."
+			}
+		}
+	],
+	"admin_github_connected": "Connected to {repo}.",
+	"admin_github_read_ok": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Read succeeded: {countText} spec updated.",
+				"countPlural=other": "Read succeeded: {countText} specs updated."
+			}
+		}
+	],
+	"admin_github_disconnect": "Disconnect",
+	"admin_github_confirm_disconnect_title": "Disconnect {repo}",
+	"admin_github_confirm_disconnect_consequence": "No new progress will arrive. Your client still sees what's already saved.",
+	"admin_github_confirm_disconnect_yes": "Yes, disconnect",
+	"admin_github_disconnected": "Repository disconnected. The saved progress is kept.",
+	"admin_github_error_owner_changed": "The repository moved to a different account on GitHub. If that's correct, disconnect it and connect it again.",
+	"admin_github_error_config_missing": "The .avances.yml file is missing from the root of the repository. Create it with this line and your stages:",
+	"admin_github_error_config_invalid": "The .avances.yml file has errors. Fix them and push the change:",
+	"admin_github_error_coverage_missing": "These folders in specs/ aren't in .avances.yml. Add them to a stage and push the change:",
+	"admin_github_error_project_mismatch": ".avances.yml names a different project. Change the line so it reads:",
+	"admin_github_error_unknown_spec": "The progress includes parts that aren't in .avances.yml. Add them and push the change:",
+	"admin_github_error_limits_exceeded": "The repository exceeds the portal's limits (500 specs, 10,000 tasks per spec):",
+	"admin_github_error_limits_background": "The repository has more than 150 specs and the full read doesn't fit in GitHub's notification. Press “Read again.”",
+	"admin_github_error_tree_truncated": "The specs/ folder is too large to read.",
+	"admin_github_error_file_too_large": "A file is over 1 MB:",
+	"admin_github_error_unsupported_entry": "These entries in the repository are symbolic links or submodules, and the App can't read them:",
+	"admin_github_error_no_access": "The App no longer has permission to read the repository. Give it access again on GitHub and the connection comes back on its own.",
+	"admin_github_error_github_unavailable": "GitHub didn't respond in time. It will be tried again with your next change, or press “Read again.”",
+	"admin_github_error_github_rate_limited": "GitHub asked us to wait a while. It will be tried again with your next change, or press “Read again.”",
+	"admin_github_error_app_misconfigured": "The GitHub App isn't set up correctly in the portal (key or ID). Check the installation guide.",
+	"admin_github_error_timeout": "The read didn't finish. It will be tried again with your next change, or press “Read again.”",
+	"admin_github_error_internal_error": "The portal failed. It will be tried again with your next change, or press “Read again.”",
+	"admin_github_example_stage_name": "First stage",
+	"admin_github_example_spec_id": "001-folder-name",
+	"admin_github_example_spec_title": "What your client will read",
+	"admin_guide_step_files": "Copy the three files from the templates/ folder of the portal repository to these paths in the project repository:",
+	"admin_guide_file_cli": "templates/avances.mjs → .github/avances.mjs",
+	"admin_guide_file_workflow": "templates/github-workflow.yml → .github/workflows/avances.yml",
+	"admin_guide_file_config": "templates/avances.yml → .avances.yml",
+	"admin_guide_step_config": "In .avances.yml, write this line and add an entry for each folder in specs/. If any is missing, the push fails on purpose so nothing gets left out.",
+	"admin_guide_config_line": "proyecto: {slug}",
+	"admin_guide_step_token": "Generate a push key in the “Push key” section of this page and save it in GitHub as the AVANCES_TOKEN secret (Settings → Secrets and variables → Actions → New repository secret).",
+	"admin_guide_step_first_push": "Do the first full push: in GitHub, Actions → avances → Run workflow, check “all” and run it. From then on, each push sends only what changed.",
+	"admin_guide_more": "More detail in templates/README.md in the portal repository.",
+	"login_title": "Sign in",
+	"login_intro": "Enter your email and we'll send you a code to sign in. No password needed.",
+	"login_email_label": "Email address",
+	"login_email_submit": "Send code",
+	"login_email_invalid": "Enter a valid email address, for example name@company.com.",
+	"login_code_title": "Enter your code",
+	"login_code_sent": "We sent a 6-digit code to {email}.",
+	"login_code_help": "It expires in 10 minutes. If you don't see it in a few moments, check your spam folder or send a new code.",
+	"login_code_label": "6-digit code",
+	"login_code_submit": "Sign in",
+	"login_code_resend": "Send a new code",
+	"login_code_other_email": "Use a different email",
+	"logout": "Sign out",
+	"login_code_invalid": "That code isn't valid. It may be mistyped, it may have expired (codes last 10 minutes), or it may have used up its 3 attempts. Check it or send a new code.",
+	"login_rate_limited": "You've made too many requests in a short time. Wait a moment and try again. If you already have a valid code, you can enter it here.",
+	"error_404_title": "We couldn't find this page",
+	"error_404_body": "The address doesn't exist or you don't have access to it. If you think this is a mistake, ask the person who invited you for access.",
+	"error_503_title": "Service unavailable",
+	"error_503_body": "We couldn't load your session. Try again in a moment.",
+	"error_generic_title": "Something went wrong",
+	"error_generic_body": "An unexpected error occurred. Try again in a moment.",
+	"error_home_link": "Go to the home page",
+	"project_client": "Client: {client}",
+	"project_status_active": "Active",
+	"project_status_finished": "Completed",
+	"project_status_finished_on": "Completed · {date}",
+	"project_spec_status_not_started": "Not started",
+	"project_spec_status_defining": "Being defined",
+	"project_spec_status_planned": "Planned",
+	"project_spec_status_in_progress": "In progress",
+	"project_spec_status_done": "Done",
+	"home_title": "Your projects",
+	"home_empty_title": "You don't have any projects yet",
+	"home_empty_body": "Your email doesn't have access to any project yet. Ask the person who invited you for access.",
+	"report_nav_label": "Main navigation",
+	"report_projects_link": "Your projects",
+	"report_print_short": "Print",
+	"report_print_full_suffix": "full report",
+	"report_parts_heading": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} part in this project:",
+				"countPlural=other": "{countText} parts in this project:"
+			}
+		}
+	],
+	"report_parts_done": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} done",
+				"countPlural=other": "{countText} done"
+			}
+		}
+	],
+	"report_parts_in_progress": "{countText} in progress",
+	"report_parts_pending": "{countText} not started",
+	"report_parts_bar_label": "{done}, {inProgress}, {pending}",
+	"report_tabs_label": "Report sections",
+	"report_tab_summary": "Summary",
+	"report_tab_stages": "Stages",
+	"report_tab_history": "History",
+	"report_header_updated": "{client}. Updated {date}, {time}",
+	"report_header_finished": "{client}. Completed {date}",
+	"report_header_finished_nodate": "{client}. Completed",
+	"report_tasks_count": "{done} of {total} tasks",
+	"report_tasks_count_with_pending": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input pending",
+				"input pendingText",
+				"local pendingPlural = pending: plural"
+			],
+			"selectors": ["pendingPlural"],
+			"match": {
+				"pendingPlural=one": "{done} of {total} tasks, not counting {pendingText} part not started",
+				"pendingPlural=other": "{done} of {total} tasks, not counting {pendingText} parts not started"
+			}
+		}
+	],
+	"report_no_tasks": "No tasks planned yet",
+	"report_percent_note": "The percentage counts completed tasks in parts that are in progress or done. It can drop if tasks are added.",
+	"report_empty_title": "No progress published yet",
+	"report_empty_body": "This project's progress will appear here as soon as the team sends it from their repository.",
+	"report_fact_next_date": "Next date",
+	"report_fact_next_date_value": "{stage}, {date}",
+	"report_fact_next_date_overdue": "{stage}, {date} (already passed)",
+	"report_fact_next_date_unscheduled": "To be set",
+	"report_fact_next_date_all_done": "All stages are done",
+	"report_fact_recent_label": "Last 7 days",
+	"report_fact_recent_since_label": "Since {date}",
+	"report_fact_scope_label": "Scope, last 7 days",
+	"report_fact_scope_since_label": "Scope, since {date}",
+	"report_fact_no_history": "No record yet",
+	"report_fact_unavailable": "Not available right now",
+	"report_fact_finished_none": "No tasks done",
+	"report_fact_finished_count": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task done",
+				"countPlural=other": "{countText} tasks done"
+			}
+		}
+	],
+	"report_fact_unfinished_suffix": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{base}, and {countText} task no longer done",
+				"countPlural=other": "{base}, and {countText} tasks no longer done"
+			}
+		}
+	],
+	"report_fact_scope_none": "No changes",
+	"report_fact_scope_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} more task",
+				"countPlural=other": "{countText} more tasks"
+			}
+		}
+	],
+	"report_fact_scope_fewer": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} fewer task",
+				"countPlural=other": "{countText} fewer tasks"
+			}
+		}
+	],
+	"report_fact_scope_both": [
+		{
+			"declarations": [
+				"input more",
+				"input moreText",
+				"input fewerText",
+				"local morePlural = more: plural"
+			],
+			"selectors": ["morePlural"],
+			"match": {
+				"morePlural=one": "{moreText} more task and {fewerText} fewer",
+				"morePlural=other": "{moreText} more tasks and {fewerText} fewer"
+			}
+		}
+	],
+	"report_pending_heading": "Waiting on you",
+	"report_pending_since": "since {date}",
+	"report_pending_more": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "See {countText} more",
+				"countPlural=other": "See {countText} more"
+			}
+		}
+	],
+	"report_working_heading": "What we're working on",
+	"report_working_empty": "No parts are in progress right now.",
+	"report_working_count": "{done} of {total}",
+	"report_working_more": "See all {countText} parts in progress",
+	"report_stages_heading": "Project stages",
+	"report_stages_title": "{project}: Stages",
+	"report_stage_parts_count": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} part",
+				"countPlural=other": "{countText} parts"
+			}
+		}
+	],
+	"report_stage_finished_month": "Done in {monthYear}",
+	"report_stage_finished": "Done",
+	"report_stage_date_unscheduled": "Date to be set",
+	"report_stage_date_adjusted": "{date}, was {before}",
+	"report_stage_date_removed": "No date, was {before}",
+	"report_stage_meta": "{datePart} · {parts}",
+	"report_stage_status_done": "Done",
+	"report_stage_status_in_progress": "In progress",
+	"report_stage_status_not_started": "Not started",
+	"report_part_status_not_started": "Not started",
+	"report_part_status_defining": "Being defined",
+	"report_part_status_planned": "Planned",
+	"report_part_status_in_progress": "In progress",
+	"report_part_status_done": "Done",
+	"report_technical_tag": "Technical",
+	"report_technical_note": "Technical: technical parts of the project. They don't change what you see, but they make it possible. Their tasks count toward the percentage.",
+	"report_part_tasks_toggle": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Show the task",
+				"countPlural=other": "Show all {countText} tasks"
+			}
+		}
+	],
+	"report_part_tasks_toggle_of": "of {title}",
+	"report_task_done": "Done",
+	"report_task_pending": "To do",
+	"task_empty_text": "Technical task",
+	"report_history_chart_heading": "Progress by week",
+	"report_history_chart_aria": "Progress by week, from {from} to {to}: from {start}% to {end}%",
+	"report_history_chart_aria_plain": "Progress by week, from {from} to {to}",
+	"report_history_drops_heading": "Why it dropped",
+	"report_history_drop_line": "Week of {week}: dropped from {from}% to {to}%. {causes}.",
+	"report_history_drop_line_plain": "Week of {week}: dropped from {from}% to {to}%.",
+	"report_history_cause_stage_started": [
+		{
+			"declarations": [
+				"input stage",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{stage} started, with {countText} task",
+				"countPlural=other": "{stage} started, with {countText} tasks"
+			}
+		}
+	],
+	"report_history_cause_stage_more": [
+		{
+			"declarations": [
+				"input stage",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{stage}: {countText} more task",
+				"countPlural=other": "{stage}: {countText} more tasks"
+			}
+		}
+	],
+	"report_history_cause_multiple_more": [
+		{
+			"declarations": [
+				"input count",
+				"input countText",
+				"input parts",
+				"input partsText",
+				"local countPlural = count: plural",
+				"local partsPlural = parts: plural"
+			],
+			"selectors": ["countPlural", "partsPlural"],
+			"match": {
+				"countPlural=one, partsPlural=one": "{countText} more task in {partsText} part",
+				"countPlural=one, partsPlural=other": "{countText} more task in {partsText} parts",
+				"countPlural=other, partsPlural=one": "{countText} more tasks in {partsText} part",
+				"countPlural=other, partsPlural=other": "{countText} more tasks in {partsText} parts"
+			}
+		}
+	],
+	"report_history_cause_unfinished": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task no longer done",
+				"countPlural=other": "{countText} tasks no longer done"
+			}
+		}
+	],
+	"report_history_table_toggle": "Show the data as a table",
+	"report_history_table_caption": "Progress by week, as a table",
+	"report_history_table_col_week": "Week",
+	"report_history_table_col_percent": "Percentage",
+	"report_history_table_col_done": "Tasks done",
+	"report_history_table_col_total": "Total tasks",
+	"report_history_table_no_percent": "No tasks",
+	"report_history_changes_heading": "Changes",
+	"report_history_changes_empty": "No changes recorded yet.",
+	"report_history_week_heading": "Week of {date}",
+	"report_history_more_changes": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "See {countText} earlier change",
+				"countPlural=other": "See {countText} earlier changes"
+			}
+		}
+	],
+	"report_change_added": "{part}: added to the plan",
+	"report_change_added_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: added to the plan, with {countText} task",
+				"countPlural=other": "{part}: added to the plan, with {countText} tasks"
+			}
+		}
+	],
+	"report_change_removed": "{part}: removed from the plan",
+	"report_change_removed_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: removed from the plan, it had {countText} task",
+				"countPlural=other": "{part}: removed from the plan, it had {countText} tasks"
+			}
+		}
+	],
+	"report_change_started": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: started, with {countText} task",
+				"countPlural=other": "{part}: started, with {countText} tasks"
+			}
+		}
+	],
+	"report_change_finished": "{part}: done",
+	"report_change_finished_tasks": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: done, with {countText} task",
+				"countPlural=other": "{part}: done, with {countText} tasks"
+			}
+		}
+	],
+	"report_change_reopened": "{part}: is back in progress",
+	"report_change_stopped": "{part}: went back to not started",
+	"report_change_more": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} more task",
+				"countPlural=other": "{part}: {countText} more tasks"
+			}
+		}
+	],
+	"report_change_fewer": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} fewer task",
+				"countPlural=other": "{part}: {countText} fewer tasks"
+			}
+		}
+	],
+	"report_change_undone": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part}: {countText} task no longer done",
+				"countPlural=other": "{part}: {countText} tasks no longer done"
+			}
+		}
+	],
+	"report_change_date_moved": "{stage}: the date moved from {from} to {to}",
+	"report_change_date_removed": "{stage}: no longer has a date (was {from})",
+	"report_history_title": "{project}: History",
+	"report_history_short": "Records start on {date}. The chart appears from the second week on.",
+	"report_history_unavailable": "History isn't available right now. The rest of the report is up to date.",
+	"report_print_title": "{project}: Print",
+	"report_print_button": "Print or save as PDF",
+	"report_print_fallback": "To print, use your browser's Print option.",
+	"report_print_back": "Back to the report",
+	"report_home_pending_parts": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} part not started",
+				"countPlural=other": "{countText} parts not started"
+			}
+		}
+	],
+	"report_home_note": "The percentage counts completed tasks in parts that are in progress or done.",
+	"email_progress_subject_project_finished": "{project}: the project is complete",
+	"email_progress_subject_project_reopened": "{project}: the project was reopened",
+	"email_progress_subject_stage_finished": "{project}: the {stage} stage is done",
+	"email_progress_subject_stages_finished": "{project}: {count} stages are done",
+	"email_progress_subject_part_finished": "{project}: {part} is done",
+	"email_progress_subject_parts_finished": "{project}: {count} parts are done",
+	"email_progress_subject_date_moved": "{project}: the target date for {stage} moved",
+	"email_progress_subject_dates_moved": "{project}: {count} dates moved",
+	"email_progress_subject_percent_dropped": "{project}: progress dropped to {after}%",
+	"email_progress_heading_project_finished": "We've completed {project}",
+	"email_progress_heading_project_reopened": "{project} was reopened",
+	"email_progress_heading_stage_finished": "The {stage} stage is done",
+	"email_progress_heading_stages_finished": "{count} stages are done",
+	"email_progress_heading_part_finished": "{part} is done",
+	"email_progress_heading_parts_finished": "{count} parts are done",
+	"email_progress_heading_date_moved": "The target date for {stage} moved",
+	"email_progress_heading_dates_moved": "{count} dates moved",
+	"email_progress_heading_percent_dropped": "Progress dropped from {before}% to {after}%",
+	"email_progress_heading_percent_dropped_no_before": "Progress dropped to {after}%",
+	"email_progress_kicker": "{project} · {client}",
+	"email_progress_day": "Updates for {day}.",
+	"email_progress_percent": "{percent}%",
+	"email_progress_before": "Before: {before}%",
+	"email_progress_tasks_count": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} of {total} task",
+				"totalPlural=other": "{done} of {total} tasks"
+			}
+		}
+	],
+	"email_progress_no_tasks": "No tasks planned yet",
+	"email_progress_finished_heading": "What got done",
+	"email_progress_stage_label": "{stage} stage",
+	"email_progress_technical_tag": "(Technical)",
+	"email_progress_closed_with_date": "The project was completed on {date} with {tasks}.",
+	"email_progress_closed_no_date": "The project was completed with {tasks}.",
+	"email_progress_changed_heading": "What changed",
+	"email_progress_drop": "Progress dropped from {before}% to {after}%.",
+	"email_progress_tasks_added": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task was added to the plan.",
+				"countPlural=other": "{countText} tasks were added to the plan."
+			}
+		}
+	],
+	"email_progress_tasks_undone": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task was marked not done.",
+				"countPlural=other": "{countText} tasks were marked not done."
+			}
+		}
+	],
+	"email_progress_drop_reason": "The percentage is based on all tasks: it dropped because the plan grew, not because work was undone.",
+	"email_progress_rise_removed": "Part of this increase comes from tasks that were removed from the plan.",
+	"email_progress_date_moved": "The target date for {stage} moved from {from} to {to}.",
+	"email_progress_date_removed": "The {stage} stage no longer has a target date (it was {from}).",
+	"email_progress_reopened_added": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part} is back in progress: {countText} task was added.",
+				"countPlural=other": "{part} is back in progress: {countText} tasks were added."
+			}
+		}
+	],
+	"email_progress_reopened": "{part} is back in progress.",
+	"email_progress_removed_part": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part} was removed from the plan ({countText} task).",
+				"countPlural=other": "{part} was removed from the plan ({countText} tasks)."
+			}
+		}
+	],
+	"email_progress_removed_part_no_tasks": "{part} was removed from the plan.",
+	"email_progress_project_reopened": "The project was reopened: it's receiving progress again.",
+	"email_progress_tasks_done_since": [
+		{
+			"declarations": [
+				"input count",
+				"input countText",
+				"input date",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task has been completed since {date}.",
+				"countPlural=other": "{countText} tasks have been completed since {date}."
+			}
+		}
+	],
+	"email_progress_tasks_done": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countText} task was completed.",
+				"countPlural=other": "{countText} tasks were completed."
+			}
+		}
+	],
+	"email_progress_button": "View the report",
+	"email_progress_link_help": "If the button doesn't work, copy this address into your browser: {url}",
+	"email_progress_footer": "You're getting this email because you have access to {project} on {portal}. It arrives at most once a day, only when there's news.",
+	"email_progress_unsubscribe": "Stop getting these emails",
+	"email_progress_preferences": "Choose which emails I get",
+	"unsubscribe_page_title": "Stop getting emails",
+	"unsubscribe_heading": "Stop getting the progress emails for {project}?",
+	"unsubscribe_body": "You'll still be able to sign in to {portal} and see the progress whenever you want.",
+	"unsubscribe_submit_project": "Stop getting them",
+	"unsubscribe_submit_all": "Stop getting them for all my projects",
+	"unsubscribe_done_title": "All set",
+	"unsubscribe_done_project": "You won't get progress emails for {project} anymore.",
+	"unsubscribe_done_all": "You won't get progress emails for any project anymore, including new ones.",
+	"unsubscribe_done_hint": "If you change your mind, sign in to the portal and choose “Emails.”",
+	"unsubscribe_done_link": "Choose which emails I get",
+	"unsubscribe_invalid_title": "This link no longer works",
+	"unsubscribe_invalid_heading": "This link no longer works",
+	"unsubscribe_invalid_body": "To choose which emails you get, sign in to the portal.",
+	"unsubscribe_invalid_login": "Sign in to the portal",
+	"nav_emails": "Emails",
+	"prefs_title": "Progress emails",
+	"prefs_intro": "We email you at most once a day, at 8:00 AM, when one of your projects finishes something, moves a date, or its progress drops. Unsubscribing doesn't remove your access.",
+	"prefs_global_title": "You don't get progress emails for any project.",
+	"prefs_global_since": "You unsubscribed from all of them on {date}.",
+	"prefs_enable_all": "Start getting them again",
+	"prefs_project_receiving": "You get them",
+	"prefs_project_not_receiving": "You don't get them",
+	"prefs_project_not_receiving_since": "You haven't gotten them since {date}",
+	"prefs_project_disabled": "This project doesn't send progress emails",
+	"prefs_disable_project": "Stop getting them",
+	"prefs_enable_project": "Start getting them again",
+	"prefs_sr_project": "for {project}",
+	"prefs_status_left": "You stopped getting the progress emails for {project}.",
+	"prefs_status_resumed": "You'll get the progress emails for {project} again.",
+	"prefs_status_resumed_all": "You'll get the progress emails for your projects again.",
+	"prefs_empty": "You don't have access to any projects yet.",
+	"admin_notify_heading": "Progress emails",
+	"admin_notify_on_label": "On.",
+	"admin_notify_on_body": "People with access get an email at 8:00 AM on days with news: something was completed, a date changed, or progress dropped.",
+	"admin_notify_on_help": "Each person can unsubscribe from the email. You can see who gets them under People.",
+	"admin_notify_turn_off": "Turn off the emails",
+	"admin_notify_off_label": "Off.",
+	"admin_notify_off_body": "No one gets progress emails for this project.",
+	"admin_notify_off_help": "When you turn them on, the first email only counts what happens from today.",
+	"admin_notify_turn_on": "Turn on the emails",
+	"admin_notify_turned_on": "You turned on the progress emails for {project}.",
+	"admin_notify_turned_off": "You turned off the progress emails for {project}.",
+	"admin_people_email_receiving": "Gets the progress emails.",
+	"admin_people_email_opted_out_project": "Unsubscribed from the emails on {date}.",
+	"admin_people_email_opted_out_all": "Doesn't get progress emails for any project.",
+	"admin_people_email_none_sent": "No progress email has gone out yet.",
+	"admin_people_email_last_sent": [
+		{
+			"declarations": [
+				"input when",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Last progress email: {when}, to {countText} person.",
+				"countPlural=other": "Last progress email: {when}, to {countText} people."
+			}
+		}
+	],
+	"admin_people_email_failed_lead": "The {date} progress email couldn't be sent",
+	"admin_people_email_failed_tail": [
+		{
+			"declarations": [
+				"input email",
+				"input attempts",
+				"input attemptsText",
+				"local attemptsPlural = attempts: plural"
+			],
+			"selectors": ["attemptsPlural"],
+			"match": {
+				"attemptsPlural=one": "to {email}. It was tried {attemptsText} time. Check that the address is spelled correctly.",
+				"attemptsPlural=other": "to {email}. It was tried {attemptsText} times. Check that the address is spelled correctly."
+			}
+		}
+	],
+	"admin_onboarding_emails_label": "Send progress emails",
+	"admin_onboarding_emails_help": "At most one email a day, only when there's news. Each person can unsubscribe.",
+	"admin_onboarding_emails_summary_on": "Progress emails: on",
+	"admin_onboarding_emails_summary_off": "Progress emails: off"
+}

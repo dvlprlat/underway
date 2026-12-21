@@ -251,8 +251,26 @@ Alcance: un correo al día como máximo por persona y proyecto, a las 8:00 de M�
 
 Aceptación: casos de `contracts/resumen.md` y `contracts/tarea.md` en pruebas; ningún correo con texto de tareas ni a quien no es del proyecto; baja en un clic con confirmación; correos en Gmail y Outlook; accesibilidad 100 y 360 px en las páginas nuevas; comparación con las maquetas.
 
+### 014-idioma-ingles · Portal en inglés por instancia
+
+- **Nivel de implementación:** Medio-alto. **Agente (propuesto en el plan de 014, research R13; lo decide el dueño):**
+  Claude Code, Sonnet 5.5 · `high`, o Antigravity en razonamiento alto (W4), en los tres tramos. Revisión de la
+  traducción: Opus 5.5 · `medium` (otro modelo que el que tradujo); revisión del código, Sonnet 5.5 · `high`.
+- **Depende de:** 013. **En paralelo con:** ninguno.
+- **Etapa:** Mejoras.
+
+Alcance: un valor opcional del Worker, `PORTAL_LANG`, pone toda la instancia en inglés de EE. UU. (T200 a T202); sin él,
+español idéntico a hoy. Pantallas del cliente y de `/admin`, baja, `/correos`, los tres correos, fechas (12 horas, mes
+escrito), títulos y `lang`. Un solo módulo decide el idioma, listo para un idioma por persona (T206, T207). Glosario
+aprobado por el dueño y revisión independiente (T204); pruebas que impiden claves faltantes o texto en español (T211).
+Sin cambios a `.avances.yml`, el payload, `/api/*` ni el CLI; sin migración. 32 tareas en tres tramos con dos pausas.
+
+Aceptación: instancia sin valor idéntica (instantáneas de correos, suites y e2e sin cambios); capturas y correos de muestra
+en inglés aprobados por el dueño; revisión de la traducción sin observaciones que bloqueen; accesibilidad 100 y 360 px en
+inglés; README en los dos idiomas explica cómo activarlo.
+
 ---
 
 ## Después de la v1.1 (no planear todavía)
 
-Borradores de texto con IA y aprobación; GitHub Action en el Marketplace; publicación del CLI en npm; segundo idioma; hacer público el repo (revisando antes su historial).
+Borradores de texto con IA y aprobación; GitHub Action en el Marketplace; publicación del CLI en npm; idioma por persona (014 dejó el camino listo); hacer público el repo (revisando antes su historial).

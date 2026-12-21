@@ -10,9 +10,10 @@
 Portal donde tus clientes ven el avance real de su proyecto, a partir de los specs de
 [GitHub Spec Kit](https://github.com/github/spec-kit).
 
-> **Nota sobre el idioma:** el portal (lo que ven los clientes) está solo en español por ahora. La
-> documentación interna (`docs/`, `specs/`, `AGENTS.md`) y los commits también están en español. Este
-> README, CONTRIBUTING y SECURITY existen en español e inglés.
+> **Nota sobre el idioma:** el portal (lo que ven los clientes, los correos y `/admin`) está en español por
+> defecto y se puede pasar a inglés de EE. UU. por instancia con `PORTAL_LANG` (ver
+> [Idioma del portal](#idioma-del-portal)). La documentación interna (`docs/`, `specs/`, `AGENTS.md`) y los
+> commits están en español. Este README, CONTRIBUTING y SECURITY existen en español e inglés.
 
 ## Sobre este repo
 
@@ -93,6 +94,7 @@ Primero cambia los valores de Astel, que es la instancia para la que está confi
 | [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` y `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` y `routes`; `GITHUB_APP_CLIENT_ID` y `GITHUB_APP_SLUG` (vacíos si no usas la App). Después: `pnpm --filter @avances/portal gen` |
 | [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, igual al anterior |
 | Secretos `BRAND_*` del Worker | Nombre, logo e ícono de tu marca (ver [Marca](#marca) abajo) |
+| Valor `PORTAL_LANG` del Worker (opcional) | Idioma del portal: `en` para inglés; sin él, español (ver [Idioma del portal](#idioma-del-portal) abajo) |
 | [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) y [`calendar.ts`](apps/portal/src/lib/calendar.ts) | Zona horaria de las fechas y del cierre del día de los correos de avance (ajusta también `triggers.crons` en `wrangler.jsonc`) |
 | [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Zona horaria de las fechas de `underway admin`. Después: `pnpm bundle` |
 | [`.avances.yml`](.avances.yml) | `proyecto` y etapas de este mismo repo |
@@ -121,6 +123,35 @@ Después:
    ```
 
 4. Entra en `/login` con ese correo. Desde `/admin` das de alta clientes, proyectos e invitados.
+
+## Idioma del portal
+
+El portal habla español por defecto. Para usarlo en **inglés de EE. UU.**, carga un valor en el Worker: `PORTAL_LANG`.
+
+- **Valores válidos:** `es` (español, el predeterminado) y `en` (inglés de EE. UU.). No importan las mayúsculas ni la región: `EN`, `en-US` y ` en ` significan inglés.
+- **Sin valor o con uno vacío,** el portal sigue en español, exactamente como antes. **Con un valor inválido** (por ejemplo `english`) también usa español y escribe un aviso `portal_lang_invalid` en los registros del Worker (una vez por instancia del Worker), para que un error de dedo no pase inadvertido.
+- **Un idioma por instancia.** Todas las personas que entran ven el mismo: pantallas, `/admin`, códigos de acceso, invitaciones y correos de avance, además de fechas, horas y números (`December 20, 2026`, `2:05 PM`). Ninguna cookie, dirección ni ajuste del navegador lo cambia.
+- **Cómo cargarlo.** Con `vars` en **tu propio** `wrangler.jsonc`:
+
+  ```jsonc
+  "vars": {
+    "PORTAL_LANG": "en"
+  }
+  ```
+
+  o con un secreto del Worker: `npx wrangler secret put PORTAL_LANG`. **No** lo agregues como variable de texto en el panel de Cloudflare: el siguiente deploy de Workers Builds (`wrangler deploy`) reemplaza las variables del panel por las de `wrangler.jsonc`, y el portal volvería a español sin avisar. Los valores de `vars` y los secretos sobreviven a cada deploy. En local, pon `PORTAL_LANG=en` en `apps/portal/.dev.vars` (ver `.dev.vars.example`).
+- **Probarlo en local.** Con `PORTAL_LANG=en` en `.dev.vars`, corre `pnpm demo:local -- --idioma en` (un proyecto de ejemplo con contenido en inglés) y `pnpm dev`.
+
+**Qué no se traduce:**
+
+- Lo que mandan tus repos: títulos de etapas y specs, texto de las tareas y pendientes del cliente. Se muestran tal como se escribieron.
+- Las claves de `.avances.yml` (`proyecto`, `etapas`, `pendientes_cliente`...), el CLI `underway` y los mensajes de sus validaciones.
+- `/api/*`: `/api/admin` siempre responde su `message` en español, y `/api/ingest` y el aviso de GitHub no cambian.
+- La documentación de `docs/` y `specs/`.
+
+**Zona horaria:** las fechas, el cierre del día de los correos de avance y su envío de las 8:00 siguen la hora de Ciudad de México, sea cual sea el idioma. Para cambiarla, ve la tabla de arriba.
+
+¿Encontraste una frase que suena rara en inglés? Se agradecen las propuestas: abre un issue o un pull request que edite [`apps/portal/messages/en.json`](apps/portal/messages/en.json). Todo mensaje nuevo va en los dos catálogos (`es.json` y `en.json`) y las pruebas fallan si falta uno.
 
 ## Marca
 

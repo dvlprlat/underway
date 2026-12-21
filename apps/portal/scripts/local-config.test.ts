@@ -52,7 +52,8 @@ describe('buildLocalConfig', () => {
 				'GITHUB_APP_PRIVATE_KEY',
 				'BRAND_LOGO_SVG',
 				'BRAND_ICON_SVG',
-				'BRAND_EMAIL_LOGO_PNG'
+				'BRAND_EMAIL_LOGO_PNG',
+				'PORTAL_LANG'
 			]
 		});
 	});
@@ -62,6 +63,8 @@ describe('buildLocalConfig', () => {
 		expect(local).not.toMatch(/BEGIN|PRIVATE KEY-----/);
 		expect(local).toContain('"GITHUB_APP_PRIVATE_KEY"');
 		for (const name of BRAND_SECRET_NAMES) expect(local).toContain(`"${name}"`);
+		// Spec 014: sin su nombre en la lista, wrangler descarta PORTAL_LANG de .dev.vars.
+		expect(local).toContain('"PORTAL_LANG"');
 	});
 });
 

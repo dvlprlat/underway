@@ -44,6 +44,9 @@
 		// `secrets.required`, para que una instancia sin App siga desplegando (T129).
 		"GITHUB_APP_CLIENT_ID": "Iv23li0cyq8peJDCYqTO",
 		"GITHUB_APP_SLUG": "underwayapp"
+		// Idioma del portal (spec 014, opcional): "es" (predeterminado) o "en". Sin valor, español. En tu propio
+		// wrangler.jsonc agrega aquí "PORTAL_LANG": "en" (o `wrangler secret put PORTAL_LANG`); no lo cargues
+		// solo en el panel de Cloudflare: el siguiente deploy lo borra. Esta instancia (Astel) no lo define.
 	},
 	// Solo los nombres: los valores se cargan con `wrangler secret put`.
 	"secrets": {

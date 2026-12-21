@@ -2,6 +2,7 @@
 	import type { VisibleTask } from '@avances/core';
 	import { formatCount } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { taskText } from '#lib/task-text.js';
 
 	interface Props {
 		tasks: VisibleTask[];
@@ -26,7 +27,7 @@
 					{task.done ? m.report_task_done() : m.report_task_pending()}
 				</span>
 				<span aria-hidden="true" class="mx-1 text-muted">·</span>
-				<span>{task.text}</span>
+				<span>{taskText(task.text)}</span>
 			</li>
 		{/each}
 	</ul>

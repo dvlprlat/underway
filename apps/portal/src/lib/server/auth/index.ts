@@ -2,6 +2,7 @@
 // dentro del handler, así que la instancia no puede ser global. Las dependencias llegan como
 // parámetro: en producción las arma `getAuthDeps()` (platform.ts); en las pruebas, cada prueba.
 import { betterAuth } from 'better-auth';
+import { localeForRecipient, withLocale } from '#lib/i18n/locale.js';
 import { otpEmail } from '../email/templates.js';
 import type { AuthDeps } from '../platform.js';
 import { authOptions } from './options.js';
@@ -22,7 +23,12 @@ export function createAuth({
 			// pasa a `backgroundTasks`: la respuesta no espera al envío.
 			sendVerificationOTP: async ({ email, otp }) => {
 				try {
-					await sendEmail({ to: email, ...otpEmail({ code: otp, brandName, logo }) });
+					// El correo se arma en el idioma de su destinatario (spec 014, research R4): este envío corre en
+					// segundo plano, fuera del idioma de la petición.
+					const content = withLocale(localeForRecipient({ email }), () =>
+						otpEmail({ code: otp, brandName, logo })
+					);
+					await sendEmail({ to: email, ...content });
 				} catch (error) {
 					// Nunca se registra el código, el correo ni el cuerpo del mensaje (FR-011).
 					console.error('auth: falló el envío del correo de código', describeError(error));

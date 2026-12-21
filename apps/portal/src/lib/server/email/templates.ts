@@ -11,6 +11,7 @@ import {
 	formatWeekdayCalendarDate
 } from '#lib/format.js';
 import { m } from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
 import { OTP_EXPIRES_IN_SECONDS } from '../auth/options.js';
 import { DEFAULT_BRAND_NAME, EMAIL_LOGO_WIDTH, type EmailLogo } from '../brand-defaults.js';
 
@@ -89,7 +90,8 @@ function layout(
 	const footer = footerHtml ?? escapeHtml(m.email_footer({ portal: brandName }));
 	return [
 		'<!doctype html>',
-		'<html lang="es">',
+		// El idioma del correo es el que está en vigor al armarlo (withLocale, spec 014): lo dicen el HTML y sus textos.
+		`<html lang="${getLocale()}">`,
 		'<head>',
 		'<meta charset="utf-8">',
 		'<meta name="viewport" content="width=device-width, initial-scale=1">',

@@ -27,7 +27,13 @@ export const BRAND_SECRET_NAMES = [
 	'BRAND_ICON_SVG',
 	'BRAND_EMAIL_LOGO_PNG'
 ] as const;
-export const OPTIONAL_SECRET_NAMES = [...GITHUB_SECRET_NAMES, ...BRAND_SECRET_NAMES] as const;
+/** Idioma de la instancia (spec 014): sin esto, `PORTAL_LANG` de `.dev.vars` no llegaría al Worker local. */
+export const LANGUAGE_NAMES = ['PORTAL_LANG'] as const;
+export const OPTIONAL_SECRET_NAMES = [
+	...GITHUB_SECRET_NAMES,
+	...BRAND_SECRET_NAMES,
+	...LANGUAGE_NAMES
+] as const;
 
 export const LOCAL_CONFIG_FILE = 'wrangler.local.jsonc';
 export const LOCAL_PREVIEW_CONFIG_FILE = 'wrangler.local.preview.jsonc';
@@ -85,7 +91,7 @@ function asRecord(value: unknown): RawConfig {
 		: {};
 }
 
-/** Copia de la config con los nombres opcionales (GitHub y marca) agregados a `secrets.required`; nada más cambia. */
+/** Copia de la config con los nombres opcionales (GitHub, marca e idioma) agregados a `secrets.required`; nada más cambia. */
 export function withOptionalSecretNames(config: RawConfig): RawConfig {
 	const secrets = asRecord(config.secrets);
 	const required = Array.isArray(secrets.required) ? (secrets.required as unknown[]) : [];
