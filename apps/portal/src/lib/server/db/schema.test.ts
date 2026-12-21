@@ -266,6 +266,73 @@ const EXPECTED: Record<string, TableSpec> = {
 			last_request: req(I)
 		},
 		unique: [['key']]
+	},
+	// ---- Correos de avance (spec 013) ----
+	project_notifications: {
+		columns: {
+			project_id: pk(T),
+			enabled: req(I),
+			changed_at: req(I),
+			changed_by: opt(T),
+			baseline_json: opt(T),
+			baseline_status: opt(T),
+			baseline_day: opt(T),
+			baseline_skip_json: opt(T),
+			baseline_at: opt(I)
+		},
+		fks: [
+			['project_id', 'projects', 'id', 'CASCADE'],
+			['changed_by', 'user', 'id', 'SET NULL']
+		]
+	},
+	notification_optouts: {
+		columns: {
+			user_id: [T, true, null, 1],
+			project_id: [T, true, null, 2],
+			source: req(T),
+			created_at: req(I)
+		},
+		fks: [
+			['user_id', 'user', 'id', 'CASCADE'],
+			['project_id', 'projects', 'id', 'CASCADE']
+		]
+	},
+	notification_global_optouts: {
+		columns: {
+			user_id: pk(T),
+			source: req(T),
+			created_at: req(I)
+		},
+		fks: [['user_id', 'user', 'id', 'CASCADE']]
+	},
+	notification_runs: {
+		columns: {
+			project_id: [T, true, null, 1],
+			day: [T, true, null, 2],
+			run_id: req(T),
+			compared_day: opt(T),
+			baseline_day: opt(T),
+			digest_json: opt(T),
+			created_at: req(I)
+		},
+		fks: [['project_id', 'projects', 'id', 'CASCADE']]
+	},
+	notification_deliveries: {
+		columns: {
+			project_id: [T, true, null, 1],
+			day: [T, true, null, 2],
+			user_id: [T, true, null, 3],
+			status: req(T),
+			attempts: req(I, '0'),
+			last_error_code: opt(T),
+			updated_at: req(I),
+			sent_at: opt(I)
+		},
+		indexes: [['day', 'status']],
+		fks: [
+			['project_id', 'projects', 'id', 'CASCADE'],
+			['user_id', 'user', 'id', 'CASCADE']
+		]
 	}
 };
 

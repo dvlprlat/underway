@@ -85,6 +85,27 @@ export {
 	type Week
 } from './history.ts';
 export {
+	DIGEST_HEADLINES,
+	finishedStageDigestSchema,
+	movedDateDigestSchema,
+	parseProgressDigest,
+	partRefSchema,
+	progressDigest,
+	progressDigestSchema,
+	removedPartDigestSchema,
+	reopenedPartDigestSchema,
+	type DigestHeadline,
+	type DigestInput,
+	type DigestProjectStatus,
+	type DigestSide,
+	type FinishedStageDigest,
+	type MovedDateDigest,
+	type PartRef,
+	type ProgressDigest,
+	type RemovedPartDigest,
+	type ReopenedPartDigest
+} from './digest.ts';
+export {
 	diffSpec,
 	diffStageDates,
 	EVENT_TYPES,

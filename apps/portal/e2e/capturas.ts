@@ -2,19 +2,32 @@
 // Solo en local, con el portal levantado en 5174 (`AVANCES_ENV_FILE=.dev.vars.e2e pnpm dev --port 5174 --strictPort`)
 // y luego `pnpm --filter @avances/portal capturas`.
 // Deja los PNG y un `index.html` comparativo en `apps/portal/e2e/.reports/capturas/`.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
 import path from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { calendarDay } from '../src/lib/calendar.js';
+import { signUnsubscribeToken } from '../src/lib/server/notifications/token.js';
+import { SAMPLE_EMAILS_DIR, writeSampleEmails } from './correos-muestra.js';
 import { clearLocalRateLimit, DEMO_URL, loadDemoData, removeLocalUser } from './demo-data.js';
 import { loginAsAdmin, loginAsMultiClient } from './login.js';
 
 const PORTAL_DIR = fileURLToPath(new URL('..', import.meta.url));
+const E2E_VARS_FILE = path.join(PORTAL_DIR, '.dev.vars.e2e');
 const REPO_ROOT = path.resolve(PORTAL_DIR, '..', '..');
 const MOCKUPS_011 = path.join(REPO_ROOT, 'specs', '011-reporte-cliente', 'maquetas');
 const MOCKUPS_012 = path.join(REPO_ROOT, 'specs', '012-admin-guiada', 'maquetas');
+const MOCKUPS_013 = path.join(REPO_ROOT, 'specs', '013-notificaciones', 'maquetas');
 const OUT_DIR = path.join(PORTAL_DIR, 'e2e', '.reports', 'capturas');
 /** miniflare deja cada correo simulado en `.wrangler/tmp/email/<id>/email-html/`. */
 const EMAIL_DIR = path.join(PORTAL_DIR, '.wrangler', 'tmp', 'email');
@@ -241,7 +254,7 @@ function buildIndexHtml(pairs: readonly CapturedPair[]): string {
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Capturas · 011 y 012</title>
+<title>Capturas · 011, 012 y 013</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 24px; background: #f3f1f5; color: #121015; }
 section { margin: 0 0 40px; padding-top: 16px; border-top: 2px solid #121015; }
@@ -316,6 +329,49 @@ async function captureRoute(
 	}
 	if (target.expand) await page.locator('summary', { hasText: target.expand }).first().click();
 	await capture(browser, pairs, target, page);
+}
+
+/** Lee `BETTER_AUTH_SECRET` de `.dev.vars.e2e` (nunca de `.dev.vars`). */
+function readE2eSecret(): string {
+	const raw = readFileSync(E2E_VARS_FILE, 'utf8');
+	for (const line of raw.split(/\r?\n/)) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith('#')) continue;
+		const eq = trimmed.indexOf('=');
+		if (eq === -1) continue;
+		if (trimmed.slice(0, eq).trim() === 'BETTER_AUTH_SECRET') {
+			return trimmed.slice(eq + 1).trim();
+		}
+	}
+	throw new Error('Falta BETTER_AUTH_SECRET en .dev.vars.e2e');
+}
+
+/** Comprueba que la página no desborde en horizontal al ancho actual (360 px). */
+async function assertNoHorizontalOverflow(page: Page, label: string): Promise<void> {
+	const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+		scrollWidth: document.documentElement.scrollWidth,
+		clientWidth: document.documentElement.clientWidth
+	}));
+	if (scrollWidth > clientWidth) {
+		throw new Error(`${label} desborda horizontalmente: ${scrollWidth} > ${clientWidth}`);
+	}
+}
+
+/** Busca el identificador interno de un usuario y un proyecto en la D1 local. */
+function queryDemoIds(email: string, projectSlug: string): { userId: string; projectId: string } {
+	const db = new DatabaseSync(localD1File(), { readOnly: true });
+	try {
+		const userRow = db.prepare('SELECT id FROM user WHERE email = ?').get(email) as
+			{ id: string } | undefined;
+		const projectRow = db.prepare('SELECT id FROM projects WHERE slug = ?').get(projectSlug) as
+			{ id: string } | undefined;
+		if (!userRow || !projectRow) {
+			throw new Error(`No se encontró ${email} o ${projectSlug} en la D1 local.`);
+		}
+		return { userId: userRow.id, projectId: projectRow.id };
+	} finally {
+		db.close();
+	}
 }
 
 /** El archivo SQLite de la D1 local (el de miniflare que tiene las tablas del portal). */
@@ -541,6 +597,201 @@ async function captureAll(): Promise<void> {
 			mockup: 'correo-invitacion.html'
 		});
 		removeLocalUser(INVITED_EMAIL);
+
+		// --- Spec 013 · Notificaciones por correo (T025) ---
+		const nowMs = Date.now();
+		const todayIso = calendarDay(new Date(nowMs));
+		const optoutMs = nowMs - 6 * 86_400_000;
+		const { userId: demoClientId, projectId: demoProjectId } = queryDemoIds(
+			'cliente@example.com',
+			'demo'
+		);
+		const unsubscribeToken = await signUnsubscribeToken(
+			readE2eSecret(),
+			demoClientId,
+			demoProjectId
+		);
+
+		// 1. `/baja/[token]` en sus tres variantes (pregunta, lista e inválida), sin sesión.
+		await withTemporaryData(
+			`DELETE FROM notification_optouts WHERE user_id = '${demoClientId}';
+			 DELETE FROM notification_global_optouts WHERE user_id = '${demoClientId}';`,
+			async () => {
+				await captureRoute(browser, pairs, anonymous, {
+					id: 'baja-pregunta',
+					label: '013 · Baja (pregunta)',
+					route: `/baja/${unsubscribeToken}`,
+					mockup: 'baja.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(anonymous, '/baja/[token] (360)');
+
+				await Promise.all([
+					anonymous.waitForLoadState('load'),
+					anonymous.getByRole('button', { name: 'Dejar de recibirlos', exact: true }).click()
+				]);
+				await anonymous.getByRole('heading', { name: 'Listo' }).waitFor();
+				await capture(
+					browser,
+					pairs,
+					{
+						id: 'baja-lista',
+						label: '013 · Baja (lista)',
+						mockup: 'baja-lista.html',
+						mockupDir: MOCKUPS_013
+					},
+					anonymous
+				);
+				await assertNoHorizontalOverflow(anonymous, '/baja/[token] lista (360)');
+			}
+		);
+		await captureRoute(
+			browser,
+			pairs,
+			anonymous,
+			{
+				id: 'baja-invalida',
+				label: '013 · Baja (enlace inválido)',
+				route: '/baja/enlace-invalido-capturas',
+				mockup: 'baja-invalida.html',
+				mockupDir: MOCKUPS_013
+			},
+			404
+		);
+		await assertNoHorizontalOverflow(anonymous, '/baja/invalido (360)');
+
+		// 2. `/correos` en sus dos variantes (por proyecto y baja de todos).
+		await withTemporaryData(
+			`INSERT OR IGNORE INTO project_members (project_id, user_id, created_at)
+			   SELECT p.id, u.id, ${nowMs} FROM projects p, user u WHERE p.slug = 'al-corriente' AND u.email = 'varios@example.com';
+			 INSERT OR REPLACE INTO project_notifications (project_id, enabled, changed_at)
+			   SELECT id, 1, ${nowMs} FROM projects WHERE slug IN ('demo', 'demo-largo');
+			 DELETE FROM project_notifications WHERE project_id IN (SELECT id FROM projects WHERE slug = 'al-corriente');
+			 DELETE FROM notification_optouts WHERE user_id IN (SELECT id FROM user WHERE email = 'varios@example.com');
+			 DELETE FROM notification_global_optouts WHERE user_id IN (SELECT id FROM user WHERE email = 'varios@example.com');
+			 INSERT INTO notification_optouts (user_id, project_id, source, created_at)
+			   SELECT u.id, p.id, 'link', ${optoutMs} FROM user u, projects p WHERE u.email = 'varios@example.com' AND p.slug = 'demo-largo';`,
+			async () => {
+				await captureRoute(browser, pairs, client, {
+					id: 'correos',
+					label: '013 · /correos (por proyecto)',
+					route: '/correos',
+					mockup: 'correos.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(client, '/correos (360)');
+			}
+		);
+		await withTemporaryData(
+			`INSERT OR IGNORE INTO project_members (project_id, user_id, created_at)
+			   SELECT p.id, u.id, ${nowMs} FROM projects p, user u WHERE p.slug = 'al-corriente' AND u.email = 'varios@example.com';
+			 INSERT OR REPLACE INTO project_notifications (project_id, enabled, changed_at)
+			   SELECT id, 1, ${nowMs} FROM projects WHERE slug IN ('demo', 'demo-largo');
+			 DELETE FROM project_notifications WHERE project_id IN (SELECT id FROM projects WHERE slug = 'al-corriente');
+			 INSERT OR REPLACE INTO notification_global_optouts (user_id, source, created_at)
+			   SELECT id, 'link', ${optoutMs} FROM user WHERE email = 'varios@example.com';`,
+			async () => {
+				await captureRoute(browser, pairs, client, {
+					id: 'correos-todos',
+					label: '013 · /correos (baja de todos)',
+					route: '/correos',
+					mockup: 'correos-todos.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(client, '/correos todos (360)');
+			}
+		);
+
+		// 3. Admin Ajustes (encendido y apagado), Personas (con estados + último envío + fallo) y Paso 3 del alta.
+		await withTemporaryData(
+			`INSERT OR REPLACE INTO project_notifications (project_id, enabled, changed_at)
+			   SELECT id, 1, ${nowMs} FROM projects WHERE slug IN ('demo', 'aviso-no-entra', 'aviso-sin-personas');
+			 INSERT OR IGNORE INTO project_members (project_id, user_id, created_at)
+			   SELECT p.id, u.id, ${nowMs - 15 * 86_400_000} FROM projects p, user u
+			   WHERE p.slug = 'aviso-no-entra' AND u.email IN ('equipo-cliente@example.com', 'admin@example.com');
+			 INSERT OR REPLACE INTO notification_optouts (user_id, project_id, source, created_at)
+			   SELECT u.id, p.id, 'link', ${optoutMs} FROM user u, projects p
+			   WHERE u.email = 'equipo-cliente@example.com' AND p.slug = 'aviso-no-entra';
+			 INSERT OR REPLACE INTO notification_runs (project_id, day, run_id, compared_day, digest_json, created_at)
+			   SELECT id, '${todayIso}', 'run-capturas', '${todayIso}', '{}', ${nowMs} FROM projects WHERE slug = 'aviso-no-entra';
+			 INSERT OR REPLACE INTO notification_deliveries (project_id, day, user_id, status, attempts, updated_at, sent_at)
+			   SELECT p.id, '${todayIso}', u.id, 'sent', 1, ${nowMs}, ${nowMs} FROM projects p, user u
+			   WHERE p.slug = 'aviso-no-entra' AND u.email = 'admin@example.com';
+			 INSERT OR REPLACE INTO notification_deliveries (project_id, day, user_id, status, attempts, last_error_code, updated_at)
+			   SELECT p.id, '${todayIso}', u.id, 'failed', 3, 'send_failed', ${nowMs} FROM projects p, user u
+			   WHERE p.slug = 'aviso-no-entra' AND u.email = 'compras-cafe@example.com';`,
+			async () => {
+				await captureRoute(browser, pairs, admin, {
+					id: 'admin-ajustes-encendidos',
+					label: '013 · Admin Ajustes (encendidos)',
+					route: '/admin/proyectos/demo/ajustes',
+					mockup: 'admin-ajustes.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(admin, 'Ajustes encendidos (360)');
+
+				await Promise.all([
+					admin.waitForLoadState('load'),
+					admin.getByRole('button', { name: 'Apagar los correos' }).click()
+				]);
+				await admin.getByRole('status').waitFor();
+				await capture(
+					browser,
+					pairs,
+					{
+						id: 'admin-ajustes-apagados',
+						label: '013 · Admin Ajustes (apagados)',
+						mockup: 'admin-ajustes-apagados.html',
+						mockupDir: MOCKUPS_013
+					},
+					admin
+				);
+				await assertNoHorizontalOverflow(admin, 'Ajustes apagados (360)');
+
+				await captureRoute(browser, pairs, admin, {
+					id: 'admin-personas-correos',
+					label: '013 · Admin Personas (correos)',
+					route: '/admin/proyectos/aviso-no-entra/personas',
+					mockup: 'admin-personas.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(admin, 'Personas correos (360)');
+
+				await captureRoute(browser, pairs, admin, {
+					id: 'admin-nuevo-3-correos',
+					label: '013 · Admin Alta paso 3 (casilla correos)',
+					route: '/admin/nuevo/aviso-sin-personas?paso=cliente',
+					mockup: 'admin-nuevo-3.html',
+					mockupDir: MOCKUPS_013
+				});
+				await assertNoHorizontalOverflow(admin, 'Alta paso 3 correos (360)');
+			}
+		);
+
+		// 4. Los tres correos de muestra frente a sus maquetas (`correo-avance`, `correo-bajada`, `correo-terminado`).
+		writeSampleEmails(SAMPLE_EMAILS_DIR);
+		for (const sample of [
+			{ id: 'correo-avance', label: '013 · Correo de avance' },
+			{ id: 'correo-bajada', label: '013 · Correo de bajada' },
+			{ id: 'correo-terminado', label: '013 · Correo de proyecto terminado' }
+		]) {
+			const emailPage = await browser.newPage();
+			await emailPage.goto(pathToFileURL(path.join(SAMPLE_EMAILS_DIR, `${sample.id}.html`)).href, {
+				waitUntil: 'load'
+			});
+			await capture(
+				browser,
+				pairs,
+				{
+					id: sample.id,
+					label: sample.label,
+					mockup: `${sample.id}.html`,
+					mockupDir: MOCKUPS_013
+				},
+				emailPage
+			);
+			await emailPage.close();
+		}
 	} finally {
 		await browser.close();
 	}

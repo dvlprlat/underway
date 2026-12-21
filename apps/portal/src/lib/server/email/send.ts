@@ -7,6 +7,8 @@ export interface OutgoingEmail {
 	subject: string;
 	text: string;
 	html: string;
+	/** Cabeceras opcionales permitidas por Cloudflare Email Sending (spec 013, R8). */
+	headers?: Record<string, string>;
 }
 
 export type SendEmailFn = (message: OutgoingEmail) => Promise<void>;
@@ -21,7 +23,15 @@ export function createSendEmail(
 	from: string,
 	brandName = DEFAULT_BRAND_NAME
 ): SendEmailFn {
-	return async ({ to, subject, text, html }) => {
-		await binding.send({ from: { name: brandName, email: from }, to, subject, text, html });
+	return async ({ to, subject, text, html, headers }) => {
+		const hasHeaders = headers !== undefined && Object.keys(headers).length > 0;
+		await binding.send({
+			from: { name: brandName, email: from },
+			to,
+			subject,
+			text,
+			html,
+			...(hasHeaders ? { headers } : {})
+		});
 	};
 }

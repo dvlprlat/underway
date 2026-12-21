@@ -22,6 +22,10 @@ import {
 	insertUser
 } from '#lib/server/testing/access-fixtures.js';
 import { inviteAdminRateKey, INVITE_ADMIN } from '#lib/server/auth/rate-limit.js';
+import { getDb } from '#lib/server/db/index.js';
+import { notificationDeliveries, notificationRuns } from '#lib/server/db/schema.js';
+import { optOutAll, optOutProject } from '#lib/server/notifications/optout.js';
+import { enableNotifications } from '#lib/server/notifications/settings.js';
 import { createTestD1, type TestD1 } from '#lib/server/testing/d1.js';
 import { createMailbox } from '#lib/server/testing/mailbox.js';
 import type { PageData } from './$types.js';
@@ -312,5 +316,163 @@ describe('/admin/proyectos/[slug]/personas', () => {
 			);
 		}
 		expect(mailbox.messagesTo('otra@example.com')).toHaveLength(0);
+	});
+
+	it('correos apagados: no muestra estado de correos, último envío ni fallidos (T021)', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db, 'admin@example.com');
+		const client = await insertClient(d1.db, { slug: 'cafe', name: 'Café' });
+		const proj = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda'
+		});
+		const person = await insertUser(d1.db, { email: 'cliente@example.com' });
+		await addMember(d1.db, proj.id, person.id);
+		await optOutProject(db, { userId: person.id, projectId: proj.id, source: 'link' });
+
+		const data = (await load(
+			adminPageEvent({
+				user: admin,
+				path: '/admin/proyectos/tienda/personas',
+				params: { slug: 'tienda' }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		expect(data.emailStatus).toEqual({ enabled: false });
+
+		const { text } = renderHtml(Page, {
+			data: { ...data, brand, adminEmail: admin.email },
+			form: null
+		});
+		expect(text).not.toContain('correos de avance');
+		expect(text).not.toContain('Se dio de baja');
+	});
+
+	it('correos encendidos: muestra cada estado por persona, último envío y fallidos de últimos 7 días sin botón para reactivar (T021)', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db, 'admin@example.com');
+		const client = await insertClient(d1.db, { slug: 'cafe', name: 'Café' });
+		const proj = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda en línea'
+		});
+		const activeUser = await insertUser(d1.db, { email: 'activa@example.com' });
+		const leftProjectUser = await insertUser(d1.db, { email: 'baja-proyecto@example.com' });
+		const leftAllUser = await insertUser(d1.db, { email: 'baja-todos@example.com' });
+		await addMember(d1.db, proj.id, activeUser.id);
+		await addMember(d1.db, proj.id, leftProjectUser.id);
+		await addMember(d1.db, proj.id, leftAllUser.id);
+
+		const now = new Date();
+		const optoutDate = new Date(now.getTime() - 2 * 86_400_000);
+		await enableNotifications(db, proj.id, { changedBy: admin.id, now });
+		await optOutProject(db, {
+			userId: leftProjectUser.id,
+			projectId: proj.id,
+			source: 'link',
+			now: optoutDate
+		});
+		await optOutAll(db, { userId: leftAllUser.id, source: 'link', now: optoutDate });
+
+		// Antes de enviar nada: "Todavía no sale ningún correo de avance."
+		const beforeSend = (await load(
+			adminPageEvent({
+				user: admin,
+				path: '/admin/proyectos/tienda/personas',
+				params: { slug: 'tienda' }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		const beforeView = renderHtml(Page, {
+			data: { ...beforeSend, brand, adminEmail: admin.email },
+			form: null
+		});
+		expect(beforeView.text).toContain('Todavía no sale ningún correo de avance.');
+		expect(beforeView.text).toContain('Recibe los correos de avance.');
+		expect(beforeView.text).toContain('Se dio de baja de los correos el');
+		expect(beforeView.text).toContain('No recibe correos de avance de ningún proyecto.');
+		// Quien administra no puede reactivar a nadie (FR-017).
+		expect(beforeView.html).not.toContain('Volver a recibir');
+		expect(beforeView.html).not.toContain('style=');
+
+		// Registrar un envío exitoso reciente, un fallo reciente (dentro de 7 días) y un fallo viejo (> 7 días).
+		const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(
+			now
+		);
+		const oldDate = new Date(now.getTime() - 10 * 86_400_000);
+		const oldIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(
+			oldDate
+		);
+
+		await db.insert(notificationRuns).values([
+			{
+				projectId: proj.id,
+				day: todayIso,
+				runId: 'run-today',
+				comparedDay: todayIso,
+				digestJson: '{}',
+				createdAt: now
+			},
+			{
+				projectId: proj.id,
+				day: oldIso,
+				runId: 'run-old',
+				comparedDay: oldIso,
+				digestJson: '{}',
+				createdAt: oldDate
+			}
+		]);
+		await db.insert(notificationDeliveries).values([
+			{
+				projectId: proj.id,
+				day: todayIso,
+				userId: activeUser.id,
+				status: 'sent',
+				attempts: 1,
+				updatedAt: now,
+				sentAt: now
+			},
+			{
+				projectId: proj.id,
+				day: todayIso,
+				userId: leftProjectUser.id,
+				status: 'failed',
+				attempts: 3,
+				lastErrorCode: 'send_failed',
+				updatedAt: now
+			},
+			{
+				projectId: proj.id,
+				day: oldIso,
+				userId: leftAllUser.id,
+				status: 'failed',
+				attempts: 3,
+				lastErrorCode: 'send_failed',
+				updatedAt: oldDate
+			}
+		]);
+
+		const afterSend = (await load(
+			adminPageEvent({
+				user: admin,
+				path: '/admin/proyectos/tienda/personas',
+				params: { slug: 'tienda' }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		const afterView = renderHtml(Page, {
+			data: { ...afterSend, brand, adminEmail: admin.email },
+			form: null
+		});
+		expect(afterView.text).toContain('Último correo de avance:');
+		expect(afterView.text).toContain('a 1 persona.');
+		expect(afterView.text).toContain('No se pudo enviar el correo de avance del');
+		expect(afterView.text).toContain('a baja-proyecto@example.com. Se intentó 3 veces.');
+		// T2-7: los avisos pasivos de fallidos al cargar la página no usan role="alert".
+		expect(afterView.html).not.toContain('role="alert"');
+		// El fallo de hace 10 días no aparece.
+		expect(afterView.text).not.toContain('a baja-todos@example.com. Se intentó');
+		expect(afterSend.emailStatus.enabled && afterSend.emailStatus.recentFailures).toEqual([
+			{ day: todayIso, email: 'baja-proyecto@example.com', attempts: 3 }
+		]);
 	});
 });

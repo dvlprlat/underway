@@ -12,6 +12,11 @@ export const ADMIN_TEST_TOKEN = 'llave-admin-de-pruebas-005-suficientemente-larg
 export const ADMIN_TEST_ORIGIN = 'http://portal.test';
 
 const TABLES_IN_DELETE_ORDER = [
+	'notification_deliveries',
+	'notification_runs',
+	'notification_global_optouts',
+	'notification_optouts',
+	'project_notifications',
 	'project_days',
 	'spec_states',
 	'events',

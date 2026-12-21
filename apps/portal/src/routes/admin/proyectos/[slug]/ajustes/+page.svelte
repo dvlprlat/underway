@@ -38,6 +38,13 @@
 	const slugError = $derived(slugFailure?.errors?.slug);
 
 	const specsOpen = $derived(Boolean(form && 'ok' in form && form.action === 'reiniciarSpec'));
+	const showNotifyBanner = $derived(
+		Boolean(
+			form &&
+			'ok' in form &&
+			(form.action === 'correos-encender' || form.action === 'correos-apagar')
+		)
+	);
 	const clientsHref = $derived(`${resolve('/admin')}/clientes`);
 
 	function statusLabel(status: SpecStatus): string {
@@ -57,6 +64,13 @@
 </script>
 
 <ProjectPage brand={data.brand} project={data.project} tab="settings" {hasError} {confirm}>
+	{#if showNotifyBanner}
+		<div class="mt-6">
+			<ActionMessage result={form} action="correos-encender" />
+			<ActionMessage result={form} action="correos-apagar" />
+		</div>
+	{/if}
+
 	<div class="mt-7 grid max-w-[720px] gap-6">
 		<section class="rounded-lg border-2 border-ink bg-paper px-4.5 py-5 sm:px-6 sm:py-5.5">
 			<h2 class="mb-3 text-xl leading-[1.08] font-medium tracking-[-0.03em] text-ink">
@@ -151,6 +165,31 @@
 				<a href={clientsHref} class="link">{m.admin_settings_client_rename_link()}</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</p>
+		</section>
+
+		<section class="rounded-lg border-2 border-ink bg-paper px-4.5 py-5 sm:px-6 sm:py-5.5">
+			<h2 class="mb-3 text-xl leading-[1.08] font-medium tracking-[-0.03em] text-ink">
+				{m.admin_notify_heading()}
+			</h2>
+			{#if data.notificationsEnabled}
+				<p class="text-ink">
+					<strong class="font-semibold">{m.admin_notify_on_label()}</strong>
+					{` ${m.admin_notify_on_body()}`}
+				</p>
+				<p class="mt-1.5 text-sm text-muted">{m.admin_notify_on_help()}</p>
+				<form method="POST" action="?/correos-apagar" class="mt-5">
+					<button type="submit" class="button-secondary">{m.admin_notify_turn_off()}</button>
+				</form>
+			{:else}
+				<p class="text-ink">
+					<strong class="font-semibold">{m.admin_notify_off_label()}</strong>
+					{` ${m.admin_notify_off_body()}`}
+				</p>
+				<p class="mt-1.5 text-sm text-muted">{m.admin_notify_off_help()}</p>
+				<form method="POST" action="?/correos-encender" class="mt-5">
+					<button type="submit" class="button">{m.admin_notify_turn_on()}</button>
+				</form>
+			{/if}
 		</section>
 
 		<section class="rounded-lg border-2 border-ink bg-paper px-4.5 py-5 sm:px-6 sm:py-5.5">

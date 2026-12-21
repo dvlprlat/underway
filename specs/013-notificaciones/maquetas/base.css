@@ -1,0 +1,13 @@
+@font-face{font-family:"DM Sans";src:url(dm.woff2);font-weight:100 1000}
+:root{--ground:#F3F1F5;--band:#ECE8F0;--paper:#FFFEFB;--ink:#121015;--ink2:#3C3746;--muted:#5E5868;--rule:#D8D3DF;--violet:#9B6DFF;--vink:#5B2FD1;--vsoft:#D9CBFF;--cyan:#62D6C4;--cink:#0B7166;--red:#B42318;--amber:#FFE2A8}
+*{box-sizing:border-box;margin:0}body{font:400 1rem/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--ground);font-variant-numeric:tabular-nums}
+.w{max-width:1160px;margin:auto;padding:0 28px}a{color:var(--vink)}h1,h2,h3{font-weight:500;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}h1 em{color:var(--vink);font-weight:400}
+.top{border-bottom:1px solid var(--ink)}.top .w{display:flex;align-items:center;gap:28px;min-height:68px}.top img{height:44px;margin-left:-8px;display:block}.top nav{display:flex;gap:24px;margin-left:auto;align-items:center}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a[aria-current]{box-shadow:inset 0 -2px var(--vink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:99px;background:var(--vink);color:#fff;font:600 1rem "DM Sans";text-decoration:none;border:0;cursor:pointer}.btn:hover{background:#4822B0}.btn.sec{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+:focus-visible{outline:2px solid var(--vink);outline-offset:3px;border-radius:4px}
+.m{color:var(--muted)}.s{font-size:.875rem}.n{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;font-weight:600;background:var(--ground)}.n.ok{background:var(--cyan)}.n.on{background:var(--violet)}
+.tag{font-size:.8125rem;border:1px solid var(--ink);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.bar{height:10px;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden}.bar i{display:block;height:100%;background:var(--violet)}.bar.ok i{background:var(--cyan)}
+details summary{cursor:pointer;color:var(--vink);font-weight:600;min-height:32px;display:inline-flex;align-items:center}details ul{padding:6px 0 4px 20px}
+footer.w{padding-top:40px;padding-bottom:40px;color:var(--muted);font-size:.875rem}
+@media(max-width:760px){.w{padding:0 18px}.top .w{flex-wrap:wrap;gap:0 16px}.top img{height:40px}.top nav{gap:18px;font-size:.9375rem;flex-wrap:wrap;margin-left:0}}

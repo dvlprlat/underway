@@ -57,6 +57,11 @@ const TABLES = [
 	'github_repositories',
 	'github_connections',
 	'github_deliveries',
+	'project_notifications',
+	'notification_optouts',
+	'notification_global_optouts',
+	'notification_runs',
+	'notification_deliveries',
 	'rate_limit'
 ];
 

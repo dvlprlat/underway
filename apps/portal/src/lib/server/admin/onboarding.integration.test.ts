@@ -1,6 +1,8 @@
 // Alta de cliente y proyecto juntos, y corregir la dirección (spec 012, contracts/direccion.md; SC-007).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, type Db } from '#lib/server/db/index.js';
+import { projectNotifications, projects } from '#lib/server/db/schema.js';
+import { eq } from 'drizzle-orm';
 import {
 	addMember,
 	insertClient,
@@ -14,6 +16,7 @@ import {
 	createProjectWithClient,
 	type CreateProjectWithClientInput
 } from './onboarding.js';
+import { createProject } from './projects.js';
 import { resetAdminTables } from './test-fixtures.js';
 
 const NOW = new Date('2026-12-19T18:00:00Z');
@@ -427,12 +430,14 @@ describe('createProjectWithClient', () => {
 
 	it('si otra alta gana siempre, se rinde tras 3 reintentos sin escribir', async () => {
 		await seedCafe();
+		let calls = 0;
 		let reads = 0;
 		const base = new Proxy(db, {
 			get(target, property, receiver) {
 				if (property !== 'batch') return Reflect.get(target, property, receiver) as unknown;
 				return async (statements: Parameters<Db['batch']>[0]) => {
-					if (statements.length === 2) reads += 1;
+					calls += 1;
+					if (calls % 2 === 1) reads += 1;
 					else
 						await insertProject(d1.db, {
 							clientId: (await d1.db.prepare('SELECT id FROM clients').first<{ id: string }>())!.id,
@@ -675,5 +680,46 @@ describe('changeProjectSlug (contracts/direccion.md, data-model.md "Sin estrenar
 			changed: false
 		});
 		expect(await project()).toEqual({ slug: 'tienda', name: 'Nuevo nombre' });
+	});
+
+	it('alta guiada enciende correos con línea base vacía; /api/admin (createProject) los deja sin fila (T022)', async () => {
+		const admin = await insertUser(d1.db, { email: 'admin@example.com', isAdmin: true });
+		const createdGuided = await createProjectWithClient(
+			{ db, now: () => NOW },
+			{ client: { newName: 'Café Tres Ríos' }, name: 'Tienda guiada', changedBy: admin.id }
+		);
+		expect(createdGuided.kind).toBe('created');
+		const [guidedProj] = await db
+			.select({ id: projects.id })
+			.from(projects)
+			.where(eq(projects.slug, createdGuided.slug));
+		expect(guidedProj).toBeDefined();
+
+		const [guidedNotif] = await db
+			.select()
+			.from(projectNotifications)
+			.where(eq(projectNotifications.projectId, guidedProj.id));
+		expect(guidedNotif).toMatchObject({
+			projectId: guidedProj.id,
+			enabled: true,
+			changedBy: admin.id,
+			baselineJson: null,
+			baselineDay: null
+		});
+
+		// Un proyecto creado por el servicio de /api/admin no tiene fila (apagado, FR-008).
+		const apiCreated = await createProject(
+			{ db, now: () => NOW },
+			{ clientSlug: 'cafe-tres-rios', slug: 'tienda-api', name: 'Tienda API' }
+		);
+		const [apiProj] = await db
+			.select({ id: projects.id })
+			.from(projects)
+			.where(eq(projects.slug, apiCreated.slug));
+		const apiNotif = await db
+			.select()
+			.from(projectNotifications)
+			.where(eq(projectNotifications.projectId, apiProj.id));
+		expect(apiNotif).toEqual([]);
 	});
 });

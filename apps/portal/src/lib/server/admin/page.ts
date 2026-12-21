@@ -18,7 +18,15 @@ import type { AdminDeps } from './deps.js';
 import { ADMIN_ERROR_STATUS, AdminError, type PortalAdminErrorCode } from './errors.js';
 
 export type FieldName =
-	'slug' | 'name' | 'clientSlug' | 'clientMode' | 'clientName' | 'email' | 'status' | 'repoId';
+	| 'slug'
+	| 'name'
+	| 'clientSlug'
+	| 'clientMode'
+	| 'clientName'
+	| 'email'
+	| 'status'
+	| 'repoId'
+	| 'mandarCorreos';
 
 const VALID_FIELD_NAMES: ReadonlySet<string> = new Set<FieldName>([
 	'slug',
@@ -28,7 +36,8 @@ const VALID_FIELD_NAMES: ReadonlySet<string> = new Set<FieldName>([
 	'clientName',
 	'email',
 	'status',
-	'repoId'
+	'repoId',
+	'mandarCorreos'
 ]);
 
 function isFieldName(value: unknown): value is FieldName {
@@ -140,6 +149,7 @@ function fieldErrorMessage(field: FieldName): string {
 		case 'clientName':
 			return m.admin_field_name();
 		case 'clientMode':
+		case 'mandarCorreos':
 			return m.admin_error_invalid_body();
 		case 'email':
 			return m.admin_field_email();

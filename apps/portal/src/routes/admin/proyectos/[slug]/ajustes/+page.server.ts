@@ -4,6 +4,8 @@ import { and, eq } from 'drizzle-orm';
 import {
 	cambiarDireccion,
 	cambiarEstado,
+	correosApagar,
+	correosEncender,
 	reiniciarSpec,
 	renombrarProyecto
 } from '#lib/server/admin/actions/settings.js';
@@ -14,6 +16,7 @@ import { requireAdmin } from '#lib/server/auth/guards.js';
 import { isValidProjectSlug } from '#lib/server/auth/normalize.js';
 import { projects } from '#lib/server/db/schema.js';
 import { parseStoredConfig } from '#lib/server/ingest/plan.js';
+import { loadNotificationSettings } from '#lib/server/notifications/settings.js';
 import { findProjectAccess } from '#lib/server/projects.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,7 +34,7 @@ export const load: PageServerLoad = async (event) => {
 		error(404, 'Not found');
 	}
 
-	const [specs, untouchedRows, configRows] = await Promise.all([
+	const [specs, untouchedRows, configRows, notificationSettings] = await Promise.all([
 		listSpecStates(deps, slug),
 		deps.db
 			.select({ id: projects.id })
@@ -42,7 +45,8 @@ export const load: PageServerLoad = async (event) => {
 			.select({ configJson: projects.configJson })
 			.from(projects)
 			.where(eq(projects.id, project.id))
-			.limit(1)
+			.limit(1),
+		loadNotificationSettings(deps.db, project.id)
 	]);
 
 	const titleById = new Map<string, string>();
@@ -60,6 +64,7 @@ export const load: PageServerLoad = async (event) => {
 			title: titleById.get(spec.specId) ?? spec.specId
 		})),
 		isUntouched: untouchedRows.length > 0,
+		notificationsEnabled: notificationSettings.enabled,
 		originHost: new URL(deps.origin).host,
 		now: deps.now()
 	};
@@ -69,5 +74,7 @@ export const actions: Actions = {
 	renombrarProyecto,
 	cambiarDireccion,
 	cambiarEstado,
-	reiniciarSpec
+	reiniciarSpec,
+	'correos-encender': correosEncender,
+	'correos-apagar': correosApagar
 };

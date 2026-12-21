@@ -1,7 +1,13 @@
 import type { Cookies, RequestEvent } from '@sveltejs/kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SECURITY_HEADERS, handleSecurityHeaders } from '../security-headers.js';
-import { createHandleAuth, hasSessionCookie, isPublicBrandRoute, isTokenRoute } from './hook.js';
+import {
+	createHandleAuth,
+	hasSessionCookie,
+	isPublicBrandRoute,
+	isTokenRoute,
+	isUnsubscribeRoute
+} from './hook.js';
 import type { Auth } from './index.js';
 
 type GetSession = Auth['api']['getSession'];
@@ -223,4 +229,34 @@ describe('isTokenRoute', () => {
 			expect(event.locals).toEqual({ user: null, session: null, authUnavailable: false });
 		}
 	);
+
+	it('trata /_tareas/correos como ruta exacta de token y /baja/* sin sesión obligatoria (spec 013)', async () => {
+		expect(isTokenRoute('/_tareas/correos')).toBe(true);
+		expect(isTokenRoute('/_tareas/otra')).toBe(false);
+		expect(isTokenRoute('/_tareas/correos/x')).toBe(false);
+		expect(isUnsubscribeRoute('/baja/tok')).toBe(true);
+		expect(isUnsubscribeRoute('/baja/tok/un-clic')).toBe(true);
+		expect(isUnsubscribeRoute('/bajas/tok')).toBe(false);
+
+		const { getAuth, getSession } = fakeAuth(() => Promise.reject(new Error('no debía llamarse')));
+		for (const path of ['/_tareas/correos', '/baja/tok', '/baja/tok/un-clic']) {
+			const event = fakeEvent(path, 'better-auth.session_token=x');
+			await createHandleAuth({ getAuth })({
+				event: event as unknown as RequestEvent,
+				resolve: resolveOk
+			});
+			expect(event.locals).toEqual({ user: null, session: null, authUnavailable: false });
+		}
+		expect(getAuth).not.toHaveBeenCalled();
+		expect(getSession).not.toHaveBeenCalled();
+
+		// `/_tareas/otra` sí lee sesión (no es prefijo).
+		const otherAuth = fakeAuth(() => Promise.resolve({ headers: new Headers(), response: null }));
+		const otherEvent = fakeEvent('/_tareas/otra', 'better-auth.session_token=x');
+		await createHandleAuth({ getAuth: otherAuth.getAuth })({
+			event: otherEvent as unknown as RequestEvent,
+			resolve: resolveOk
+		});
+		expect(otherAuth.getSession).toHaveBeenCalledOnce();
+	});
 });

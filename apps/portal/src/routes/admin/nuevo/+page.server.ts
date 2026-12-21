@@ -127,7 +127,7 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
-	crear: adminAction('crear', async (event, { deps, setValues, setProject }) => {
+	crear: adminAction('crear', async (event, { admin, deps, setValues, setProject }) => {
 		const form = await event.request.formData();
 		const fields = readFields(form, [
 			'clientMode',
@@ -190,7 +190,8 @@ export const actions: Actions = {
 			created = await createProjectWithClient(deps, {
 				client: clientChoice,
 				name: parsedName.data,
-				slug: writtenSlug ?? undefined
+				slug: writtenSlug ?? undefined,
+				changedBy: admin.id
 			});
 		} catch (err) {
 			if (

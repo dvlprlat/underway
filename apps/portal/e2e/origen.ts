@@ -36,6 +36,11 @@ const TABLES = [
 	'github_installations',
 	'github_repositories',
 	'github_connections',
+	'project_notifications',
+	'notification_optouts',
+	'notification_global_optouts',
+	'notification_runs',
+	'notification_deliveries',
 	'rate_limit'
 ];
 
@@ -193,6 +198,26 @@ async function main(): Promise<void> {
 			if (response.status !== 403) {
 				failures.push(`${path(route, action.name)} respondió ${response.status}, no 403`);
 			}
+		}
+	}
+
+	// Acciones nuevas fuera de `/admin` (spec 013, T023): `/correos` y `/baja/[token]` siguen protegidas por CSRF.
+	const extraActions: { url: string; fields: Record<string, string>; withCookie: boolean }[] = [
+		{ url: '/correos?/dejar', fields: { proyecto: slug }, withCookie: true },
+		{ url: '/correos?/volver', fields: { proyecto: slug }, withCookie: true },
+		{ url: '/correos?/volver-todos', fields: {}, withCookie: true },
+		{ url: '/baja/token-origen-e2e?/proyecto', fields: {}, withCookie: false },
+		{ url: '/baja/token-origen-e2e?/todos', fields: {}, withCookie: false }
+	];
+	for (const extra of extraActions) {
+		total += 1;
+		const response = await post(extra.url, extra.fields, {
+			origin: OTHER_ORIGIN,
+			...(extra.withCookie ? { cookie } : {})
+		});
+		console.log(`${response.status} ${extra.url}`);
+		if (response.status !== 403) {
+			failures.push(`${extra.url} respondió ${response.status}, no 403`);
 		}
 	}
 	if (databaseState() !== before) failures.push('la base cambió');

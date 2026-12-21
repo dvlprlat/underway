@@ -5,6 +5,7 @@ import { listMembers } from '#lib/server/admin/members.js';
 import { adminDeps } from '#lib/server/admin/page.js';
 import { requireAdmin } from '#lib/server/auth/guards.js';
 import { isValidProjectSlug } from '#lib/server/auth/normalize.js';
+import { loadProjectEmailStatus } from '#lib/server/notifications/status.js';
 import { findProjectAccess } from '#lib/server/projects.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -22,11 +23,16 @@ export const load: PageServerLoad = async (event) => {
 		error(404, 'Not found');
 	}
 
-	const members = await listMembers(deps, slug);
+	const now = deps.now();
+	const [members, emailStatus] = await Promise.all([
+		listMembers(deps, slug),
+		loadProjectEmailStatus(deps.db, project.id, now)
+	]);
 	return {
 		project,
 		members,
-		now: deps.now()
+		emailStatus,
+		now
 	};
 };
 

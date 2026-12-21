@@ -876,5 +876,219 @@
 			}
 		}
 	],
-	"report_home_note": "El porcentaje cuenta las tareas terminadas de las partes en desarrollo o terminadas."
+	"report_home_note": "El porcentaje cuenta las tareas terminadas de las partes en desarrollo o terminadas.",
+	"email_progress_subject_project_finished": "{project}: el proyecto terminó",
+	"email_progress_subject_project_reopened": "{project}: el proyecto se reabrió",
+	"email_progress_subject_stage_finished": "{project}: terminó la etapa {stage}",
+	"email_progress_subject_stages_finished": "{project}: terminaron {count} etapas",
+	"email_progress_subject_part_finished": "{project}: terminó {part}",
+	"email_progress_subject_parts_finished": "{project}: terminaron {count} partes",
+	"email_progress_subject_date_moved": "{project}: cambió la fecha de {stage}",
+	"email_progress_subject_dates_moved": "{project}: cambiaron {count} fechas",
+	"email_progress_subject_percent_dropped": "{project}: el avance bajó a {after} %",
+	"email_progress_heading_project_finished": "Terminamos {project}",
+	"email_progress_heading_project_reopened": "Se reabrió {project}",
+	"email_progress_heading_stage_finished": "Terminó la etapa {stage}",
+	"email_progress_heading_stages_finished": "Terminaron {count} etapas",
+	"email_progress_heading_part_finished": "Terminó {part}",
+	"email_progress_heading_parts_finished": "Terminaron {count} partes",
+	"email_progress_heading_date_moved": "Cambió la fecha de {stage}",
+	"email_progress_heading_dates_moved": "Cambiaron {count} fechas",
+	"email_progress_heading_percent_dropped": "El avance bajó de {before} % a {after} %",
+	"email_progress_heading_percent_dropped_no_before": "El avance bajó a {after} %",
+	"email_progress_kicker": "{project} · {client}",
+	"email_progress_day": "Novedades del {day}.",
+	"email_progress_percent": "{percent} %",
+	"email_progress_before": "Antes: {before} %",
+	"email_progress_tasks_count": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} de {total} tarea",
+				"totalPlural=other": "{done} de {total} tareas"
+			}
+		}
+	],
+	"email_progress_no_tasks": "Sin tareas planeadas todavía",
+	"email_progress_finished_heading": "Qué terminó",
+	"email_progress_stage_label": "Etapa {stage}",
+	"email_progress_technical_tag": "(Técnico)",
+	"email_progress_closed_with_date": "Se cerró el {date} con {tasks}.",
+	"email_progress_closed_no_date": "Se cerró con {tasks}.",
+	"email_progress_changed_heading": "Qué cambió",
+	"email_progress_drop": "El avance bajó de {before} % a {after} %.",
+	"email_progress_tasks_added": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Se agregó {countText} tarea al plan.",
+				"countPlural=other": "Se agregaron {countText} tareas al plan."
+			}
+		}
+	],
+	"email_progress_tasks_undone": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Se desmarcó {countText} tarea.",
+				"countPlural=other": "Se desmarcaron {countText} tareas."
+			}
+		}
+	],
+	"email_progress_drop_reason": "El porcentaje se calcula sobre todas las tareas: bajó porque el plan creció, no porque se deshiciera trabajo.",
+	"email_progress_rise_removed": "Parte del avance se debe a que salieron tareas del plan.",
+	"email_progress_date_moved": "La fecha de {stage} cambió del {from} al {to}.",
+	"email_progress_date_removed": "La etapa {stage} ya no tiene fecha estimada (antes: {from}).",
+	"email_progress_reopened_added": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part} volvió a desarrollo: se agregó {countText} tarea.",
+				"countPlural=other": "{part} volvió a desarrollo: se agregaron {countText} tareas."
+			}
+		}
+	],
+	"email_progress_reopened": "{part} volvió a desarrollo.",
+	"email_progress_removed_part": [
+		{
+			"declarations": [
+				"input part",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{part} salió del plan ({countText} tarea).",
+				"countPlural=other": "{part} salió del plan ({countText} tareas)."
+			}
+		}
+	],
+	"email_progress_removed_part_no_tasks": "{part} salió del plan.",
+	"email_progress_project_reopened": "El proyecto se reabrió: vuelve a recibir avance.",
+	"email_progress_tasks_done_since": [
+		{
+			"declarations": [
+				"input count",
+				"input countText",
+				"input date",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Se terminó {countText} tarea desde el {date}.",
+				"countPlural=other": "Se terminaron {countText} tareas desde el {date}."
+			}
+		}
+	],
+	"email_progress_tasks_done": [
+		{
+			"declarations": ["input count", "input countText", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Se terminó {countText} tarea.",
+				"countPlural=other": "Se terminaron {countText} tareas."
+			}
+		}
+	],
+	"email_progress_button": "Ver el reporte",
+	"email_progress_link_help": "Si el botón no funciona, copia esta dirección en tu navegador: {url}",
+	"email_progress_footer": "Recibes este correo porque tienes acceso a {project} en {portal}. Llega a lo más una vez al día, solo cuando hay novedades.",
+	"email_progress_unsubscribe": "Dejar de recibir estos correos",
+	"email_progress_preferences": "Elegir qué correos recibo",
+	"unsubscribe_page_title": "Dejar de recibir correos",
+	"unsubscribe_heading": "¿Dejar de recibir los correos de avance de {project}?",
+	"unsubscribe_body": "Seguirás pudiendo entrar a {portal} y ver el avance cuando quieras.",
+	"unsubscribe_submit_project": "Dejar de recibirlos",
+	"unsubscribe_submit_all": "Dejar de recibirlos de todos mis proyectos",
+	"unsubscribe_done_title": "Listo",
+	"unsubscribe_done_project": "Ya no recibirás correos de avance de {project}.",
+	"unsubscribe_done_all": "Ya no recibirás correos de avance de ningún proyecto, tampoco de los nuevos.",
+	"unsubscribe_done_hint": "Si cambias de opinión, entra al portal y elige «Correos».",
+	"unsubscribe_done_link": "Elegir qué correos recibo",
+	"unsubscribe_invalid_title": "Enlace no válido",
+	"unsubscribe_invalid_heading": "Este enlace ya no sirve",
+	"unsubscribe_invalid_body": "Para elegir qué correos recibes, entra al portal.",
+	"unsubscribe_invalid_login": "Entrar al portal",
+	"nav_emails": "Correos",
+	"prefs_title": "Correos de avance",
+	"prefs_intro": "Te escribimos a lo más una vez al día, a las 8:00, cuando un proyecto tuyo termina algo, cambia una fecha o su avance baja. Darte de baja no te quita el acceso.",
+	"prefs_global_title": "No recibes correos de avance de ningún proyecto.",
+	"prefs_global_since": "Te diste de baja de todos el {date}.",
+	"prefs_enable_all": "Volver a recibirlos",
+	"prefs_project_receiving": "Los recibes",
+	"prefs_project_not_receiving": "No los recibes",
+	"prefs_project_not_receiving_since": "No los recibes desde el {date}",
+	"prefs_project_disabled": "Este proyecto no manda correos de avance",
+	"prefs_disable_project": "Dejar de recibirlos",
+	"prefs_enable_project": "Volver a recibirlos",
+	"prefs_sr_project": "de {project}",
+	"prefs_status_left": "Dejaste de recibir los correos de avance de {project}.",
+	"prefs_status_resumed": "Volverás a recibir los correos de avance de {project}.",
+	"prefs_status_resumed_all": "Volverás a recibir los correos de avance de tus proyectos.",
+	"prefs_empty": "Todavía no tienes proyectos con acceso.",
+	"admin_notify_heading": "Correos de avance",
+	"admin_notify_on_label": "Encendidos.",
+	"admin_notify_on_body": "Las personas con acceso reciben un correo a las 8:00 los días con novedades: algo terminó, cambió una fecha o el avance bajó.",
+	"admin_notify_on_help": "Cada persona puede darse de baja desde el correo. Tú ves en Personas quién los recibe.",
+	"admin_notify_turn_off": "Apagar los correos",
+	"admin_notify_off_label": "Apagados.",
+	"admin_notify_off_body": "Nadie recibe correos de avance de este proyecto.",
+	"admin_notify_off_help": "Al encenderlos, el primer correo cuenta solo lo que pase desde hoy.",
+	"admin_notify_turn_on": "Encender los correos",
+	"admin_notify_turned_on": "Encendiste los correos de avance de {project}.",
+	"admin_notify_turned_off": "Apagaste los correos de avance de {project}.",
+	"admin_people_email_receiving": "Recibe los correos de avance.",
+	"admin_people_email_opted_out_project": "Se dio de baja de los correos el {date}.",
+	"admin_people_email_opted_out_all": "No recibe correos de avance de ningún proyecto.",
+	"admin_people_email_none_sent": "Todavía no sale ningún correo de avance.",
+	"admin_people_email_last_sent": [
+		{
+			"declarations": [
+				"input when",
+				"input count",
+				"input countText",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Último correo de avance: {when}, a {countText} persona.",
+				"countPlural=other": "Último correo de avance: {when}, a {countText} personas."
+			}
+		}
+	],
+	"admin_people_email_failed_lead": "No se pudo enviar el correo de avance del {date}",
+	"admin_people_email_failed_tail": [
+		{
+			"declarations": [
+				"input email",
+				"input attempts",
+				"input attemptsText",
+				"local attemptsPlural = attempts: plural"
+			],
+			"selectors": ["attemptsPlural"],
+			"match": {
+				"attemptsPlural=one": "a {email}. Se intentó {attemptsText} vez. Revisa que la dirección esté bien escrita.",
+				"attemptsPlural=other": "a {email}. Se intentó {attemptsText} veces. Revisa que la dirección esté bien escrita."
+			}
+		}
+	],
+	"admin_onboarding_emails_label": "Mandar correos de avance",
+	"admin_onboarding_emails_help": "Un correo al día como máximo, solo con novedades. Cada persona puede darse de baja.",
+	"admin_onboarding_emails_summary_on": "Correos de avance: encendidos",
+	"admin_onboarding_emails_summary_off": "Correos de avance: apagados"
 }

@@ -65,7 +65,9 @@ export const ADMIN_ROUTES: AdminRoute[] = [
 			{ name: 'renombrarProyecto', fields: () => ({ name: 'Otro nombre' }) },
 			{ name: 'cambiarDireccion', fields: () => ({ slug: 'nueva-direccion' }) },
 			{ name: 'cambiarEstado', fields: () => ({ status: 'finished' }) },
-			{ name: 'reiniciarSpec', confirm: true, fields: ({ specId }) => ({ specId }) }
+			{ name: 'reiniciarSpec', confirm: true, fields: ({ specId }) => ({ specId }) },
+			{ name: 'correos-encender', fields: () => ({}) },
+			{ name: 'correos-apagar', fields: () => ({}) }
 		]
 	},
 	{

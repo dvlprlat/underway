@@ -6,6 +6,7 @@
 //
 // Se envían dos versiones del repo: cómo estaba "antes" y cómo está ahora. De esa diferencia salen
 // los avisos de fecha ajustada y de tareas agregadas y quitadas, con fecha de hoy (006, R11).
+import { addDays } from '@avances/core';
 import { execFileSync } from 'node:child_process';
 import {
 	cpSync,
@@ -19,6 +20,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { calendarDay } from '../src/lib/calendar.js';
 import { seedGithubInstallation } from './github-data.js';
 import { seedHistoryData } from './history-data.js';
 
@@ -99,7 +101,7 @@ function pushFixture(token: string, overlay?: string): string {
 	}
 }
 
-export async function loadDemoData(): Promise<void> {
+export async function loadDemoData(options: { ayer?: boolean } = {}): Promise<void> {
 	await assertServerUp();
 	run('pnpm', ['db:migrate:local'], { env: { ...process.env, CI: '1' } });
 	// El seed revoca el token anterior y emite uno nuevo en cada corrida.
@@ -111,6 +113,11 @@ export async function loadDemoData(): Promise<void> {
 	// El tope de 3 códigos por hora por correo (T30) haría fallar la cuarta entrada seguida.
 	executeLocal("DELETE FROM rate_limit WHERE key LIKE 'avances:%'");
 	pushFixture(token, BEFORE_DIR);
+	if (options.ayer) {
+		// Con los correos de `demo` ya encendidos, la línea base es cómo estaba "antes" y está fechada
+		// anteayer: así la corrida de la tarea ve avance real entre la línea base y "ahora" (013, T027).
+		setDemoBaselineToBefore();
+	}
 	// Los eventos de ese primer envío (y los de corridas anteriores) sobran: así cada corrida deja
 	// exactamente los avisos de pasar de "antes" a "ahora".
 	executeLocal(
@@ -123,6 +130,41 @@ export async function loadDemoData(): Promise<void> {
 	seedGithubInstallation();
 	// Proyectos de muestra para el inicio de administración: 6 avisos, 1 al corriente y 1 terminado (spec 012, T032).
 	seedAdminHomeData();
+	if (options.ayer) {
+		backdateDemoProjectDaysToYesterday();
+	}
+}
+
+/**
+ * Fecha como de ayer las filas de hoy de `project_days` del proyecto `demo` (spec 013, T014),
+ * para poder disparar el cron local sobre el avance recién enviado (quickstart §3).
+ */
+export function backdateDemoProjectDaysToYesterday(now: Date = new Date()): void {
+	const today = calendarDay(now);
+	const yesterday = addDays(today, -1);
+	const stmts = [
+		`DELETE FROM project_days WHERE project_id IN (SELECT id FROM projects WHERE slug = 'demo') AND day = ${q(yesterday)};`,
+		`UPDATE project_days SET day = ${q(yesterday)} WHERE project_id IN (SELECT id FROM projects WHERE slug = 'demo') AND day = ${q(today)};`
+	];
+	executeLocal(stmts.join(' '));
+}
+
+/**
+ * Si los correos de `demo` están encendidos, toma como línea base el estado recién enviado ("antes"),
+ * fechado anteayer, y borra las corridas y envíos de `demo` para poder disparar la tarea otra vez.
+ * Sin correos encendidos no hace nada. Solo se usa con `--ayer` (quickstart §3).
+ */
+function setDemoBaselineToBefore(now: Date = new Date()): void {
+	const today = calendarDay(now);
+	const dayBeforeYesterday = addDays(today, -2);
+	const demo = "(SELECT id FROM projects WHERE slug = 'demo')";
+	executeLocal(
+		[
+			`UPDATE project_notifications SET baseline_json = (SELECT stages_json FROM project_days WHERE project_id = ${demo} AND day = ${q(today)}), baseline_status = 'active', baseline_day = ${q(dayBeforeYesterday)}, baseline_skip_json = NULL, baseline_at = ${now.getTime()} WHERE project_id = ${demo} AND enabled = 1 AND EXISTS (SELECT 1 FROM project_days WHERE project_id = ${demo} AND day = ${q(today)});`,
+			`DELETE FROM notification_runs WHERE project_id = ${demo};`,
+			`DELETE FROM notification_deliveries WHERE project_id = ${demo};`
+		].join(' ')
+	);
 }
 
 const ADMIN_DEMO_SLUGS = [
@@ -248,6 +290,7 @@ export function resendDemoRepo(): string {
 
 const entry = process.argv[1];
 if (entry && realpathSync(entry) === fileURLToPath(import.meta.url)) {
-	await loadDemoData();
+	const ayer = process.argv.includes('--ayer');
+	await loadDemoData({ ayer });
 	console.log(`Datos de ejemplo listos: entra en ${DEMO_URL}/login como cliente@example.com.`);
 }

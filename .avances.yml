@@ -42,3 +42,5 @@ etapas:
         titulo: El portal se lee como un reporte de avance, con historial e impresión
       - id: 012-admin-guiada
         titulo: Administración más sencilla, con alta en tres pasos y avisos de lo que falta
+      - id: 013-notificaciones
+        titulo: Correos de avance a las personas del proyecto, con baja en un clic

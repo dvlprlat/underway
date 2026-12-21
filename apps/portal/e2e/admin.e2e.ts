@@ -1,6 +1,6 @@
 // Prueba de navegador de `/admin` y las cuatro pestañas del proyecto (spec 012, T021).
 // Usa slugs únicos por corrida y nunca cambia el proyecto `demo` (lo prueba `project-view.e2e.ts`).
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { E2E_AVAILABLE, seedGithubConnectionWithError } from './github-data.js';
 import { loginAsAdmin, loginAsDemoClient, textEmails } from './login.js';
 
@@ -23,6 +23,26 @@ const STANDALONE_CLIENT_NAME = `Cliente Suelto ${RUN_ID}`;
 async function expectNoHorizontalScroll(page: Page, maxWidth: number): Promise<void> {
 	const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 	expect(scrollWidth).toBeLessThanOrEqual(maxWidth);
+}
+
+// Llega al control solo con Tab (sin clic), comprueba que el foco se ve y lo activa con Enter.
+async function pressWithKeyboard(page: Page, target: Locator): Promise<void> {
+	await page.locator('body').click({ position: { x: 1, y: 1 } });
+	let focused = false;
+	for (let i = 0; i < 80 && !focused; i += 1) {
+		await page.keyboard.press('Tab');
+		focused = await target.evaluate((el) => el === document.activeElement);
+	}
+	expect(focused, 'el control se alcanza con Tab').toBe(true);
+	const outline = await target.evaluate((el) => {
+		const style = getComputedStyle(el);
+		return { width: style.outlineWidth, style: style.outlineStyle, shadow: style.boxShadow };
+	});
+	expect(
+		(outline.style !== 'none' && outline.width !== '0px') || outline.shadow !== 'none',
+		'el foco se ve'
+	).toBe(true);
+	await Promise.all([page.waitForLoadState('load'), page.keyboard.press('Enter')]);
 }
 
 // Una sola entrada por actor para respetar el tope de 3 códigos por hora (T30).
@@ -228,6 +248,22 @@ test('cuatro pestañas del proyecto: avisos, personas, llave vista una sola vez,
 		adminPage.getByRole('heading', { level: 1, name: `${PROJECT_NAME} Editado` })
 	).toBeVisible();
 
+	// Correos de avance: el alta guiada los dejó encendidos; apagar y volver a encender sin confirmación.
+	await expect(adminPage.getByText('Encendidos.')).toBeVisible();
+	await pressWithKeyboard(adminPage, adminPage.getByRole('button', { name: 'Apagar los correos' }));
+	await expect(
+		adminPage.getByText(`Apagaste los correos de avance de ${PROJECT_NAME} Editado.`)
+	).toBeVisible();
+	await expect(adminPage.getByText('Apagados.')).toBeVisible();
+	await pressWithKeyboard(
+		adminPage,
+		adminPage.getByRole('button', { name: 'Encender los correos' })
+	);
+	await expect(
+		adminPage.getByText(`Encendiste los correos de avance de ${PROJECT_NAME} Editado.`)
+	).toBeVisible();
+	await expect(adminPage.getByText('Encendidos.')).toBeVisible();
+
 	await adminPage.getByRole('button', { name: 'Marcar como terminado' }).click();
 	await expect(adminPage.getByRole('button', { name: 'Reabrir' })).toBeVisible();
 	await adminPage.getByRole('button', { name: 'Reabrir' }).click();
@@ -325,13 +361,17 @@ test('alta guiada en navegador: doble clic, corregir, abandonar y retomar sin Ja
 		await page.waitForURL(`**/admin/proyectos/${WIZARD_RENAMED_SLUG}`);
 		await page.goto(`/admin/nuevo/${WIZARD_RENAMED_SLUG}?paso=cliente`);
 
-		// Invitar en paso 3 -> pantalla final con pendiente de repo y enlaces al proyecto
+		// Invitar en paso 3 -> casilla marcada por defecto, desmarcar apaga y lo refleja el resumen final
+		const notifyCheckbox = page.getByLabel(/Mandar correos de avance/);
+		await expect(notifyCheckbox).toBeChecked();
+		await notifyCheckbox.uncheck();
 		await page.getByLabel('Correo de tu cliente').fill(WIZARD_EMAIL);
 		await page.getByRole('button', { name: 'Enviar invitación' }).click();
 		await expect(
 			page.getByRole('heading', { level: 1, name: 'Tu proyecto está listo' })
 		).toBeVisible();
 		await expect(page.getByText(WIZARD_EMAIL, { exact: true })).toBeVisible();
+		await expect(page.getByText('Correos de avance: apagados')).toBeVisible();
 		await expect(page.getByText('Todavía falta conectar el repo.')).toBeVisible();
 		await expectNoHorizontalScroll(page, 360);
 	} finally {

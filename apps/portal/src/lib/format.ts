@@ -90,6 +90,26 @@ export function formatShortDate(at: Date, now: Date): string {
 }
 
 /**
+ * Día de calendario `AAAA-MM-DD` con día de la semana en español de México, sin coma:
+ * "martes 15 de diciembre" (o con año si está a más de 6 meses de `reference`).
+ */
+export function formatWeekdayCalendarDate(isoDate: string, reference?: Date): string {
+	const at = new Date(`${isoDate}T00:00:00Z`);
+	const weekday = new Intl.DateTimeFormat(region(), {
+		weekday: 'long',
+		timeZone: 'UTC'
+	}).format(at);
+	const dayMonth = reference
+		? formatShortCalendarDate(isoDate, reference)
+		: new Intl.DateTimeFormat(region(), {
+				day: 'numeric',
+				month: 'long',
+				timeZone: 'UTC'
+			}).format(at);
+	return `${weekday} ${dayMonth}`;
+}
+
+/**
  * Cuándo pasó algo, en palabras (spec 012, contracts/avisos.md): "Hoy, 16:20", "Ayer, 18:40",
  * "Hace N días" (de 2 a 6), la fecha corta después y "Nunca" si no hay fecha. Los días son de
  * calendario en la hora del centro de México; una fecha futura cuenta como hoy.

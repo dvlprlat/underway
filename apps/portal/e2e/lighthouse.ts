@@ -5,17 +5,30 @@
 //
 // Un navegador a la vez: primero uno de Playwright para entrar y tomar la cookie de sesión; se cierra,
 // y después se abre el que mide Lighthouse. Sale con código 1 si alguna puntuación es menor que 100.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 import lighthouse, { desktopConfig, snapshot, type RunnerResult } from 'lighthouse';
 import puppeteer, { type Page as PuppeteerPage } from 'puppeteer-core';
+import { signUnsubscribeToken } from '../src/lib/server/notifications/token.js';
 import { clearLocalRateLimit, DEMO_URL, loadDemoData } from './demo-data.js';
 import { loginAsAdmin, loginAsMultiClient } from './login.js';
 
 const MINIMUM = 100;
+const PORTAL_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPORTS_DIR = fileURLToPath(new URL('.reports/', import.meta.url));
+const E2E_VARS_FILE = path.join(PORTAL_DIR, '.dev.vars.e2e');
+const D1_DIR = path.join(
+	PORTAL_DIR,
+	'.wrangler',
+	'state',
+	'v3',
+	'd1',
+	'miniflare-D1DatabaseObject'
+);
 
 const PROFILES = [
 	{ name: 'móvil', config: undefined, viewport: { width: 412, height: 823, isMobile: true } },
@@ -32,6 +45,7 @@ const PROJECT_SCREENS = ['', '/etapas', '/historial', '/imprimir'] as const;
 
 const CLIENT_SCREENS: readonly string[] = [
 	'/',
+	'/correos',
 	...['demo', 'demo-largo'].flatMap((slug) => PROJECT_SCREENS.map((tab) => `/p/${slug}${tab}`)),
 	'/p/demo-largo/historial?todo=1'
 ];
@@ -178,9 +192,46 @@ async function measureSnapshot(
 	return passed;
 }
 
+function readE2eSecret(): string {
+	const raw = readFileSync(E2E_VARS_FILE, 'utf8');
+	for (const line of raw.split(/\r?\n/)) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith('#')) continue;
+		const eq = trimmed.indexOf('=');
+		if (eq === -1) continue;
+		if (trimmed.slice(0, eq).trim() === 'BETTER_AUTH_SECRET') {
+			return trimmed.slice(eq + 1).trim();
+		}
+	}
+	throw new Error('Falta BETTER_AUTH_SECRET en .dev.vars.e2e');
+}
+
+function demoUnsubscribeIds(): { userId: string; projectId: string } {
+	const files = readdirSync(D1_DIR)
+		.filter((file) => file.endsWith('.sqlite') && file !== 'metadata.sqlite')
+		.map((file) => path.join(D1_DIR, file));
+	for (const file of files) {
+		const db = new DatabaseSync(file, { readOnly: true });
+		try {
+			if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'projects'").get()) continue;
+			const u = db.prepare("SELECT id FROM user WHERE email = 'cliente@example.com'").get() as
+				{ id: string } | undefined;
+			const p = db.prepare("SELECT id FROM projects WHERE slug = 'demo'").get() as
+				{ id: string } | undefined;
+			if (u && p) return { userId: u.id, projectId: p.id };
+		} finally {
+			db.close();
+		}
+	}
+	throw new Error('No se encontraron los datos de demo en la D1 local.');
+}
+
 async function measure(): Promise<boolean> {
 	await loadDemoData();
 	mkdirSync(REPORTS_DIR, { recursive: true });
+
+	const { userId, projectId } = demoUnsubscribeIds();
+	const unsubscribeToken = await signUnsubscribeToken(readE2eSecret(), userId, projectId);
 
 	const results: boolean[] = [];
 	results.push(await measureUrl('/login', ''));
@@ -194,6 +245,18 @@ async function measure(): Promise<boolean> {
 		})
 	);
 	results.push(await measureUrl('/no-existe', ''));
+	results.push(await measureUrl(`/baja/${unsubscribeToken}`, ''));
+	results.push(
+		await measureSnapshot('/baja/[token] (listo)', '', async (page) => {
+			await page.goto(`${DEMO_URL}/baja/${unsubscribeToken}`, { waitUntil: 'networkidle0' });
+			await Promise.all([
+				page.waitForNavigation({ waitUntil: 'networkidle0' }),
+				page.click('form[action="?/proyecto"] button[type="submit"]')
+			]);
+			await page.waitForSelector('[role="status"]');
+		})
+	);
+	results.push(await measureUrl('/baja/enlace-invalido-a11y', ''));
 
 	const clientCookie = await sessionCookie((page) => loginAsMultiClient(page, '/p/demo'));
 	for (const path of CLIENT_SCREENS) results.push(await measureUrl(path, clientCookie));

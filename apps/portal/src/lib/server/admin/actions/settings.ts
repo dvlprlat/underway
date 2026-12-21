@@ -14,6 +14,8 @@ import {
 } from '#lib/server/admin/page.js';
 import { updateProject } from '#lib/server/admin/projects.js';
 import { listSpecStates, resetSpec } from '#lib/server/admin/specs.js';
+import { isValidProjectSlug } from '#lib/server/auth/normalize.js';
+import { disableNotifications, enableNotifications } from '#lib/server/notifications/settings.js';
 import { findProjectAccess } from '#lib/server/projects.js';
 
 export const renombrarProyecto = adminAction(
@@ -112,5 +114,41 @@ export const reiniciarSpec = adminAction('reiniciarSpec', async (event, { admin,
 		action: 'reiniciarSpec',
 		ok: true,
 		message: m.admin_spec_reset_ok({ specId: target.specId })
+	} satisfies AdminActionSuccess;
+});
+
+export const correosEncender = adminAction('correos-encender', async (event, { admin, deps }) => {
+	const slug = event.params.slug ?? '';
+	if (!isValidProjectSlug(slug)) throw new AdminError('project_not_found');
+	const project = await findProjectAccess(deps.db, admin, slug);
+	if (!project) throw new AdminError('project_not_found');
+
+	await enableNotifications(deps.db, project.id, {
+		changedBy: admin.id,
+		now: deps.now()
+	});
+
+	return {
+		action: 'correos-encender',
+		ok: true,
+		message: m.admin_notify_turned_on({ project: project.name })
+	} satisfies AdminActionSuccess;
+});
+
+export const correosApagar = adminAction('correos-apagar', async (event, { admin, deps }) => {
+	const slug = event.params.slug ?? '';
+	if (!isValidProjectSlug(slug)) throw new AdminError('project_not_found');
+	const project = await findProjectAccess(deps.db, admin, slug);
+	if (!project) throw new AdminError('project_not_found');
+
+	await disableNotifications(deps.db, project.id, {
+		changedBy: admin.id,
+		now: deps.now()
+	});
+
+	return {
+		action: 'correos-apagar',
+		ok: true,
+		message: m.admin_notify_turned_off({ project: project.name })
 	} satisfies AdminActionSuccess;
 });

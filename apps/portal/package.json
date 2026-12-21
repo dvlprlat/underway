@@ -10,7 +10,7 @@
 	},
 	"scripts": {
 		"dev": "tsx scripts/local-config.ts dev && vite dev",
-		"build": "wrangler types --check && vite build",
+		"build": "wrangler types --check && vite build && tsx scripts/worker-entry.ts",
 		"preview": "tsx scripts/local-config.ts preview --port 4173",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "wrangler types --check && pnpm paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -20,6 +20,7 @@
 		"test:e2e": "playwright test",
 		"test:a11y": "tsx e2e/lighthouse.ts",
 		"capturas": "tsx e2e/capturas.ts",
+		"correos:muestra": "tsx e2e/correos-muestra.ts",
 		"demo:local": "tsx e2e/demo-data.ts",
 		"db:generate": "drizzle-kit generate",
 		"db:studio": "drizzle-kit studio",

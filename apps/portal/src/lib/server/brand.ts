@@ -5,14 +5,13 @@
 // Sin configurar nada, el portal se presenta como "Underway" con su ícono neutro.
 // Un valor que no cumple las reglas se ignora con un aviso en consola, sin imprimir el valor.
 import defaultIconSvg from '../brand/icon.svg?raw';
+import { DEFAULT_BRAND_NAME, EMAIL_LOGO_WIDTH, type EmailLogo } from './brand-defaults.js';
 
-export const DEFAULT_BRAND_NAME = 'Underway';
+export { DEFAULT_BRAND_NAME, EMAIL_LOGO_WIDTH, type EmailLogo };
 export const MAX_BRAND_NAME_LENGTH = 60;
 export const MAX_BRAND_SVG_BYTES = 5 * 1024;
 /** Tope del PNG del correo ya decodificado; en base64 son 4 KiB, dentro de los 5 KiB de un secreto. */
 export const MAX_EMAIL_LOGO_BYTES = 3 * 1024;
-/** Ancho con el que se muestra el logo en el correo; el alto sale de la proporción real del PNG. */
-export const EMAIL_LOGO_WIDTH = 140;
 const MAX_EMAIL_LOGO_HEIGHT = 80;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -29,12 +28,6 @@ export interface EmailLogoAsset {
 	/** Huella corta de los bytes: va en la URL (`?v=`) y es el ETag. */
 	readonly version: string;
 	/** Alto en px con el que se muestra a `EMAIL_LOGO_WIDTH` de ancho. */
-	readonly height: number;
-}
-
-/** Lo que necesitan las plantillas de correo para mostrar el logo. */
-export interface EmailLogo {
-	readonly url: string;
 	readonly height: number;
 }
 

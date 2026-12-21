@@ -39,6 +39,11 @@
 		form && 'ok' in form && !form.ok && form.action === 'invitar' ? form : null
 	);
 	const inviteGeneralFailure = $derived(Boolean(inviteFailure && !inviteFailure.errors));
+	const step3EmailsChecked = $derived(
+		inviteFailure?.values?.mandarCorreos !== undefined
+			? inviteFailure.values.mandarCorreos === '1'
+			: data.notificationsEnabled
+	);
 
 	// Reglas de contracts/rutas.md "Dentro del alta":
 	// - `invitar` con éxito muestra el final (con lo que quedó pendiente); si falla desde "Invitar a alguien más" se queda en el final con el plegable abierto.
@@ -348,6 +353,25 @@
 	{/if}
 {/snippet}
 
+{#snippet step3EmailsCheckbox()}
+	<input type="hidden" name="correosPresente" value="1" />
+	<label class="mt-4.5 flex cursor-pointer items-start gap-3 font-semibold text-ink">
+		<input
+			type="checkbox"
+			name="mandarCorreos"
+			value="1"
+			checked={step3EmailsChecked}
+			class="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+		/>
+		<span>
+			{m.admin_onboarding_emails_label()}
+			<small class="mt-0.5 block text-sm font-normal text-muted">
+				{m.admin_onboarding_emails_help()}
+			</small>
+		</span>
+	</label>
+{/snippet}
+
 {#snippet step3Body()}
 	{#if effectiveStep === 'client'}
 		<p class="text-muted">{m.admin_onboarding_step3_pending()}</p>
@@ -362,6 +386,7 @@
 				idPrefix="onboarding-invite"
 				label={m.admin_onboarding_invite_label()}
 				help={m.admin_onboarding_invite_help()}
+				extraFields={step3EmailsCheckbox}
 			/>
 		</div>
 		<p class="mt-3.5 text-sm">
@@ -379,6 +404,11 @@
 			</p>
 		{/if}
 		{#if effectiveStep === 'done'}
+			<p class="mt-1 text-sm text-muted">
+				{data.notificationsEnabled
+					? m.admin_onboarding_emails_summary_on()
+					: m.admin_onboarding_emails_summary_off()}
+			</p>
 			<div class="mt-3 text-sm">
 				<Disclosure summary={m.admin_onboarding_step3_invite_more()} open={Boolean(inviteFailure)}>
 					{#if inviteGeneralFailure}

@@ -4,7 +4,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { renderHtml } from '#lib/components/render-html.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { AdminActionFailure, AdminActionSuccess } from '#lib/server/admin/page.js';
+import { createProjectWithClient } from '#lib/server/admin/onboarding.js';
 import { adminPageEvent, adminUser, resetAdminTables } from '#lib/server/admin/test-fixtures.js';
+import { getDb } from '#lib/server/db/index.js';
+import { loadNotificationSettings } from '#lib/server/notifications/settings.js';
 import type { FakeGithub, FakeRepo } from '#lib/server/github/fake-github.js';
 import {
 	avancesYml,
@@ -595,5 +598,137 @@ describe('/admin/nuevo/[slug]', () => {
 		expect(viewDone.text).toContain(m.admin_onboarding_done_title());
 		expect(viewDone.text).toContain(rateLimitMessage);
 		expect(viewDone.html).toMatch(/<details class="disclosure" open(?:="")?>/);
+	});
+
+	it('paso 3: casilla marcada por defecto, desmarcada apaga, resumen final muestra el estado y Hacerlo después no cambia nada (T022)', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db);
+		const created = await createProjectWithClient(
+			{ db, now: () => new Date('2026-12-19T18:00:00Z') },
+			{ client: { newName: 'Café Tres Ríos' }, name: 'Tienda en línea', changedBy: admin.id }
+		);
+
+		// Paso 3: la casilla viene marcada por defecto (sin style en línea).
+		const step3Data = (await load(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created.slug}?paso=cliente`,
+				params: { slug: created.slug }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		expect(step3Data.notificationsEnabled).toBe(true);
+		const step3View = renderHtml(Page, {
+			data: { ...step3Data, brand, adminEmail: admin.email },
+			form: null
+		});
+		expect(step3View.text).toContain(m.admin_onboarding_emails_label());
+		expect(step3View.text).toContain(m.admin_onboarding_emails_help());
+		expect(step3View.html).toMatch(/name="mandarCorreos"[^>]*checked/);
+		expect(step3View.html).not.toContain('style=');
+
+		// «Hacerlo después» es solo un enlace GET al proyecto y deja los correos encendidos.
+		expect(step3View.html).toContain(`href="/admin/proyectos/${created.slug}"`);
+		expect((await loadNotificationSettings(db, step3Data.project.id)).enabled).toBe(true);
+
+		// Enviar paso 3 con la casilla DESMARCADA apaga los correos y el resumen dice "apagados".
+		const invitedOff = (await actions.invitar(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created.slug}?paso=cliente`,
+				params: { slug: created.slug },
+				action: 'invitar',
+				fields: { email: 'cliente@example.com', correosPresente: '1' }
+			}) as Parameters<typeof actions.invitar>[0]
+		)) as AdminActionSuccess;
+		expect(invitedOff.ok).toBe(true);
+		expect((await loadNotificationSettings(db, step3Data.project.id)).enabled).toBe(false);
+
+		const doneOffData = (await load(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created.slug}`,
+				params: { slug: created.slug }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		const doneOffView = renderHtml(Page, {
+			data: { ...doneOffData, brand, adminEmail: admin.email },
+			form: invitedOff
+		});
+		expect(doneOffView.text).toContain(m.admin_onboarding_emails_summary_off());
+
+		// Segundo proyecto: enviar paso 3 con la casilla MARCADA los deja encendidos y dice "encendidos".
+		const created2 = await createProjectWithClient(
+			{ db, now: () => new Date('2026-12-19T18:00:00Z') },
+			{ client: { slug: 'cafe-tres-rios' }, name: 'Portal citas', changedBy: admin.id }
+		);
+		const invitedOn = (await actions.invitar(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created2.slug}?paso=cliente`,
+				params: { slug: created2.slug },
+				action: 'invitar',
+				fields: { email: 'cliente2@example.com', correosPresente: '1', mandarCorreos: '1' }
+			}) as Parameters<typeof actions.invitar>[0]
+		)) as AdminActionSuccess;
+		expect(invitedOn.ok).toBe(true);
+
+		const doneOnData = (await load(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created2.slug}`,
+				params: { slug: created2.slug }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		expect(doneOnData.notificationsEnabled).toBe(true);
+		const doneOnView = renderHtml(Page, {
+			data: { ...doneOnData, brand, adminEmail: admin.email },
+			form: invitedOn
+		});
+		expect(doneOnView.text).toContain(m.admin_onboarding_emails_summary_on());
+	});
+
+	it('T2-3: si la invitación falla en el paso 3 con la casilla desmarcada, la casilla sigue desmarcada sin tocar D1', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db);
+		const created = await createProjectWithClient(
+			{ db, now: () => new Date('2026-12-19T18:00:00Z') },
+			{ client: { newName: 'Café Tres Ríos' }, name: 'Tienda fallo', changedBy: admin.id }
+		);
+
+		const step3Data = (await load(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created.slug}?paso=cliente`,
+				params: { slug: created.slug }
+			}) as Parameters<typeof load>[0]
+		)) as Loaded;
+		expect(step3Data.notificationsEnabled).toBe(true);
+
+		// Desmarca la casilla (no envía mandarCorreos) y escribe un correo inválido.
+		const bad: unknown = await actions.invitar(
+			adminPageEvent({
+				user: admin,
+				path: `/admin/nuevo/${created.slug}?paso=cliente`,
+				params: { slug: created.slug },
+				action: 'invitar',
+				fields: { email: 'no-es-correo', correosPresente: '1' }
+			}) as Parameters<typeof actions.invitar>[0]
+		);
+		expect(isActionFailure(bad) && bad.status).toBe(400);
+		if (!isActionFailure(bad)) throw new Error('expected ActionFailure');
+
+		const failure = bad.data as unknown as AdminActionFailure;
+		expect(failure.values).toEqual({ email: 'no-es-correo', mandarCorreos: '0' });
+		// D1 no se modifica cuando falla la invitación.
+		expect((await loadNotificationSettings(db, step3Data.project.id)).enabled).toBe(true);
+
+		// Al volver a pintar el paso 3 con el fallo, la casilla aparece DESMARCADA.
+		const rendered = renderHtml(Page, {
+			data: { ...step3Data, brand, adminEmail: admin.email },
+			form: failure
+		});
+		expect(rendered.html).toContain('value="no-es-correo"');
+		expect(rendered.html).toContain('name="mandarCorreos"');
+		expect(rendered.html).not.toMatch(/name="mandarCorreos"[^>]*checked/);
 	});
 });

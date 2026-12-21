@@ -10,7 +10,9 @@
 		showProjectsLink?: boolean;
 		isAdmin?: boolean;
 		printHref?: string;
-		/** Con él, la barra es la de la administración: Proyectos, Administradores y Cerrar sesión. */
+		/** Marca el enlace "Correos" como la página actual. */
+		emailsCurrent?: boolean;
+		/** Con él, la barra es la de la administración: Proyectos, Administradores, Correos y Cerrar sesión. */
 		adminSection?: 'projects' | 'admins';
 	}
 
@@ -20,6 +22,7 @@
 		showProjectsLink = false,
 		isAdmin = false,
 		printHref,
+		emailsCurrent = false,
 		adminSection
 	}: Props = $props();
 
@@ -43,7 +46,7 @@
 		{#if showSessionNav || adminSection}
 			<nav
 				aria-label={m.report_nav_label()}
-				class="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm sm:ml-auto sm:gap-x-6 sm:text-base"
+				class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm sm:ml-auto sm:gap-x-6 sm:text-base"
 			>
 				{#if adminSection}
 					<!-- eslint-disable svelte/no-navigation-without-resolve -- las rutas se resuelven arriba con resolve('/admin') -->
@@ -88,6 +91,15 @@
 						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{/if}{/if}
+				<a
+					href={resolve('/correos')}
+					aria-current={emailsCurrent ? 'page' : undefined}
+					class={emailsCurrent
+						? 'inline-flex min-h-11 items-center whitespace-nowrap text-ink no-underline shadow-[inset_0_-2px_0_0_var(--color-accent)]'
+						: 'inline-flex min-h-11 items-center whitespace-nowrap text-ink no-underline hover:underline'}
+				>
+					{m.nav_emails()}
+				</a>
 				<!-- Solo POST: un GET a /logout responde 405 y no cierra nada (decisión T38). -->
 				<form method="POST" action="/logout" class="inline-flex">
 					<button

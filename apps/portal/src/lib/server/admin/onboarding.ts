@@ -14,7 +14,7 @@ import {
 } from '@avances/core';
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '#lib/server/db/index.js';
-import { clients, projects } from '#lib/server/db/schema.js';
+import { clients, projectNotifications, projects } from '#lib/server/db/schema.js';
 import { isUniqueViolation } from '#lib/server/db/unique.js';
 import type { AdminDeps } from './deps.js';
 import { AdminError } from './errors.js';
@@ -41,6 +41,8 @@ export interface CreateProjectWithClientInput {
 	name: string;
 	/** Dirección escrita a mano; vacía o ausente, sale del nombre. */
 	slug?: string | undefined;
+	/** Administrador que dio de alta el proyecto (para `project_notifications.changed_by`). */
+	changedBy?: string | null | undefined;
 }
 
 export interface CreateProjectWithClientResult {
@@ -211,16 +213,18 @@ async function insert(
 	{ newClient, clientId, slug, siblings }: Insert,
 	name: string,
 	clientCount: number,
-	createdAt: Date
+	createdAt: Date,
+	changedBy: string | null
 ): Promise<boolean> {
 	const at = createdAt.getTime();
+	const projectId = newId();
 	// El proyecto sale de la fila de su cliente: sin ella (cliente no insertado) no entra.
 	const insertProject = db
 		.insert(projects)
 		.select(
 			db
 				.select({
-					id: sql<string>`${newId()}`.as('id'),
+					id: sql<string>`${projectId}`.as('id'),
 					clientId: clients.id,
 					slug: sql<string>`${slug}`.as('slug'),
 					name: sql<string>`${name}`.as('name'),
@@ -239,8 +243,26 @@ async function insert(
 		)
 		.returning({ slug: projects.slug });
 
+	// Alta guiada (spec 013, T022): correos de avance encendidos con línea base vacía, solo si entró el proyecto.
+	const insertNotifications = db.insert(projectNotifications).select(
+		db
+			.select({
+				projectId: projects.id,
+				enabled: sql<boolean>`1`.as('enabled'),
+				changedAt: sql<Date>`${at}`.as('changed_at'),
+				changedBy: sql<string | null>`${changedBy}`.as('changed_by'),
+				baselineJson: sql<null>`NULL`.as('baseline_json'),
+				baselineStatus: sql<null>`NULL`.as('baseline_status'),
+				baselineDay: sql<null>`NULL`.as('baseline_day'),
+				baselineSkipJson: sql<null>`NULL`.as('baseline_skip_json'),
+				baselineAt: sql<null>`NULL`.as('baseline_at')
+			})
+			.from(projects)
+			.where(eq(projects.id, projectId))
+	);
+
 	if (!newClient) {
-		const [created] = await db.batch([insertProject]);
+		const [created] = await db.batch([insertProject, insertNotifications]);
 		return created.length > 0;
 	}
 
@@ -260,7 +282,7 @@ async function insert(
 		)
 		.returning({ slug: clients.slug });
 
-	const [, created] = await db.batch([insertClient, insertProject]);
+	const [, created] = await db.batch([insertClient, insertProject, insertNotifications]);
 	return created.length > 0;
 }
 
@@ -291,7 +313,7 @@ export async function createProjectWithClient(
 		}
 		const clientError = new AdminError('client_name_exists', { name: step.newClient?.name ?? '' });
 		try {
-			if (await insert(db, step, name, snapshot.clients.length, now())) {
+			if (await insert(db, step, name, snapshot.clients.length, now(), input.changedBy ?? null)) {
 				return { kind: 'created', slug: step.slug };
 			}
 			lost = step.newClient ? clientError : new AdminError('project_exists');

@@ -3,7 +3,11 @@ import { avancesConfigSchema, parseDayState } from '@avances/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '#lib/server/db/index.js';
-import { projectDays, projects, specStates } from '#lib/server/db/schema.js';
+import { projectDays, projectNotifications, projects, specStates } from '#lib/server/db/schema.js';
+import {
+	enableNotifications,
+	loadNotificationSettings
+} from '#lib/server/notifications/settings.js';
 import { setSpecState } from '#lib/server/project-view-fixtures.js';
 import { insertClient, insertProject } from '#lib/server/testing/access-fixtures.js';
 import { createTestD1, type TestD1 } from '#lib/server/testing/d1.js';
@@ -177,5 +181,91 @@ describe('admin/specs.ts · listSpecStates', () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	it('resetSpec sin fila en project_notifications no crea ninguna fila (T005)', async () => {
+		const db = getDb(d1.db);
+		const client = await insertClient(d1.db, { slug: 'cli', name: 'Cliente' });
+		const project = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda'
+		});
+		const at = new Date('2026-12-15T18:00:00Z');
+		await setSpecState(d1.db, project.id, {
+			specId: '001-base',
+			status: 'done',
+			total: 5,
+			done: 5,
+			updatedAt: at
+		});
+
+		await resetSpec({ db, now: () => at }, 'tienda', '001-base');
+
+		const rows = await db
+			.select()
+			.from(projectNotifications)
+			.where(eq(projectNotifications.projectId, project.id));
+		expect(rows).toHaveLength(0);
+	});
+
+	it('resetSpec con fila en project_notifications agrega los ids a baseline_skip_json sin duplicar (T005)', async () => {
+		const db = getDb(d1.db);
+		const client = await insertClient(d1.db, { slug: 'cli', name: 'Cliente' });
+		const project = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda'
+		});
+		const at = new Date('2026-12-15T18:00:00Z');
+		await enableNotifications(db, project.id, { now: at });
+
+		await setSpecState(d1.db, project.id, {
+			specId: '001-base',
+			status: 'done',
+			total: 5,
+			done: 5,
+			updatedAt: at
+		});
+		await setSpecState(d1.db, project.id, {
+			specId: '002-catalogo',
+			status: 'in_progress',
+			total: 10,
+			done: 4,
+			updatedAt: at
+		});
+
+		await resetSpec({ db, now: () => at }, 'tienda', '001-base');
+		expect((await loadNotificationSettings(db, project.id)).baselineSkip).toEqual(['001-base']);
+
+		// Segunda parte borrada: se acumula.
+		await resetSpec({ db, now: () => at }, 'tienda', '002-catalogo');
+		expect((await loadNotificationSettings(db, project.id)).baselineSkip).toEqual([
+			'001-base',
+			'002-catalogo'
+		]);
+
+		// Si vuelve a llegar 001-base y se vuelve a borrar, no duplica el id.
+		await setSpecState(d1.db, project.id, {
+			specId: '001-base',
+			status: 'done',
+			total: 5,
+			done: 5,
+			updatedAt: at
+		});
+		await resetSpec({ db, now: () => at }, 'tienda', '001-base');
+		expect((await loadNotificationSettings(db, project.id)).baselineSkip).toEqual([
+			'001-base',
+			'002-catalogo'
+		]);
+
+		// Si el spec no existe, lanza error y no toca baseline_skip_json.
+		await expect(resetSpec({ db, now: () => at }, 'tienda', '009-no-existe')).rejects.toMatchObject(
+			{ code: 'spec_state_not_found' } satisfies Partial<AdminError>
+		);
+		expect((await loadNotificationSettings(db, project.id)).baselineSkip).toEqual([
+			'001-base',
+			'002-catalogo'
+		]);
 	});
 });

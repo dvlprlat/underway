@@ -19,6 +19,15 @@ export const SNAPSHOT_SOURCES = ['token', 'github'] as const;
 export const GITHUB_INSTALLATION_STATUSES = ['active', 'suspended', 'deleted'] as const;
 export const GITHUB_ACCOUNT_TYPES = ['User', 'Organization'] as const;
 export const GITHUB_CONNECTION_STATUSES = ['active', 'no_access'] as const;
+export const NOTIFICATION_OPTOUT_SOURCES = ['link', 'one_click', 'portal'] as const;
+export const NOTIFICATION_GLOBAL_OPTOUT_SOURCES = ['link', 'portal'] as const;
+export const NOTIFICATION_DELIVERY_STATUSES = [
+	'pending',
+	'sending',
+	'sent',
+	'failed',
+	'skipped'
+] as const;
 
 export const clients = sqliteTable('clients', {
 	id: text('id').primaryKey(),
@@ -225,4 +234,88 @@ export const githubDeliveries = sqliteTable(
 		receivedAt: integer('received_at', { mode: 'timestamp_ms' }).notNull()
 	},
 	(table) => [index('github_deliveries_received_at_idx').on(table.receivedAt)]
+);
+
+// ---- Correos de avance (spec 013, data-model.md) ----
+// Ninguna tabla guarda texto de tareas, correos en claro (fuera de `user`), tokens ni secretos.
+
+export const projectNotifications = sqliteTable('project_notifications', {
+	projectId: text('project_id')
+		.primaryKey()
+		.references(() => projects.id, { onDelete: 'cascade' }),
+	enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+	changedAt: integer('changed_at', { mode: 'timestamp_ms' }).notNull(),
+	changedBy: text('changed_by').references(() => user.id, { onDelete: 'set null' }),
+	/** `DayState` (core) de la línea base; NULL = vacía (R4). */
+	baselineJson: text('baseline_json'),
+	baselineStatus: text('baseline_status', { enum: PROJECT_STATUSES }),
+	/** Día `AAAA-MM-DD` (México) al que corresponde la línea base. */
+	baselineDay: text('baseline_day'),
+	/** JSON `{ id, day }[]`: partes cuyo avance se borró y el día de México del borrado (P1-2). */
+	baselineSkipJson: text('baseline_skip_json'),
+	baselineAt: integer('baseline_at', { mode: 'timestamp_ms' })
+});
+
+export const notificationOptouts = sqliteTable(
+	'notification_optouts',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		projectId: text('project_id')
+			.notNull()
+			.references(() => projects.id, { onDelete: 'cascade' }),
+		source: text('source', { enum: NOTIFICATION_OPTOUT_SOURCES }).notNull(),
+		createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.projectId] })]
+);
+
+export const notificationGlobalOptouts = sqliteTable('notification_global_optouts', {
+	userId: text('user_id')
+		.primaryKey()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	source: text('source', { enum: NOTIFICATION_GLOBAL_OPTOUT_SOURCES }).notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+});
+
+export const notificationRuns = sqliteTable(
+	'notification_runs',
+	{
+		projectId: text('project_id')
+			.notNull()
+			.references(() => projects.id, { onDelete: 'cascade' }),
+		/** Día de la corrida (`today`, `AAAA-MM-DD` en México). */
+		day: text('day').notNull(),
+		/** Aleatorio; ata las demás escrituras del `batch` (R5). */
+		runId: text('run_id').notNull(),
+		comparedDay: text('compared_day'),
+		baselineDay: text('baseline_day'),
+		/** `ProgressDigest` (core); NULL = sin correo ese día. */
+		digestJson: text('digest_json'),
+		createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull()
+	},
+	(table) => [primaryKey({ columns: [table.projectId, table.day] })]
+);
+
+export const notificationDeliveries = sqliteTable(
+	'notification_deliveries',
+	{
+		projectId: text('project_id')
+			.notNull()
+			.references(() => projects.id, { onDelete: 'cascade' }),
+		day: text('day').notNull(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		status: text('status', { enum: NOTIFICATION_DELIVERY_STATUSES }).notNull(),
+		attempts: integer('attempts').notNull().default(0),
+		lastErrorCode: text('last_error_code'),
+		updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+		sentAt: integer('sent_at', { mode: 'timestamp_ms' })
+	},
+	(table) => [
+		primaryKey({ columns: [table.projectId, table.day, table.userId] }),
+		index('notification_deliveries_day_status_idx').on(table.day, table.status)
+	]
 );

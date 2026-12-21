@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { formatShortDate } from '#lib/format.js';
+	import { formatCount, formatShortDate, formatWhen } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { MemberRecord } from '#lib/server/admin/members.js';
+	import type { ProjectEmailStatus } from '#lib/server/notifications/status.js';
 
 	interface Props {
 		members: readonly MemberRecord[];
 		now: Date;
+		emailStatus?: ProjectEmailStatus;
 	}
 
-	let { members, now }: Props = $props();
+	let { members, now, emailStatus }: Props = $props();
 </script>
 
 <section class="rounded-lg border-2 border-ink bg-paper px-4.5 py-5 sm:px-6 sm:py-5.5">
@@ -16,11 +18,28 @@
 		{m.admin_people_heading()}
 	</h2>
 
+	{#if emailStatus?.enabled}
+		<p class="-mt-1 mb-3.5 text-sm text-muted">
+			{#if emailStatus.lastSent}
+				{m.admin_people_email_last_sent({
+					when: formatWhen(emailStatus.lastSent.sentAt, now),
+					count: emailStatus.lastSent.recipients,
+					countText: formatCount(emailStatus.lastSent.recipients)
+				})}
+			{:else}
+				{m.admin_people_email_none_sent()}
+			{/if}
+		</p>
+	{/if}
+
 	{#if members.length === 0}
 		<p class="text-muted">{m.admin_members_empty()}</p>
 	{:else}
 		<ul class="divide-y divide-rule">
 			{#each members as member (member.email)}
+				{@const mailState = emailStatus?.enabled
+					? (emailStatus.memberStatusByEmail[member.email] ?? { kind: 'receiving' as const })
+					: null}
 				<li
 					class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 py-3.5 first:pt-0 last:pb-0"
 				>
@@ -38,6 +57,18 @@
 								{m.admin_people_status_entered({ date: formatShortDate(member.addedAt, now) })}
 							{:else}
 								{m.admin_people_status_pending({ date: formatShortDate(member.addedAt, now) })}
+							{/if}
+							{#if mailState}
+								<br />
+								{#if mailState.kind === 'opted_out_all'}
+									{m.admin_people_email_opted_out_all()}
+								{:else if mailState.kind === 'opted_out_project'}
+									{m.admin_people_email_opted_out_project({
+										date: formatShortDate(mailState.since, now)
+									})}
+								{:else}
+									{m.admin_people_email_receiving()}
+								{/if}
 							{/if}
 						</p>
 					</div>

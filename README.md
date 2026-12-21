@@ -87,7 +87,7 @@ Primero cambia los valores de Astel, que es la instancia para la que está confi
 | [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` y `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` y `routes`; `GITHUB_APP_CLIENT_ID` y `GITHUB_APP_SLUG` (vacíos si no usas la App). Después: `pnpm --filter @avances/portal gen` |
 | [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, igual al anterior |
 | Secretos `BRAND_*` del Worker | Nombre, logo e ícono de tu marca (ver [Marca](#marca) abajo) |
-| [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) | Zona horaria de las fechas |
+| [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) y [`calendar.ts`](apps/portal/src/lib/calendar.ts) | Zona horaria de las fechas y del cierre del día de los correos de avance (ajusta también `triggers.crons` en `wrangler.jsonc`) |
 | [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Zona horaria de las fechas de `underway admin`. Después: `pnpm bundle` |
 | [`.avances.yml`](.avances.yml) | `proyecto` y etapas de este mismo repo |
 | Repos que reportan con token | `AVANCES_URL` en el `env` de su workflow |
@@ -123,7 +123,7 @@ Sin configuración extra, el portal se muestra como **Underway** con un ícono n
 - `BRAND_NAME`: nombre visible en la barra, el título del navegador y los correos (1 línea, máximo 60 caracteres).
 - `BRAND_LOGO_SVG`: logo en SVG servido en `/marca/logo.svg` (empieza con `<svg`, máximo **5 KB**).
 - `BRAND_ICON_SVG`: ícono/favicon en SVG servido en `/marca/icono.svg` (empieza con `<svg`, máximo **5 KB**).
-- `BRAND_EMAIL_LOGO_PNG`: logo de los correos (código de acceso e invitación), en **PNG codificado en base64**, máximo **3 KiB** ya decodificado. Gmail y Outlook no muestran SVG, por eso el correo necesita un PNG. Sin este valor, los correos llevan solo el nombre en texto.
+- `BRAND_EMAIL_LOGO_PNG`: logo de los correos (código de acceso, invitación y correos de avance), en **PNG codificado en base64**, máximo **3 KiB** ya decodificado. Gmail y Outlook no muestran SVG, por eso el correo necesita un PNG. Sin este valor, los correos llevan solo el nombre en texto.
 
 ### Logo de los correos
 
@@ -139,6 +139,27 @@ base64 -w0 logo.png | pnpm exec wrangler secret put BRAND_EMAIL_LOGO_PNG   # des
 En local, pon el resultado de `base64 -w0 logo.png` en `apps/portal/.dev.vars` como `BRAND_EMAIL_LOGO_PNG=…`. Si el valor no cumple (no es base64, no es un PNG o pesa más de 3 KiB), el portal lo ignora, deja un aviso en los registros sin imprimirlo y los correos salen sin logo. El logo lo sirve el propio portal en `/marca/logo-correo.png` (pública, sin cookies); el correo enlaza con la dirección de `PUBLIC_ORIGIN`, así que el portal tiene que ser alcanzable desde el exterior para que el cliente de correo lo descargue. Si el cliente bloquea las imágenes, se lee el nombre de la marca.
 
 Los colores (`brand.css` y `colors.ts`) y la tipografía (**DM Sans**, licencia SIL OFL 1.1 en `apps/portal/src/lib/brand/fonts/OFL.txt`) viven en [`apps/portal/src/lib/brand/`](apps/portal/src/lib/brand/README.md), donde está el detalle completo de personalización.
+
+## Correos de avance
+
+El portal puede mandar a las personas invitadas de un proyecto un correo de avance al día, como máximo, a las 8:00 (hora de `America/Mexico_City`), solo los días en que hubo novedades el día anterior: una parte, etapa o proyecto terminado, reapertura del proyecto, cambio o retiro de una fecha estimada, o una bajada del avance de 5 puntos o más. El correo muestra el porcentaje y conteo reales del cierre del día (nunca el texto de las tareas) e incluye baja en un clic desde el programa de correo (RFC 8058), página de baja sin sesión (`/baja/<token>`) y preferencias en `/correos`.
+
+- **Apagados por defecto:** los proyectos ya existentes y los creados con la API o `underway admin` empiezan con los correos apagados. En el alta guiada (`/admin/nuevo`), el paso 3 incluye la casilla «Mandar correos de avance» marcada de inicio, y en cualquier momento se encienden o apagan en **Ajustes** del proyecto. Al encenderlos se fija una línea base con el estado actual: lo anterior no se anuncia.
+- **Cron Trigger:** [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) declara `"triggers": { "crons": ["0 14-17 * * *"] }` (UTC; 8:00 a 11:00 en `America/Mexico_City`, para decidir a las 8:00 y reintentar envíos fallidos hasta 3 veces). No requiere secretos nuevos: reutiliza `BETTER_AUTH_SECRET` y el binding `EMAIL`. Si cambias la zona horaria en `calendar.ts` y `format.ts`, ajusta también esas horas en `wrangler.jsonc`.
+- **Probarlos en local:** con el portal en `pnpm dev --port 5174 --strictPort`, enciende los correos del proyecto de ejemplo (`/admin/proyectos/demo/ajustes`) y corre la carga de datos; después, el Worker compilado recibe la tarea programada:
+
+  ```sh
+  pnpm db:migrate:local
+  pnpm db:seed:local
+  pnpm dev --port 5174 --strictPort                   # terminal A; en /admin, enciende los correos de `demo`
+  pnpm --filter @avances/portal demo:local -- --ayer  # terminal B: línea base "antes" y avance fechado ayer
+  # detén el portal (terminal A), luego:
+  pnpm build
+  pnpm --filter @avances/portal preview               # levanta el Worker compilado en :4173
+  curl 'http://localhost:4173/cdn-cgi/local/scheduled?cron=0+14+*+*+*'
+  ```
+
+  El correo simulado queda en `apps/portal/.wrangler/tmp/email/` (sin cabeceras: en local no sale ningún correo real salvo que pongas `"remote": true` en `send_email`). Las formas de `/admin` no funcionan en `preview` (el origen del build es el de producción): enciende y apaga los correos en `dev`.
 
 ## Nombres
 

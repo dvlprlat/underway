@@ -7,6 +7,7 @@ export interface MailboxMessage {
 	subject: string;
 	text: string;
 	html: string;
+	headers?: Record<string, string>;
 }
 
 export interface Mailbox extends SendEmail {
@@ -44,7 +45,8 @@ export function createMailbox(): Mailbox {
 				to: firstRecipient(message.to),
 				subject: message.subject,
 				text: message.text ?? '',
-				html: message.html ?? ''
+				html: message.html ?? '',
+				...(message.headers ? { headers: { ...message.headers } } : {})
 			});
 			sequence += 1;
 			return Promise.resolve({ messageId: `mailbox-${sequence}` });

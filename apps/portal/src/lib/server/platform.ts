@@ -68,3 +68,26 @@ export function getGithubDeps(): GithubDeps {
 		now: () => Date.now()
 	};
 }
+
+/** Secreto del Worker para firmar y verificar enlaces de baja (spec 013, R7); solo en petición. */
+export function getUnsubscribeSecret(): string {
+	return env.BETTER_AUTH_SECRET;
+}
+
+/** Dependencias de la ruta interna `/_tareas/correos` (spec 013, T013); solo dentro de una petición. */
+export function getNotificationTaskDeps(): {
+	db: Db;
+	secret: string;
+	origin: string;
+	brand: BrandConfig;
+	send: SendEmailFn;
+} {
+	const brand = getBrand();
+	return {
+		db: getDb(env.DB),
+		secret: env.BETTER_AUTH_SECRET,
+		origin: env.PUBLIC_ORIGIN,
+		brand,
+		send: createSendEmail(env.EMAIL, env.MAIL_FROM, brand.name)
+	};
+}

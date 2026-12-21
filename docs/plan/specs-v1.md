@@ -241,8 +241,18 @@ Alcance: inicio con los proyectos que necesitan atención (seis avisos calculado
 
 Aceptación: un proyecto creado, conectado e invitado sin salir del recorrido; cada función del inventario con su prueba; 404 a quien no es administrador en cada ruta y acción; accesibilidad 100, teclado y 360 px; comparación con las maquetas.
 
+### 013-notificaciones · Correos de avance
+
+- **Nivel de implementación:** Alto en el tramo 1 (reglas, línea base, idempotencia, enlace firmado, CSRF), Medio-alto en los tramos 2 y 3. **Agente (propuesto en el plan de 013, research R12; lo decide el dueño):** tramo 1 Claude Code, Opus 5.5 · `high` (o Antigravity, el modelo más capaz en razonamiento alto, si su cuota alcanza); tramos 2 y 3 Antigravity en razonamiento alto o Sonnet 5.5 · `high`. Revisión independiente: Opus 5.5 · `high` en la pausa 1, Sonnet 5.5 · `high` al cierre.
+- **Depende de:** 011 y 012. **En paralelo con:** ninguno.
+- **Etapa:** Mejoras.
+
+Alcance: un correo al día como máximo por persona y proyecto, a las 8:00 de México, cuando una parte, una etapa o el proyecto terminan, el proyecto se reabre, una fecha se mueve o el avance baja 5 puntos o más (T190, T191); el correo dice también lo que no salió bien. Encendido por proyecto (T192), baja sin sesión de uno o de todos los proyectos y página `/correos` (T193), Cron Trigger con envoltorio del Worker (T194, T195), comparación con `project_days` (T196). Migración aditiva de cinco tablas. Sin cambios a `.avances.yml`, el payload, `/api/admin`, el CLI ni el reporte.
+
+Aceptación: casos de `contracts/resumen.md` y `contracts/tarea.md` en pruebas; ningún correo con texto de tareas ni a quien no es del proyecto; baja en un clic con confirmación; correos en Gmail y Outlook; accesibilidad 100 y 360 px en las páginas nuevas; comparación con las maquetas.
+
 ---
 
 ## Después de la v1.1 (no planear todavía)
 
-Borradores de texto con IA y aprobación; avisos por correo de cambios de estado; GitHub Action en el Marketplace; publicación del CLI en npm; segundo idioma; hacer público el repo (revisando antes su historial).
+Borradores de texto con IA y aprobación; GitHub Action en el Marketplace; publicación del CLI en npm; segundo idioma; hacer público el repo (revisando antes su historial).

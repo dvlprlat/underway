@@ -4,20 +4,20 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { m } from '#lib/paraglide/messages.js';
 import { generarToken } from '#lib/server/admin/actions/keys.js';
-import { invitar } from '#lib/server/admin/actions/people.js';
 import {
 	actualizarRepos,
 	createConnectRepoAction,
 	releerRepo
 } from '#lib/server/admin/actions/repo.js';
 import { loadProjectFacts } from '#lib/server/admin/facts.js';
-import { listMembers } from '#lib/server/admin/members.js';
+import { inviteFromPage, listMembers } from '#lib/server/admin/members.js';
 import { changeProjectSlug, UNTOUCHED } from '#lib/server/admin/onboarding.js';
 import {
 	adminAction,
 	adminDeps,
 	readFields,
-	type AdminActionFailure
+	type AdminActionFailure,
+	type AdminActionSuccess
 } from '#lib/server/admin/page.js';
 import { currentStep, doneSteps } from '#lib/server/admin/steps.js';
 import { listTokens } from '#lib/server/admin/tokens.js';
@@ -26,6 +26,11 @@ import { isValidProjectSlug } from '#lib/server/auth/normalize.js';
 import { projects } from '#lib/server/db/schema.js';
 import { loadGithubSection } from '#lib/server/github/section.js';
 import { parseStoredConfig } from '#lib/server/ingest/plan.js';
+import {
+	disableNotifications,
+	enableNotifications,
+	loadNotificationSettings
+} from '#lib/server/notifications/settings.js';
 import { getGithubDeps } from '#lib/server/platform.js';
 import { findProjectAccess } from '#lib/server/projects.js';
 import type { Actions, PageServerLoad } from './$types.js';
@@ -47,22 +52,24 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	const now = deps.now();
-	const [factsList, github, tokens, members, untouchedRows, configRows] = await Promise.all([
-		loadProjectFacts(deps.db, now, { projectId: project.id }),
-		loadGithubSection(getGithubDeps(), project.id, project.slug),
-		listTokens(deps, slug),
-		listMembers(deps, slug),
-		deps.db
-			.select({ id: projects.id })
-			.from(projects)
-			.where(and(eq(projects.id, project.id), UNTOUCHED))
-			.limit(1),
-		deps.db
-			.select({ configJson: projects.configJson })
-			.from(projects)
-			.where(eq(projects.id, project.id))
-			.limit(1)
-	]);
+	const [factsList, github, tokens, members, untouchedRows, configRows, notificationSettings] =
+		await Promise.all([
+			loadProjectFacts(deps.db, now, { projectId: project.id }),
+			loadGithubSection(getGithubDeps(), project.id, project.slug),
+			listTokens(deps, slug),
+			listMembers(deps, slug),
+			deps.db
+				.select({ id: projects.id })
+				.from(projects)
+				.where(and(eq(projects.id, project.id), UNTOUCHED))
+				.limit(1),
+			deps.db
+				.select({ configJson: projects.configJson })
+				.from(projects)
+				.where(eq(projects.id, project.id))
+				.limit(1),
+			loadNotificationSettings(deps.db, project.id)
+		]);
 
 	const parsedConfig = parseStoredConfig(configRows[0]?.configJson ?? null);
 	const partsCount = parsedConfig
@@ -111,6 +118,7 @@ export const load: PageServerLoad = async (event) => {
 			verified: member.verified,
 			isAdmin: member.isAdmin
 		})),
+		notificationsEnabled: notificationSettings.enabled,
 		now
 	};
 };
@@ -146,5 +154,61 @@ export const actions: Actions = {
 	actualizarRepos,
 	releerRepo,
 	generarToken,
-	invitar
+	invitar: adminAction('invitar', async (event, { admin, deps, setValues }) => {
+		const form = await event.request.formData();
+		const fields = readFields(form, ['email'] as const);
+		const step3Emails = form.get('correosPresente') === '1';
+		setValues(
+			step3Emails
+				? { ...fields, mandarCorreos: form.get('mandarCorreos') === '1' ? '1' : '0' }
+				: fields
+		);
+
+		const slug = event.params.slug ?? '';
+		const res = await inviteFromPage(deps, admin.id, slug, fields.email);
+
+		// Paso 3 incluye la casilla «Mandar correos de avance» (contracts/rutas.md, T022).
+		if (step3Emails) {
+			const project = await findProjectAccess(deps.db, admin, slug);
+			if (project) {
+				const wantEnabled = form.get('mandarCorreos') === '1';
+				const current = await loadNotificationSettings(deps.db, project.id);
+				if (wantEnabled && !current.enabled) {
+					await enableNotifications(deps.db, project.id, {
+						changedBy: admin.id,
+						now: deps.now()
+					});
+				} else if (!wantEnabled && current.enabled) {
+					await disableNotifications(deps.db, project.id, {
+						changedBy: admin.id,
+						now: deps.now()
+					});
+				}
+			}
+		}
+
+		if (!res.membershipCreated) {
+			return {
+				action: 'invitar',
+				ok: true,
+				message: m.admin_invite_already_member({ email: res.email })
+			} satisfies AdminActionSuccess;
+		}
+
+		if (res.notified) {
+			return {
+				action: 'invitar',
+				ok: true,
+				alert: false,
+				message: m.admin_invite_ok({ email: res.email })
+			} satisfies AdminActionSuccess;
+		}
+
+		return {
+			action: 'invitar',
+			ok: true,
+			alert: true,
+			message: m.admin_invite_notify_failed({ email: res.email, origin: deps.origin })
+		} satisfies AdminActionSuccess;
+	})
 };

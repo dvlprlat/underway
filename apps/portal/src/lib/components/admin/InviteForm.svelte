@@ -13,6 +13,7 @@
 		label?: string;
 		help?: string;
 		submitLabel?: string;
+		extraFields?: Snippet;
 		extraActions?: Snippet;
 	}
 
@@ -23,6 +24,7 @@
 		label = m.admin_invite_email_label(),
 		help,
 		submitLabel = m.admin_people_invite_submit(),
+		extraFields,
 		extraActions
 	}: Props = $props();
 
@@ -56,6 +58,10 @@
 		{/if}
 		<FieldError id={errorId} message={emailError} />
 	</div>
+
+	{#if extraFields}
+		{@render extraFields()}
+	{/if}
 
 	<div class="mt-4 flex flex-wrap items-center gap-x-4.5 gap-y-3">
 		<button type="submit" class="button">{submitLabel}</button>

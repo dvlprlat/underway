@@ -1,6 +1,7 @@
 // Pruebas de `/admin/proyectos/[slug]/ajustes` (spec 012, T019, FR-014, FR-024; inventario filas 6, 8, 9, 24, 25).
+import { avancesConfigSchema, dayState } from '@avances/core';
 import { isActionFailure, isHttpError, isRedirect } from '@sveltejs/kit';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHtml } from '#lib/components/render-html.js';
 import { m } from '#lib/paraglide/messages.js';
 import type {
@@ -8,7 +9,17 @@ import type {
 	AdminActionFailure,
 	AdminActionSuccess
 } from '#lib/server/admin/page.js';
-import { adminPageEvent, adminUser, resetAdminTables } from '#lib/server/admin/test-fixtures.js';
+import {
+	adminPageEvent,
+	adminUser,
+	resetAdminTables,
+	viewerUser
+} from '#lib/server/admin/test-fixtures.js';
+import { getDb } from '#lib/server/db/index.js';
+import { notificationOptouts, projectDays } from '#lib/server/db/schema.js';
+import { optOutProject } from '#lib/server/notifications/optout.js';
+import { runProgressEmails } from '#lib/server/notifications/run.js';
+import { loadNotificationSettings } from '#lib/server/notifications/settings.js';
 import { sampleConfig, setProjectConfig, setSpecState } from '#lib/server/project-view-fixtures.js';
 import {
 	addMember,
@@ -244,5 +255,241 @@ describe('/admin/proyectos/[slug]/ajustes', () => {
 		await expect(loadPage(admin, 'no-existe')).rejects.toSatisfy(
 			(err: unknown) => isHttpError(err) && err.status === 404
 		);
+	});
+
+	it('correos-encender y correos-apagar: fija línea base (lo anterior no se anuncia), conserva bajas, registra T179 y bloquea viewer/anónimo (T020)', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db, 'admin@example.com');
+		const viewer = await viewerUser(d1.db, 'cliente@example.com');
+		const client = await insertClient(d1.db, { slug: 'cafe', name: 'Café Tres Ríos' });
+		const proj = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda en línea'
+		});
+		await addMember(d1.db, proj.id, viewer.id);
+
+		// Avance previo al encendido: 001-base ya terminada ayer.
+		const yesterday = new Date('2026-12-19T18:00:00Z');
+		const cfg = avancesConfigSchema.parse(sampleConfig('tienda'));
+		await setProjectConfig(d1.db, proj.id, cfg, yesterday);
+		await setSpecState(d1.db, proj.id, {
+			specId: '001-base',
+			status: 'done',
+			total: 4,
+			done: 4,
+			updatedAt: yesterday
+		});
+		const yesterdayState = dayState(
+			cfg,
+			new Map([['001-base', { status: 'done', total: 4, done: 4 }]])
+		);
+		await db.insert(projectDays).values({
+			projectId: proj.id,
+			day: '2026-12-19',
+			stagesJson: JSON.stringify(yesterdayState),
+			recordedAt: yesterday
+		});
+
+		// Viewer → 404; sin sesión → 303 a /login.
+		await expect(
+			actions['correos-encender'](
+				adminPageEvent({
+					user: viewer,
+					path: '/admin/proyectos/tienda/ajustes',
+					params: { slug: 'tienda' },
+					action: 'correos-encender'
+				}) as Parameters<(typeof actions)['correos-encender']>[0]
+			)
+		).rejects.toSatisfy((err: unknown) => isHttpError(err) && err.status === 404);
+
+		await expect(
+			actions['correos-apagar'](
+				adminPageEvent({
+					user: null,
+					path: '/admin/proyectos/tienda/ajustes',
+					params: { slug: 'tienda' },
+					action: 'correos-apagar'
+				}) as Parameters<(typeof actions)['correos-apagar']>[0]
+			)
+		).rejects.toSatisfy((err: unknown) => isRedirect(err) && err.status === 303);
+
+		// Estado inicial apagado y orden de secciones: Cliente → Correos de avance → Terminar.
+		const initial = await loadPage(admin, 'tienda');
+		expect(initial.notificationsEnabled).toBe(false);
+		const offView = renderHtml(Page, {
+			data: { ...initial, brand, adminEmail: admin.email },
+			form: null
+		});
+		expect(offView.text).toContain('Apagados.');
+		expect(offView.html).toContain('action="?/correos-encender"');
+		expect(offView.html.indexOf(m.admin_settings_client_heading())).toBeLessThan(
+			offView.html.indexOf(m.admin_notify_heading())
+		);
+		expect(offView.html.indexOf(m.admin_notify_heading())).toBeLessThan(
+			offView.html.indexOf(m.admin_settings_finish_heading())
+		);
+
+		// Encender: registra T179, guarda changedBy y fija la línea base (lo de ayer no se anuncia).
+		const logs: string[] = [];
+		const logSpy = vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
+			logs.push(args.map(String).join(' '));
+		});
+		const enabledRes = (await runAction(
+			admin,
+			'tienda',
+			'correos-encender',
+			{}
+		)) as AdminActionSuccess;
+		logSpy.mockRestore();
+
+		expect(enabledRes).toEqual({
+			action: 'correos-encender',
+			ok: true,
+			message: m.admin_notify_turned_on({ project: 'Tienda en línea' })
+		});
+		expect(
+			logs.some(
+				(line) =>
+					line.includes('acción=correos-encender') &&
+					line.includes(`admin=${admin.id}`) &&
+					line.includes('proyecto=tienda') &&
+					line.includes('resultado=ok')
+			)
+		).toBe(true);
+		expect(logs.join('\n')).not.toContain('admin@example.com');
+
+		const settingsOn = await loadNotificationSettings(db, proj.id);
+		expect(settingsOn.enabled).toBe(true);
+		expect(settingsOn.changedBy).toBe(admin.id);
+		expect(settingsOn.baseline).not.toBeNull();
+
+		// Correr hoy a las 8:00: lo que ya estaba terminado antes de encender NO se anuncia.
+		const runResult = await runProgressEmails(
+			{
+				db,
+				send: async () => {}
+			},
+			new Date('2026-12-20T14:00:00Z')
+		);
+		expect(runResult.sent).toBe(0);
+		expect(runResult.decided).toBe(0);
+
+		// Registrar una baja y luego apagar: la baja se conserva.
+		await optOutProject(db, { userId: viewer.id, projectId: proj.id, source: 'link' });
+		const disabledRes = (await runAction(
+			admin,
+			'tienda',
+			'correos-apagar',
+			{}
+		)) as AdminActionSuccess;
+		expect(disabledRes).toEqual({
+			action: 'correos-apagar',
+			ok: true,
+			message: m.admin_notify_turned_off({ project: 'Tienda en línea' })
+		});
+
+		const settingsOff = await loadNotificationSettings(db, proj.id);
+		expect(settingsOff.enabled).toBe(false);
+		expect(settingsOff.changedBy).toBe(admin.id);
+		expect(await db.select().from(notificationOptouts)).toHaveLength(1);
+
+		// El aviso de estado se pinta con role="status" en la página.
+		const afterOff = await loadPage(admin, 'tienda');
+		const bannerView = renderHtml(Page, {
+			data: { ...afterOff, brand, adminEmail: admin.email },
+			form: disabledRes
+		});
+		expect(bannerView.html).toContain('role="status"');
+		expect(bannerView.text).toContain(m.admin_notify_turned_off({ project: 'Tienda en línea' }));
+	});
+
+	it('T2-4: un segundo POST a correos-encender con correos ya encendidos no reinicia la línea base ni pierde el hito pendiente', async () => {
+		const db = getDb(d1.db);
+		const admin = await adminUser(d1.db, 'admin@example.com');
+		const viewer = await viewerUser(d1.db, 'cliente@example.com');
+		const client = await insertClient(d1.db, { slug: 'cafe', name: 'Café Tres Ríos' });
+		const proj = await insertProject(d1.db, {
+			clientId: client.id,
+			slug: 'tienda',
+			name: 'Tienda en línea'
+		});
+		await addMember(d1.db, proj.id, viewer.id);
+
+		const day18 = new Date('2026-12-18T18:00:00Z');
+		const cfg = avancesConfigSchema.parse(sampleConfig('tienda'));
+		await setProjectConfig(d1.db, proj.id, cfg, day18);
+		await setSpecState(d1.db, proj.id, {
+			specId: '001-base',
+			status: 'in_progress',
+			total: 4,
+			done: 2,
+			updatedAt: day18
+		});
+
+		// Primer encendido el 18: fija línea base con 001-base en 2/4.
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			vi.setSystemTime(day18);
+			await runAction(admin, 'tienda', 'correos-encender', {});
+			const initialBaseline = await loadNotificationSettings(db, proj.id);
+
+			// El 19 termina 001-base y se guarda su día en project_days.
+			const day19 = new Date('2026-12-19T20:00:00Z');
+			vi.setSystemTime(day19);
+			await setSpecState(d1.db, proj.id, {
+				specId: '001-base',
+				status: 'done',
+				total: 4,
+				done: 4,
+				updatedAt: day19
+			});
+			const day19State = dayState(
+				cfg,
+				new Map([['001-base', { status: 'done', total: 4, done: 4 }]])
+			);
+			await db.insert(projectDays).values({
+				projectId: proj.id,
+				day: '2026-12-19',
+				stagesJson: JSON.stringify(day19State),
+				recordedAt: day19
+			});
+
+			// Doble envío / pestaña vieja vuelve a mandar correos-encender el 19.
+			const secondRes = (await runAction(
+				admin,
+				'tienda',
+				'correos-encender',
+				{}
+			)) as AdminActionSuccess;
+			expect(secondRes.ok).toBe(true);
+
+			// La línea base y changedAt siguen intactos.
+			expect(await loadNotificationSettings(db, proj.id)).toEqual(initialBaseline);
+
+			// El 20 a las 8:00, el hito del 19 sigue anunciándose.
+			const sentEmails: string[] = [];
+			const runResult = await runProgressEmails(
+				{
+					db,
+					render: ({ recipient }) => ({
+						to: recipient.email,
+						subject: 's',
+						text: 't',
+						html: '<p>t</p>',
+						headers: {}
+					}),
+					send: (msg) => {
+						sentEmails.push(msg.to);
+						return Promise.resolve();
+					}
+				},
+				new Date('2026-12-20T14:00:00Z')
+			);
+			expect(runResult.decided).toBe(1);
+			expect(sentEmails).toEqual(['cliente@example.com']);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
