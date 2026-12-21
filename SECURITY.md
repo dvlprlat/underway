@@ -1,34 +1,37 @@
-# Política de seguridad
+# Security policy
 
-## Reportar una vulnerabilidad
+> Leer en español: [SECURITY.es.md](SECURITY.es.md)
 
-**No abras un issue ni un pull request público** con los detalles de una vulnerabilidad.
+## Reporting a vulnerability
 
-Usa el reporte privado de GitHub:
+**Do not open a public issue or pull request** with the details of a vulnerability.
 
-1. Entra a la pestaña **Security** de este repo.
-2. Pulsa **Report a vulnerability**.
-3. Describe qué encontraste, cómo reproducirlo y qué impacto crees que tiene. Si puedes, indica en qué
-   versión o commit lo viste.
+Use GitHub's private reporting:
 
-Solo tú y quien mantiene el proyecto ven el reporte. Si el botón no aparece, abre un issue **sin
-detalles** que diga que quieres reportar algo de seguridad, y se te indicará otro camino.
+1. Go to the **Security** tab of this repo.
+2. Click **Report a vulnerability**.
+3. Describe what you found, how to reproduce it and what impact you think it has. If you can, say which
+   version or commit you saw it in.
 
-Underway lo mantiene una sola persona, así que no hay plazos garantizados de respuesta; el reporte se
-revisa en cuanto se pueda. Cuando haya arreglo, se publica en una nueva versión.
+You can write in English or Spanish. Only you and the maintainer see the report. If the button does not
+appear, open an issue **without details** saying you want to report a security matter, and you will be
+pointed to another channel.
 
-## Qué versión recibe arreglos
+Underway is maintained by one person, so there are no guaranteed response times; reports are reviewed as
+soon as possible. Once there is a fix, it ships in a new version.
 
-Solo la **última versión publicada** en este repo (la rama `main`). Las versiones anteriores no reciben
-arreglos: actualiza copiando la versión nueva.
+## Which version gets fixes
 
-## Qué cuenta
+Only the **latest published version** in this repo (the `main` branch). Older versions do not get fixes:
+update by copying the new version.
 
-Lo que ayuda a proteger a los clientes de quien monta una instancia, por ejemplo:
+## What counts
 
-- Entrar a un proyecto ajeno, o ver o guardar texto de tareas que el portal debería descartar.
-- Saltarse el registro cerrado (recibir un código sin ser invitado) o la autenticación del admin.
-- Que un token de ingesta o un repo conectado escriba en un proyecto que no es suyo.
-- Filtrar secretos (llaves, tokens) o datos de un cliente.
+Anything that helps protect the clients of whoever runs an instance, for example:
 
-Esto aplica al código de este repo, no a la instancia de ningún tercero.
+- Getting into a project that is not yours, or seeing or storing task text that the portal should discard.
+- Bypassing the closed sign-up (receiving a code without being invited) or the admin authentication.
+- An ingest token or a connected repo writing to a project that is not its own.
+- Leaking secrets (keys, tokens) or a client's data.
+
+This applies to the code in this repo, not to anyone else's instance.

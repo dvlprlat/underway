@@ -1,183 +1,191 @@
 # Underway
 
+> Leer en español: [README.es.md](README.es.md)
+
 [![CI](https://github.com/dvlprlat/underway/actions/workflows/ci.yml/badge.svg)](https://github.com/dvlprlat/underway/actions/workflows/ci.yml)
-[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![pnpm 12](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
-Portal donde tus clientes ven el avance real de su proyecto, a partir de los specs de
+A portal where your clients see the real progress of their project, built from the specs of
 [GitHub Spec Kit](https://github.com/github/spec-kit).
 
-## Sobre este repo
+> **A note on language:** the portal (what clients see) is in Spanish only for now. The internal
+> documentation (`docs/`, `specs/`, `AGENTS.md`) and the commit messages are also in Spanish. This README,
+> CONTRIBUTING and SECURITY are available in English and Spanish.
 
-Underway se desarrolla en un repo privado, el de la instancia de Astel (`avances.astel.mx`), y aquí se
-publica cada versión como una copia de su rama `main`. Por eso este repo no trae el historial de commits
-del desarrollo: cada versión llega como un solo commit.
+## About this repo
 
-Se aceptan **issues** (errores, dudas, ideas) y **pull requests**. Un pull request aceptado no se fusiona
-con el botón de GitHub: quien mantiene el proyecto lo aplica en el repo privado, con tu autoría, y llega aquí en la
-siguiente versión. Antes de escribir código, lee [CONTRIBUTING.md](CONTRIBUTING.md); para reportar una
-vulnerabilidad, [SECURITY.md](SECURITY.md) (no abras un issue público).
+Underway is developed in a private repo, the one for Astel's instance (`avances.astel.mx`), and each
+version is published here as a copy of its `main` branch. That is why this repo does not carry the
+development commit history: each version arrives as a single commit.
 
-## Para quién
+**Issues** (bugs, questions, ideas) and **pull requests** are welcome, in English or Spanish. An accepted
+pull request is not merged with GitHub's button: the maintainer applies it in the private repo, with you
+as author, and it arrives here in the next version. Before writing code, read
+[CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, see [SECURITY.md](SECURITY.md) (do not
+open a public issue).
 
-Para desarrolladores y estudios que trabajan con Spec Kit y tienen clientes no técnicos. Cada quien
-monta su propia instancia: este repo no es un servicio compartido.
+## Who it is for
 
-## Cómo funciona
+Developers and studios who work with Spec Kit and have non-technical clients. Everyone runs their own
+instance: this repo is not a shared service.
 
-El cliente entra con un código de un solo uso que le llega por correo y ve su proyecto como
-**etapas → specs → porcentaje y conteo de tareas**. Es de solo lectura y solo pueden entrar los correos
-invitados. El avance sale de los repos del proyecto en cada push, por uno de dos caminos:
+## How it works
 
-- **App de GitHub** (recomendado): el portal lee los repos conectados. En ellos no se copia ni el
-  CLI ni un workflow.
-- **Workflow con token**: el repo copia el CLI `underway` (un solo archivo) y envía su avance.
+The client signs in with a one-time code sent by email and sees their project as
+**stages → specs → percentage and task count**. It is read-only, and only invited emails can sign in.
+Progress comes from the project's repos on every push, in one of two ways:
 
-Reglas que el portal respeta:
+- **GitHub App** (recommended): the portal reads the connected repos. Nothing is copied into them: no
+  CLI and no workflow.
+- **Workflow with a token**: the repo copies the `underway` CLI (a single file) and sends its progress.
 
-- El porcentaje se calcula sobre el total de tareas y **puede bajar** cuando crece el alcance.
-- Ningún spec se esconde: los técnicos aparecen con título, conteo y la etiqueta "Técnico".
-- El texto de las tareas de un spec `tecnico: true` o `detalle: false` no se guarda. Con token, ni
-  siquiera sale del repo.
-- Cada cliente ve solo sus proyectos, y el portal pide a los buscadores que no lo indexen.
+Rules the portal follows:
 
-Con cualquiera de los dos, cada repo agrega un archivo `.avances.yml`; hay un [ejemplo comentado](templates/avances.yml).
+- The percentage is calculated over the total number of tasks and **can go down** when the scope grows.
+- No spec is hidden: technical ones show up with a title, a count and the "Técnico" label.
+- The task text of a spec marked `tecnico: true` or `detalle: false` is not stored. With a token, it does
+  not even leave the repo.
+- Each client sees only their own projects, and the portal asks search engines not to index it.
 
-## Qué ve cada persona
+With either approach, each repo adds a `.avances.yml` file; there is a [commented example](templates/avances.yml).
 
-- **El cliente** entra en `/login` con su correo y recibe un código de 6 dígitos. Ve un reporte del
-  proyecto con el porcentaje y la barra de avance arriba, y tres pestañas: **Resumen**, **Etapas** (con
-  sus specs y el conteo de tareas) e **Historial** por semana. También puede imprimirlo completo.
-- **Quien administra la instancia** entra en `/admin` y da de alta clientes, proyectos e invitados, y
-  conecta cada proyecto con su repo. Las altas también se pueden hacer desde la terminal con
-  `underway admin`.
+## What each person sees
 
-Para verlo sin montar nada, sigue la sección siguiente: el _seed_ local deja un proyecto de ejemplo.
+- **The client** signs in at `/login` with their email and receives a 6-digit code. They see a project
+  report with the percentage and progress bar at the top, and three tabs: **Resumen** (summary),
+  **Etapas** (stages, with their specs and task counts) and a weekly **Historial** (history). They can
+  also print the whole thing.
+- **Whoever administers the instance** signs in at `/admin`, creates clients, projects and invitees, and
+  connects each project to its repo. These can also be done from the terminal with `underway admin`.
 
-## Probarlo en local
+To see it without setting anything up, follow the next section: the local _seed_ leaves an example
+project.
 
-Requisitos: Node 24 y pnpm (la versión está en `package.json`). No necesitas cuenta de Cloudflare.
+## Try it locally
+
+Requirements: Node 24 and pnpm (the version is in `package.json`). You do not need a Cloudflare account.
 
 ```sh
 pnpm install
-cp apps/portal/.dev.vars.example apps/portal/.dev.vars   # llena BETTER_AUTH_SECRET y ADMIN_TOKEN
+cp apps/portal/.dev.vars.example apps/portal/.dev.vars   # fill in BETTER_AUTH_SECRET and ADMIN_TOKEN
 pnpm db:migrate:local
-pnpm db:seed:local    # admin@example.com, cliente@example.com y un proyecto de ejemplo
+pnpm db:seed:local    # admin@example.com, cliente@example.com and an example project
 pnpm dev              # http://localhost:5173
 ```
 
-Cada secreto se genera con `openssl rand -base64 32`. En local los correos no se envían: el código de
-acceso queda escrito en `apps/portal/.wrangler/tmp/email/`.
+Generate each secret with `openssl rand -base64 32`. Locally, emails are not sent: the sign-in code is
+written to `apps/portal/.wrangler/tmp/email/`.
 
-Antes de proponer un cambio: `pnpm check`, `pnpm test` y `pnpm lint` (más pruebas y detalles en [CONTRIBUTING.md](CONTRIBUTING.md)).
+Before proposing a change: `pnpm check`, `pnpm test` and `pnpm lint` (more on tests and details in [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## Montar tu instancia
+## Set up your own instance
 
-Necesitas:
+You need:
 
-- Cloudflare con el plan **Workers Paid**.
-- Un dominio en Cloudflare con **Email Sending** activado, para mandar los códigos de acceso.
-- Tu propia copia de este repo en GitHub y una base D1 nueva (`wrangler d1 create`).
+- Cloudflare with the **Workers Paid** plan.
+- A domain on Cloudflare with **Email Sending** enabled, to send the sign-in codes.
+- Your own copy of this repo on GitHub and a new D1 database (`wrangler d1 create`).
 
-Primero cambia los valores de Astel, que es la instancia para la que está configurado el repo:
+First change the Astel values, since that is the instance this repo is configured for:
 
-| Dónde | Qué |
+| Where | What |
 |---|---|
-| [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` y `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` y `routes`; `GITHUB_APP_CLIENT_ID` y `GITHUB_APP_SLUG` (vacíos si no usas la App). Después: `pnpm --filter @avances/portal gen` |
-| [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, igual al anterior |
-| Secretos `BRAND_*` del Worker | Nombre, logo e ícono de tu marca (ver [Marca](#marca) abajo) |
-| [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) y [`calendar.ts`](apps/portal/src/lib/calendar.ts) | Zona horaria de las fechas y del cierre del día de los correos de avance (ajusta también `triggers.crons` en `wrangler.jsonc`) |
-| [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Zona horaria de las fechas de `underway admin`. Después: `pnpm bundle` |
-| [`.avances.yml`](.avances.yml) | `proyecto` y etapas de este mismo repo |
-| Repos que reportan con token | `AVANCES_URL` en el `env` de su workflow |
-| Tu terminal, al usar `underway admin` | `AVANCES_URL` (paso 3 de abajo) |
+| [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) | `name`, `database_name` and `database_id`, `PUBLIC_ORIGIN`, `MAIL_FROM` and `routes`; `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_SLUG` (empty if you do not use the App). Then: `pnpm --filter @avances/portal gen` |
+| [`apps/portal/vite.config.ts`](apps/portal/vite.config.ts) | `PUBLIC_ORIGIN`, the same as above |
+| `BRAND_*` Worker secrets | Name, logo and icon of your brand (see [Branding](#branding) below) |
+| [`apps/portal/src/lib/format.ts`](apps/portal/src/lib/format.ts) and [`calendar.ts`](apps/portal/src/lib/calendar.ts) | Time zone for dates and for the end of the day in progress emails (also adjust `triggers.crons` in `wrangler.jsonc`) |
+| [`packages/cli/src/admin/format.ts`](packages/cli/src/admin/format.ts) | Time zone for the dates in `underway admin`. Then: `pnpm bundle` |
+| [`.avances.yml`](.avances.yml) | `proyecto` and stages for this very repo |
+| Repos that report with a token | `AVANCES_URL` in the `env` of their workflow |
+| Your terminal, when using `underway admin` | `AVANCES_URL` (step 3 below) |
 
-> **No olvides `AVANCES_URL`.** Sin ella, `underway push` envía a `https://avances.astel.mx`. Ese portal
-> rechaza tu token y no guarda nada, pero los títulos y tareas de tu proyecto ya habrán viajado hasta él.
-> `underway admin` no tiene dirección por defecto: sin `AVANCES_URL` se detiene sin enviar nada, y solo
-> acepta `https` (`http` únicamente en `localhost`, `127.0.0.1` o `[::1]`), para que tu llave de
-> administración no viaje en claro ni a otro portal.
+> **Do not forget `AVANCES_URL`.** Without it, `underway push` sends to `https://avances.astel.mx`. That
+> portal rejects your token and stores nothing, but your project's titles and tasks will already have
+> traveled to it. `underway admin` has no default address: without `AVANCES_URL` it stops without sending
+> anything, and it only accepts `https` (`http` only for `localhost`, `127.0.0.1` or `[::1]`), so your
+> admin key never travels in the clear or to another portal.
 
-Después:
+Then:
 
-1. **Secretos:** carga `BETTER_AUTH_SECRET` y `ADMIN_TOKEN` en el Worker (panel de Cloudflare o
-   `wrangler secret put`). Nunca van en el repo.
-2. **Despliegue:** conecta el repo con Workers Builds, rama `main`, build `pnpm run build` y deploy
-   `pnpm run ci:deploy` (aplica las migraciones y despliega). El token de API necesita el permiso
-   D1 · Edit. Desactiva los builds de otras ramas: usarían la base de producción.
-3. **Primer administrador:** con el `ADMIN_TOKEN` a mano, desde la raíz del repo:
+1. **Secrets:** load `BETTER_AUTH_SECRET` and `ADMIN_TOKEN` into the Worker (Cloudflare dashboard or
+   `wrangler secret put`). They never go in the repo.
+2. **Deploy:** connect the repo to Workers Builds, branch `main`, build command `pnpm run build` and deploy
+   command `pnpm run ci:deploy` (applies the migrations and deploys). The API token needs the D1 · Edit
+   permission. Turn off builds for other branches: they would use the production database.
+3. **First administrator:** with the `ADMIN_TOKEN` at hand, from the repo root:
 
    ```sh
-   export AVANCES_URL=https://tu-portal.example.com
-   read -rs AVANCES_ADMIN_TOKEN && export AVANCES_ADMIN_TOKEN   # pega la llave; no se ve
-   node templates/avances.mjs admin usuario admin --email tu-correo@example.com
+   export AVANCES_URL=https://your-portal.example.com
+   read -rs AVANCES_ADMIN_TOKEN && export AVANCES_ADMIN_TOKEN   # paste the key; it is not echoed
+   node templates/avances.mjs admin usuario admin --email your-email@example.com
    ```
 
-4. Entra en `/login` con ese correo. Desde `/admin` das de alta clientes, proyectos e invitados.
+4. Sign in at `/login` with that email. From `/admin` you create clients, projects and invitees.
 
-## Marca
+## Branding
 
-Sin configuración extra, el portal se muestra como **Underway** con un ícono neutro. Para usar tu propia identidad sin modificar el código, carga hasta cuatro valores opcionales en el Worker (`wrangler secret put` en producción o `apps/portal/.dev.vars` en local):
+With no extra configuration, the portal shows as **Underway** with a neutral icon. To use your own identity without changing the code, load up to four optional values into the Worker (`wrangler secret put` in production or `apps/portal/.dev.vars` locally):
 
-- `BRAND_NAME`: nombre visible en la barra, el título del navegador y los correos (1 línea, máximo 60 caracteres).
-- `BRAND_LOGO_SVG`: logo en SVG servido en `/marca/logo.svg` (empieza con `<svg`, máximo **5 KB**).
-- `BRAND_ICON_SVG`: ícono/favicon en SVG servido en `/marca/icono.svg` (empieza con `<svg`, máximo **5 KB**).
-- `BRAND_EMAIL_LOGO_PNG`: logo de los correos (código de acceso, invitación y correos de avance), en **PNG codificado en base64**, máximo **3 KiB** ya decodificado. Gmail y Outlook no muestran SVG, por eso el correo necesita un PNG. Sin este valor, los correos llevan solo el nombre en texto.
+- `BRAND_NAME`: name shown in the bar, the browser title and the emails (1 line, at most 60 characters).
+- `BRAND_LOGO_SVG`: logo as SVG served at `/marca/logo.svg` (starts with `<svg`, at most **5 KB**).
+- `BRAND_ICON_SVG`: icon/favicon as SVG served at `/marca/icono.svg` (starts with `<svg`, at most **5 KB**).
+- `BRAND_EMAIL_LOGO_PNG`: logo for the emails (sign-in code, invitation and progress emails), as **base64-encoded PNG**, at most **3 KiB** once decoded. Gmail and Outlook do not show SVG, which is why the email needs a PNG. Without this value, the emails carry only the name as text.
 
-### Logo de los correos
+### Email logo
 
-El PNG se muestra a 140 px de ancho; hazlo al triple (420 px) para que se vea nítido en pantallas de alta densidad, con una proporción de hasta 140×80 (lo normal es 420×120). Pártelo de tu SVG y reduce la paleta para que pese menos de 3 KiB:
+The PNG is shown at 140 px wide; make it three times that (420 px) so it looks sharp on high-density screens, with a ratio of up to 140×80 (420×120 is typical). Export it from your SVG and reduce the palette so it weighs under 3 KiB:
 
 ```sh
-inkscape logo.svg -w 420 -o logo.png              # 420 px de ancho, fondo transparente
-convert logo.png -colors 16 PNG8:logo.png         # ImageMagick; o `pngquant 16` si lo tienes
-ls -l logo.png                                    # debe quedar por debajo de 3 072 bytes
-base64 -w0 logo.png | pnpm exec wrangler secret put BRAND_EMAIL_LOGO_PNG   # desde apps/portal/
+inkscape logo.svg -w 420 -o logo.png              # 420 px wide, transparent background
+convert logo.png -colors 16 PNG8:logo.png         # ImageMagick; or `pngquant 16` if you have it
+ls -l logo.png                                    # must be under 3,072 bytes
+base64 -w0 logo.png | pnpm exec wrangler secret put BRAND_EMAIL_LOGO_PNG   # from apps/portal/
 ```
 
-En local, pon el resultado de `base64 -w0 logo.png` en `apps/portal/.dev.vars` como `BRAND_EMAIL_LOGO_PNG=…`. Si el valor no cumple (no es base64, no es un PNG o pesa más de 3 KiB), el portal lo ignora, deja un aviso en los registros sin imprimirlo y los correos salen sin logo. El logo lo sirve el propio portal en `/marca/logo-correo.png` (pública, sin cookies); el correo enlaza con la dirección de `PUBLIC_ORIGIN`, así que el portal tiene que ser alcanzable desde el exterior para que el cliente de correo lo descargue. Si el cliente bloquea las imágenes, se lee el nombre de la marca.
+Locally, put the output of `base64 -w0 logo.png` in `apps/portal/.dev.vars` as `BRAND_EMAIL_LOGO_PNG=…`. If the value is invalid (not base64, not a PNG or over 3 KiB), the portal ignores it, leaves a warning in the logs without printing it, and the emails go out without a logo. The portal itself serves the logo at `/marca/logo-correo.png` (public, no cookies); the email links to the address in `PUBLIC_ORIGIN`, so the portal must be reachable from the outside for the mail client to download it. If the client blocks images, the brand name is shown instead.
 
-Los colores (`brand.css` y `colors.ts`) y la tipografía (**DM Sans**, licencia SIL OFL 1.1 en `apps/portal/src/lib/brand/fonts/OFL.txt`) viven en [`apps/portal/src/lib/brand/`](apps/portal/src/lib/brand/README.md), donde está el detalle completo de personalización.
+Colors (`brand.css` and `colors.ts`) and typography (**DM Sans**, SIL OFL 1.1 license in `apps/portal/src/lib/brand/fonts/OFL.txt`) live in [`apps/portal/src/lib/brand/`](apps/portal/src/lib/brand/README.md), which has the full customization details.
 
-## Correos de avance
+## Progress emails
 
-El portal puede mandar a las personas invitadas de un proyecto un correo de avance al día, como máximo, a las 8:00 (hora de `America/Mexico_City`), solo los días en que hubo novedades el día anterior: una parte, etapa o proyecto terminado, reapertura del proyecto, cambio o retiro de una fecha estimada, o una bajada del avance de 5 puntos o más. El correo muestra el porcentaje y conteo reales del cierre del día (nunca el texto de las tareas) e incluye baja en un clic desde el programa de correo (RFC 8058), página de baja sin sesión (`/baja/<token>`) y preferencias en `/correos`.
+The portal can send the invited people of a project at most one progress email a day, at 8:00 (`America/Mexico_City` time), only on days when something happened the day before: a part, stage or project finished, a project reopened, an estimated date changed or removed, or a drop in progress of 5 points or more. The email shows the real percentage and count at the close of the day (never the task text) and includes one-click unsubscribe from the mail client (RFC 8058), a sessionless unsubscribe page (`/baja/<token>`) and preferences at `/correos`.
 
-- **Apagados por defecto:** los proyectos ya existentes y los creados con la API o `underway admin` empiezan con los correos apagados. En el alta guiada (`/admin/nuevo`), el paso 3 incluye la casilla «Mandar correos de avance» marcada de inicio, y en cualquier momento se encienden o apagan en **Ajustes** del proyecto. Al encenderlos se fija una línea base con el estado actual: lo anterior no se anuncia.
-- **Cron Trigger:** [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) declara `"triggers": { "crons": ["0 14-17 * * *"] }` (UTC; 8:00 a 11:00 en `America/Mexico_City`, para decidir a las 8:00 y reintentar envíos fallidos hasta 3 veces). No requiere secretos nuevos: reutiliza `BETTER_AUTH_SECRET` y el binding `EMAIL`. Si cambias la zona horaria en `calendar.ts` y `format.ts`, ajusta también esas horas en `wrangler.jsonc`.
-- **Probarlos en local:** con el portal en `pnpm dev --port 5174 --strictPort`, enciende los correos del proyecto de ejemplo (`/admin/proyectos/demo/ajustes`) y corre la carga de datos; después, el Worker compilado recibe la tarea programada:
+- **Off by default:** existing projects and those created with the API or `underway admin` start with emails off. In the guided setup (`/admin/nuevo`), step 3 includes the "Mandar correos de avance" checkbox (send progress emails), checked initially, and at any time they can be turned on or off in the project's **Ajustes** (settings). Turning them on sets a baseline with the current state: what came before is not announced.
+- **Cron Trigger:** [`apps/portal/wrangler.jsonc`](apps/portal/wrangler.jsonc) declares `"triggers": { "crons": ["0 14-17 * * *"] }` (UTC; 8:00 to 11:00 in `America/Mexico_City`, to decide at 8:00 and retry failed sends up to 3 times). It needs no new secrets: it reuses `BETTER_AUTH_SECRET` and the `EMAIL` binding. If you change the time zone in `calendar.ts` and `format.ts`, also adjust those hours in `wrangler.jsonc`.
+- **Try them locally:** with the portal running as `pnpm dev --port 5174 --strictPort`, turn on emails for the example project (`/admin/proyectos/demo/ajustes`) and load the data; then the compiled Worker receives the scheduled task:
 
   ```sh
   pnpm db:migrate:local
   pnpm db:seed:local
-  pnpm dev --port 5174 --strictPort                   # terminal A; en /admin, enciende los correos de `demo`
-  pnpm --filter @avances/portal demo:local -- --ayer  # terminal B: línea base "antes" y avance fechado ayer
-  # detén el portal (terminal A), luego:
+  pnpm dev --port 5174 --strictPort                   # terminal A; in /admin, turn on emails for `demo`
+  pnpm --filter @avances/portal demo:local -- --ayer  # terminal B: "before" baseline and progress dated yesterday
+  # stop the portal (terminal A), then:
   pnpm build
-  pnpm --filter @avances/portal preview               # levanta el Worker compilado en :4173
+  pnpm --filter @avances/portal preview               # starts the compiled Worker on :4173
   curl 'http://localhost:4173/cdn-cgi/local/scheduled?cron=0+14+*+*+*'
   ```
 
-  El correo simulado queda en `apps/portal/.wrangler/tmp/email/` (sin cabeceras: en local no sale ningún correo real salvo que pongas `"remote": true` en `send_email`). Las formas de `/admin` no funcionan en `preview` (el origen del build es el de producción): enciende y apaga los correos en `dev`.
+  The simulated email ends up in `apps/portal/.wrangler/tmp/email/` (without headers: locally no real email goes out unless you set `"remote": true` in `send_email`). The `/admin` forms do not work in `preview` (the build origin is the production one): turn emails on and off in `dev`.
 
-## Nombres
+## Names
 
-El software se llama Underway, pero verás "avances" en paquetes (`@avances/*`), archivos
-(`.avances.yml`, `avances.mjs`), variables (`AVANCES_*`) y en el Worker. Ya están desplegados o viven en
-otros repos, y se quedan así para que nadie tenga que cambiar nada.
+The software is called Underway, but you will see "avances" in packages (`@avances/*`), files
+(`.avances.yml`, `avances.mjs`), variables (`AVANCES_*`) and in the Worker. They are already deployed or
+live in other repos, and they stay as they are so nobody has to change anything.
 
-## Guías
+## Guides
 
-- [Conectar un repo](templates/README.md): App de GitHub o workflow con token.
-- [Registrar la App de GitHub de tu instancia](docs/guias/github-app.md).
-- [Cómo contribuir](CONTRIBUTING.md) y [cómo reportar una vulnerabilidad](SECURITY.md).
-- [Instrucciones para agentes y convenciones del código](AGENTS.md).
-- [Especificación técnica y decisiones](docs/contexto/).
+- [Connect a repo](templates/README.md): GitHub App or workflow with a token.
+- [Register your instance's GitHub App](docs/guias/github-app.md).
+- [How to contribute](CONTRIBUTING.md) and [how to report a vulnerability](SECURITY.md).
+- [Instructions for agents and code conventions](AGENTS.md).
+- [Technical specification and decisions](docs/contexto/).
 
-Los documentos de `docs/` y `specs/` cuentan cómo se construyó Underway y mencionan a la instancia de
-Astel, que es la primera que lo usa.
+The documents in `docs/` and `specs/` tell how Underway was built and mention Astel's instance, which is
+the first one to use it. They are in Spanish.
 
-## Licencia
+## License
 
 [MIT](LICENSE).

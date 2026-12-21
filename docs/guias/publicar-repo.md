@@ -64,3 +64,6 @@ el remoto.
   `AVANCES_TOKEN`. La plantilla para clientes (`templates/github-workflow.yml`) no cambia.
 - Los secretos, la base D1 y el despliegue viven solo en el repo privado (Workers Builds). El repo
   público no despliega nada.
+- `README.md`, `CONTRIBUTING.md` y `SECURITY.md` están en inglés y tienen versión en español
+  (`README.es.md`, `CONTRIBUTING.es.md`, `SECURITY.es.md`) con enlaces cruzados (T199). Viajan los seis
+  archivos tal cual; al editar uno, edita su par para que digan lo mismo.

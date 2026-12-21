@@ -1,108 +1,112 @@
-# Cómo contribuir a Underway
+# Contributing to Underway
 
-Gracias por el interés. Esta guía resume lo necesario; el detalle de las convenciones del código está
-en [AGENTS.md](AGENTS.md), que es la fuente de verdad (no se copia aquí).
+> Leer en español: [CONTRIBUTING.es.md](CONTRIBUTING.es.md)
 
-## Cómo se trabaja en este repo
+Thanks for your interest. This guide covers the essentials; the details of the code conventions are in
+[AGENTS.md](AGENTS.md), which is the source of truth (it is not copied here). `AGENTS.md`, `docs/`,
+`specs/` and the commit history are written in Spanish. Issues and pull requests are welcome in English
+or Spanish.
 
-Underway se desarrolla en un repo privado y aquí se publica cada versión como un solo commit (ver
-[«Sobre este repo»](README.md#sobre-este-repo)). Por eso:
+## How work happens in this repo
 
-- Los **issues** se atienden aquí.
-- Un **pull request** se revisa aquí. Si se acepta, quien mantiene el proyecto lo aplica en el repo
-  privado con tu autoría (`Co-authored-by`), llega en la siguiente versión y el pull request se cierra con
-  la explicación. No se promete un plazo.
+Underway is developed in a private repo, and each version is published here as a single commit (see
+["About this repo"](README.md#about-this-repo)). Because of that:
 
-## Qué se acepta
+- **Issues** are handled here.
+- A **pull request** is reviewed here. If it is accepted, the maintainer applies it in the private repo
+  with you as co-author (`Co-authored-by`), it arrives in the next version and the pull request is closed
+  with an explanation. No timeline is promised.
 
-- Errores con pasos para reproducirlos, y sus arreglos.
-- Mejoras a la documentación.
-- Mejoras pequeñas y enfocadas. Para algo grande (una pantalla nueva, otro proveedor, un formato nuevo),
-  **abre primero un issue** y espera respuesta: evita que trabajes en algo que no encaja.
+## What is accepted
 
-Lo que no se acepta es lo que contradiga las reglas de producto de [AGENTS.md](AGENTS.md#reglas-de-producto-que-no-se-negocian):
-maquillar el porcentaje, esconder specs, guardar texto que el cliente no debe ver, romper el aislamiento
-entre clientes, abrir el registro o permitir la indexación. Tampoco se agregan servicios externos (otra
-base, otro proveedor de correo, colas) sin una decisión registrada en
+- Bugs with steps to reproduce them, and their fixes.
+- Documentation improvements.
+- Small, focused improvements. For anything big (a new screen, another provider, a new format),
+  **open an issue first** and wait for an answer: it saves you from working on something that does not fit.
+
+What is not accepted is anything that contradicts the product rules in [AGENTS.md](AGENTS.md#reglas-de-producto-que-no-se-negocian):
+dressing up the percentage, hiding specs, storing text the client should not see, breaking isolation
+between clients, opening sign-up or allowing indexing. External services (another database, another mail
+provider, queues) are not added without a recorded decision in
 [`docs/contexto/decisiones.md`](docs/contexto/decisiones.md).
 
-Para reportar una vulnerabilidad, **no** abras un issue: sigue [SECURITY.md](SECURITY.md).
+To report a vulnerability, **do not** open an issue: follow [SECURITY.md](SECURITY.md).
 
-## Preparar el entorno
+## Setting up your environment
 
-Necesitas Node 24 y pnpm (la versión exacta está en `packageManager` de `package.json`). No necesitas
-cuenta de Cloudflare.
+You need Node 24 and pnpm (the exact version is in `packageManager` in `package.json`). You do not need a
+Cloudflare account.
 
 ```sh
 pnpm install
-cp apps/portal/.dev.vars.example apps/portal/.dev.vars   # llena BETTER_AUTH_SECRET y ADMIN_TOKEN
+cp apps/portal/.dev.vars.example apps/portal/.dev.vars   # fill in BETTER_AUTH_SECRET and ADMIN_TOKEN
 pnpm db:migrate:local
 pnpm db:seed:local
 pnpm dev
 ```
 
-Los pasos completos están en el [README](README.md#probarlo-en-local).
+The full steps are in the [README](README.md#try-it-locally).
 
-## Antes de abrir un pull request
+## Before opening a pull request
 
-Corre, desde la raíz, y que las tres pasen:
+From the root, run these and make sure all three pass:
 
 ```sh
-pnpm check   # svelte-check y tsc en todo el monorepo
-pnpm test    # Vitest (unidad e integración)
-pnpm lint    # prettier --check y ESLint
+pnpm check   # svelte-check and tsc across the monorepo
+pnpm test    # Vitest (unit and integration)
+pnpm lint    # prettier --check and ESLint
 ```
 
-Si tocaste pantallas del portal, corre también las pruebas de navegador (Playwright, Chromium). Son las
-del job `navegador` de [`ci.yml`](.github/workflows/ci.yml), que también corre en cada pull request:
+If you touched portal screens, also run the browser tests (Playwright, Chromium). They are the ones in the
+`navegador` job of [`ci.yml`](.github/workflows/ci.yml), which also runs on every pull request:
 
 ```sh
-pnpm --filter @avances/portal exec playwright install chromium   # una sola vez
-# Crea apps/portal/.dev.vars.e2e como lo hace el paso «Variables locales del portal» de ci.yml
+pnpm --filter @avances/portal exec playwright install chromium   # once
+# Create apps/portal/.dev.vars.e2e the way the "Variables locales del portal" step of ci.yml does
 pnpm test:e2e
 ```
 
-`.dev.vars.e2e` lleva valores de un solo uso (incluida una llave de GitHub de prueba) y está en
-`.gitignore`. No pongas ahí secretos reales. `pnpm test:a11y` mide accesibilidad con Lighthouse, solo en
-local.
+`.dev.vars.e2e` holds throwaway values (including a test GitHub key) and is in `.gitignore`. Do not put
+real secrets there. `pnpm test:a11y` measures accessibility with Lighthouse, locally only.
 
-Si tienes poca memoria, `VITEST_MAX_WORKERS=2 pnpm test` limita los procesos de las pruebas.
+If you are short on memory, `VITEST_MAX_WORKERS=2 pnpm test` limits the test processes.
 
-## Convenciones
+## Conventions
 
-- **Commits** en español, con prefijo convencional (`feat:`, `fix:`, `docs:`, `chore:`, `test:`) y, si
-  hay spec, su id: `feat(003): parser de tasks.md`.
-- **Código** en inglés (nombres, tablas, columnas, JSON interno); lo que ve el usuario, en español, con
-  Paraglide: cero textos fijos en los componentes.
-- **TypeScript estricto**, sin `any` salvo con un comentario que lo justifique. Toda entrada externa se
-  valida con zod (esquemas de `packages/core`).
-- **La lógica de dominio** (parser de `tasks.md`, cálculo del porcentaje) vive solo en `packages/core`.
-  No la dupliques.
-- **Migraciones solo aditivas:** no se borra ni se renombra una columna o tabla que el código anterior
-  todavía usa. No corras migraciones remotas ni despliegues: eso lo hace el dueño de cada instancia.
-- **Secretos** nunca en el repo.
-- **Si cambias el formato de `.avances.yml` o del payload de ingesta**, actualiza la
-  [especificación técnica](docs/contexto/especificacion-tecnica.md) y sube `schemaVersion`.
-- Si cambiaste `packages/cli`, regenera el archivo único con `pnpm bundle` (`templates/avances.mjs`) y
-  súbelo en el mismo pull request.
+- **Commits** are in Spanish, with a conventional prefix (`feat:`, `fix:`, `docs:`, `chore:`, `test:`)
+  and, if there is a spec, its id: `feat(003): parser de tasks.md`. In a pull request, an English commit
+  message is fine; the maintainer rewrites it when applying it.
+- **Code** is in English (names, tables, columns, internal JSON); what the user sees is in Spanish, through
+  Paraglide: no hard-coded text in components.
+- **Strict TypeScript**, no `any` unless a comment justifies it. Every external input is validated with
+  zod (schemas in `packages/core`).
+- **Domain logic** (the `tasks.md` parser, the percentage calculation) lives only in `packages/core`.
+  Do not duplicate it.
+- **Additive migrations only:** never drop or rename a column or table that the previous code still uses.
+  Do not run remote migrations or deploys: that is up to the owner of each instance.
+- **Secrets** never go in the repo.
+- **If you change the format of `.avances.yml` or the ingest payload**, update the
+  [technical specification](docs/contexto/especificacion-tecnica.md) and bump `schemaVersion`.
+- If you changed `packages/cli`, regenerate the single-file bundle with `pnpm bundle`
+  (`templates/avances.mjs`) and include it in the same pull request.
 
 ## Spec Kit
 
-El proyecto se construye con [GitHub Spec Kit](https://github.com/github/spec-kit): cada cambio grande
-es un _spec_ en `specs/NNN-nombre/` (`spec.md`, `plan.md`, `tasks.md`), y el propio portal reporta su
-avance con esos archivos. Qué significa para ti:
+The project is built with [GitHub Spec Kit](https://github.com/github/spec-kit): each big change is a
+_spec_ in `specs/NNN-name/` (`spec.md`, `plan.md`, `tasks.md`), and the portal reports its own progress
+from those files. What that means for you:
 
-- Un cambio pequeño (un error, un texto) **no necesita spec**.
-- Un cambio grande se habla primero en un issue. Si se acepta, quien mantiene el proyecto escribe o
-  revisa el spec contigo antes de la implementación; los comandos son `/speckit-specify`,
-  `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks` e `/speckit-implement`.
-- Si trabajas dentro de un spec existente, marca cada tarea de su `tasks.md` en el mismo commit que la
-  implementa. El portal lee esos checkboxes; marcarlas tarde o en bloque falsea el avance. No reescribas
-  ni reordenes tareas ya marcadas.
-- Si una decisión del plan no se puede cumplir, no improvises en silencio: dilo en el pull request.
+- A small change (a bug, a text) **does not need a spec**.
+- A big change is discussed first in an issue. If accepted, the maintainer writes or reviews the spec
+  with you before implementation; the commands are `/speckit-specify`, `/speckit-clarify`,
+  `/speckit-plan`, `/speckit-tasks` and `/speckit-implement`.
+- If you work inside an existing spec, check off each task in its `tasks.md` in the same commit that
+  implements it. The portal reads those checkboxes; checking them late or in bulk falsifies the progress.
+  Do not rewrite or reorder tasks already checked.
+- If a decision in the plan cannot be met, do not improvise silently: say so in the pull request.
 
-El flujo completo (worktrees, handoffs, revisión) está en [AGENTS.md](AGENTS.md#flujo-de-trabajo-por-spec-spec-kit--orca).
+The full flow (worktrees, handoffs, review) is in [AGENTS.md](AGENTS.md#flujo-de-trabajo-por-spec-spec-kit--orca).
 
-## Licencia
+## License
 
-Al contribuir aceptas que tu aportación se publica bajo la [licencia MIT](LICENSE) del proyecto.
+By contributing you agree that your contribution is published under the project's [MIT license](LICENSE).
