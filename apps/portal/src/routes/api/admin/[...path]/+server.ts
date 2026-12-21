@@ -4,6 +4,7 @@ import { env } from 'cloudflare:workers';
 import { handleAdminRequest } from '#lib/server/admin/api.js';
 import { getDb } from '#lib/server/db/index.js';
 import { createSendEmail } from '#lib/server/email/send.js';
+import { emailLogoFor } from '#lib/server/brand.js';
 import { getBrand } from '#lib/server/platform.js';
 import type { RequestHandler } from './$types';
 
@@ -15,6 +16,7 @@ export const fallback: RequestHandler = ({ request }) => {
 			sendEmail: createSendEmail(env.EMAIL, env.MAIL_FROM, brand.name),
 			origin: env.PUBLIC_ORIGIN,
 			brandName: brand.name,
+			logo: emailLogoFor(brand, env.PUBLIC_ORIGIN),
 			adminToken: env.ADMIN_TOKEN,
 			now: () => new Date()
 		},

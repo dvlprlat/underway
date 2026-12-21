@@ -68,13 +68,18 @@ export async function addMember(
 		db,
 		sendEmail,
 		origin,
-		brandName
-	}: Pick<AdminDeps, 'db' | 'sendEmail' | 'origin' | 'brandName'>,
+		brandName,
+		logo
+	}: Pick<AdminDeps, 'db' | 'sendEmail' | 'origin' | 'brandName' | 'logo'>,
 	projectSlug: string,
 	rawEmail: string
 ): Promise<AddMemberResult> {
 	try {
-		const res = await inviteMember({ db, sendEmail, origin, brandName }, projectSlug, rawEmail);
+		const res = await inviteMember(
+			{ db, sendEmail, origin, brandName, logo },
+			projectSlug,
+			rawEmail
+		);
 		return {
 			email: normalizeEmail(rawEmail),
 			userCreated: res.userCreated,
@@ -95,7 +100,7 @@ export async function addMember(
  * cuenta; al pasarse no se agrega ni se envía nada. `/api/admin` no pasa por aquí.
  */
 export async function inviteFromPage(
-	deps: Pick<AdminDeps, 'db' | 'sendEmail' | 'origin' | 'brandName'>,
+	deps: Pick<AdminDeps, 'db' | 'sendEmail' | 'origin' | 'brandName' | 'logo'>,
 	adminId: string,
 	projectSlug: string,
 	rawEmail: string

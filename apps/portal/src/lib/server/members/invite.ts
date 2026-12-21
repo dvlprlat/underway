@@ -19,6 +19,7 @@ import {
 import type { Db } from '../db/index.js';
 import { clients, projectMembers, projects, user } from '../db/schema.js';
 import type { SendEmailFn } from '../email/send.js';
+import type { EmailLogo } from '../brand.js';
 import { inviteEmail } from '../email/templates.js';
 
 export interface InviteDeps {
@@ -28,6 +29,8 @@ export interface InviteDeps {
 	origin: string;
 	/** Nombre visible de la instancia (`BRAND_NAME`, por defecto "Underway"). */
 	brandName?: string;
+	/** Logo de la marca para el correo (`BRAND_EMAIL_LOGO_PNG`, T184); sin él, solo el nombre. */
+	logo?: EmailLogo;
 }
 
 export interface InviteResult {
@@ -95,7 +98,7 @@ export function refundInviteLimit(db: Db, adminId: string): Promise<void> {
 }
 
 function sendInvite(
-	{ sendEmail, origin, brandName }: InviteDeps,
+	{ sendEmail, origin, brandName, logo }: InviteDeps,
 	email: string,
 	project: { name: string; clientName: string }
 ): Promise<void> {
@@ -105,7 +108,8 @@ function sendInvite(
 			project: project.name,
 			client: project.clientName,
 			loginUrl: `${origin.replace(/\/+$/, '')}/login`,
-			brandName
+			brandName,
+			logo
 		})
 	});
 }

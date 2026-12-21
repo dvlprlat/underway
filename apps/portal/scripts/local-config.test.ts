@@ -51,7 +51,8 @@ describe('buildLocalConfig', () => {
 				'BRAND_NAME',
 				'GITHUB_APP_PRIVATE_KEY',
 				'BRAND_LOGO_SVG',
-				'BRAND_ICON_SVG'
+				'BRAND_ICON_SVG',
+				'BRAND_EMAIL_LOGO_PNG'
 			]
 		});
 	});

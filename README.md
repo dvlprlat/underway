@@ -118,11 +118,25 @@ Después:
 
 ## Marca
 
-Sin configuración extra, el portal se muestra como **Underway** con un ícono neutro. Para usar tu propia identidad sin modificar el código, carga hasta tres valores opcionales en el Worker (`wrangler secret put` en producción o `apps/portal/.dev.vars` en local):
+Sin configuración extra, el portal se muestra como **Underway** con un ícono neutro. Para usar tu propia identidad sin modificar el código, carga hasta cuatro valores opcionales en el Worker (`wrangler secret put` en producción o `apps/portal/.dev.vars` en local):
 
 - `BRAND_NAME`: nombre visible en la barra, el título del navegador y los correos (1 línea, máximo 60 caracteres).
 - `BRAND_LOGO_SVG`: logo en SVG servido en `/marca/logo.svg` (empieza con `<svg`, máximo **5 KB**).
 - `BRAND_ICON_SVG`: ícono/favicon en SVG servido en `/marca/icono.svg` (empieza con `<svg`, máximo **5 KB**).
+- `BRAND_EMAIL_LOGO_PNG`: logo de los correos (código de acceso e invitación), en **PNG codificado en base64**, máximo **3 KiB** ya decodificado. Gmail y Outlook no muestran SVG, por eso el correo necesita un PNG. Sin este valor, los correos llevan solo el nombre en texto.
+
+### Logo de los correos
+
+El PNG se muestra a 140 px de ancho; hazlo al triple (420 px) para que se vea nítido en pantallas de alta densidad, con una proporción de hasta 140×80 (lo normal es 420×120). Pártelo de tu SVG y reduce la paleta para que pese menos de 3 KiB:
+
+```sh
+inkscape logo.svg -w 420 -o logo.png              # 420 px de ancho, fondo transparente
+convert logo.png -colors 16 PNG8:logo.png         # ImageMagick; o `pngquant 16` si lo tienes
+ls -l logo.png                                    # debe quedar por debajo de 3 072 bytes
+base64 -w0 logo.png | pnpm exec wrangler secret put BRAND_EMAIL_LOGO_PNG   # desde apps/portal/
+```
+
+En local, pon el resultado de `base64 -w0 logo.png` en `apps/portal/.dev.vars` como `BRAND_EMAIL_LOGO_PNG=…`. Si el valor no cumple (no es base64, no es un PNG o pesa más de 3 KiB), el portal lo ignora, deja un aviso en los registros sin imprimirlo y los correos salen sin logo. El logo lo sirve el propio portal en `/marca/logo-correo.png` (pública, sin cookies); el correo enlaza con la dirección de `PUBLIC_ORIGIN`, así que el portal tiene que ser alcanzable desde el exterior para que el cliente de correo lo descargue. Si el cliente bloquea las imágenes, se lee el nombre de la marca.
 
 Los colores (`brand.css` y `colors.ts`) y la tipografía (**DM Sans**, licencia SIL OFL 1.1 en `apps/portal/src/lib/brand/fonts/OFL.txt`) viven en [`apps/portal/src/lib/brand/`](apps/portal/src/lib/brand/README.md), donde está el detalle completo de personalización.
 

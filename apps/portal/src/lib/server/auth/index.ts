@@ -6,7 +6,15 @@ import { otpEmail } from '../email/templates.js';
 import type { AuthDeps } from '../platform.js';
 import { authOptions } from './options.js';
 
-export function createAuth({ db, sendEmail, waitUntil, secret, baseURL, brandName }: AuthDeps) {
+export function createAuth({
+	db,
+	sendEmail,
+	waitUntil,
+	secret,
+	baseURL,
+	brandName,
+	logo
+}: AuthDeps) {
 	return betterAuth({
 		...authOptions({
 			db,
@@ -14,7 +22,7 @@ export function createAuth({ db, sendEmail, waitUntil, secret, baseURL, brandNam
 			// pasa a `backgroundTasks`: la respuesta no espera al envío.
 			sendVerificationOTP: async ({ email, otp }) => {
 				try {
-					await sendEmail({ to: email, ...otpEmail({ code: otp, brandName }) });
+					await sendEmail({ to: email, ...otpEmail({ code: otp, brandName, logo }) });
 				} catch (error) {
 					// Nunca se registra el código, el correo ni el cuerpo del mensaje (FR-011).
 					console.error('auth: falló el envío del correo de código', describeError(error));

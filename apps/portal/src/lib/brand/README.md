@@ -1,6 +1,6 @@
 # Marca e identidad visual
 
-Underway funciona sin configuración extra: se presenta como **Underway** con un ícono neutro (`icon.svg`). Para poner la marca de tu estudio o empresa sin tocar el código, usa las tres variables opcionales del Worker.
+Underway funciona sin configuración extra: se presenta como **Underway** con un ícono neutro (`icon.svg`). Para poner la marca de tu estudio o empresa sin tocar el código, usa las cuatro variables opcionales del Worker.
 
 ## 1. Nombre, logo e ícono (sin tocar código)
 
@@ -11,6 +11,7 @@ Se cargan una sola vez como secretos de Cloudflare Workers (o en `apps/portal/.d
 | `BRAND_NAME` | Texto de una sola línea, hasta 60 caracteres | `Underway` |
 | `BRAND_LOGO_SVG` | Documento SVG que empieza con `<svg`, hasta **5 KB** (5 120 bytes UTF-8) | Sin logo: muestra el ícono y `BRAND_NAME` en texto |
 | `BRAND_ICON_SVG` | Documento SVG que empieza con `<svg`, hasta **5 KB** (5 120 bytes UTF-8) | `icon.svg` neutro de Underway |
+| `BRAND_EMAIL_LOGO_PNG` | PNG en base64 (una línea), hasta **3 KiB** ya decodificado | Los correos llevan solo el nombre en texto |
 
 Un valor fuera de regla (vacío, varias líneas, encabezado `<?xml ...?>`, o mayor de 5 KB) se ignora con un aviso en consola y el portal vuelve al valor por defecto.
 
@@ -22,13 +23,22 @@ pnpm exec wrangler secret put BRAND_LOGO_SVG < /ruta/a/logo.svg
 pnpm exec wrangler secret put BRAND_ICON_SVG < /ruta/a/icono.svg
 ```
 
+El PNG de los correos sale de tu SVG (Gmail y Outlook no muestran SVG):
+
+```sh
+inkscape logo.svg -w 420 -o logo.png
+convert logo.png -colors 16 PNG8:logo.png        # menos de 3 072 bytes
+base64 -w0 logo.png | pnpm exec wrangler secret put BRAND_EMAIL_LOGO_PNG
+```
+
 En local puedes poner las mismas variables en `apps/portal/.dev.vars` (en una sola línea para los SVG) y reiniciar `pnpm dev`.
 
 ### Cómo se sirven
 
 - `/marca/logo.svg` y `/marca/icono.svg` responden `image/svg+xml`, `Cache-Control: public, max-age=3600` y `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`.
 - Son públicas y no envían cookies, por lo que pueden almacenarse en caché. Si `BRAND_LOGO_SVG` no está configurado, `/marca/logo.svg` responde `404`.
-- Los correos usan `BRAND_NAME` en texto plano y HTML (sin imágenes externas, para compatibilidad con Outlook y Gmail).
+- `/marca/logo-correo.png` responde `image/png` con `ETag`; si la URL lleva la versión vigente (`?v=…`, la que ponen los correos) la caché es de un año, y si no, de una hora. Responde `404` si `BRAND_EMAIL_LOGO_PNG` no está configurado o no es válido.
+- Los correos usan `BRAND_NAME` en texto plano y HTML. Con `BRAND_EMAIL_LOGO_PNG`, el HTML lleva el logo arriba (140 px de ancho, con el nombre como texto alternativo); sin él, no llevan imágenes. El texto plano nunca cambia.
 
 ## 2. Colores
 

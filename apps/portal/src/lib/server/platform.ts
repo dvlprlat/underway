@@ -2,7 +2,13 @@
 // `cloudflare:workers` (research R8). Arma las dependencias reales a partir de los bindings del Worker;
 // la lógica las recibe como parámetros, así las pruebas pasan las suyas.
 import { env, waitUntil } from 'cloudflare:workers';
-import { readBrand, type BrandConfig, type BrandEnv } from './brand.js';
+import {
+	emailLogoFor,
+	readBrand,
+	type BrandConfig,
+	type BrandEnv,
+	type EmailLogo
+} from './brand.js';
 import { getDb, type Db } from './db/index.js';
 import { createSendEmail, type SendEmailFn } from './email/send.js';
 import { readGithubAppConfig } from './github/config.js';
@@ -19,6 +25,8 @@ export interface AuthDeps {
 	baseURL: string;
 	/** Nombre visible de la instancia (`BRAND_NAME`, por defecto "Underway"). */
 	brandName?: string;
+	/** Logo de la marca para los correos (`BRAND_EMAIL_LOGO_PNG`, T184); sin él, solo el nombre. */
+	logo?: EmailLogo;
 }
 
 /** Base de datos del Worker; solo dentro de una petición. */
@@ -41,7 +49,8 @@ export function getAuthDeps(): AuthDeps {
 		waitUntil,
 		secret: env.BETTER_AUTH_SECRET,
 		baseURL: env.PUBLIC_ORIGIN,
-		brandName: brand.name
+		brandName: brand.name,
+		logo: emailLogoFor(brand, env.PUBLIC_ORIGIN)
 	};
 }
 

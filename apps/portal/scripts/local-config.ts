@@ -21,7 +21,12 @@ import { fileURLToPath } from 'node:url';
 
 /** Nombres (nunca valores) que la copia local agrega a `secrets.required`. */
 export const GITHUB_SECRET_NAMES = ['GITHUB_APP_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET'] as const;
-export const BRAND_SECRET_NAMES = ['BRAND_NAME', 'BRAND_LOGO_SVG', 'BRAND_ICON_SVG'] as const;
+export const BRAND_SECRET_NAMES = [
+	'BRAND_NAME',
+	'BRAND_LOGO_SVG',
+	'BRAND_ICON_SVG',
+	'BRAND_EMAIL_LOGO_PNG'
+] as const;
 export const OPTIONAL_SECRET_NAMES = [...GITHUB_SECRET_NAMES, ...BRAND_SECRET_NAMES] as const;
 
 export const LOCAL_CONFIG_FILE = 'wrangler.local.jsonc';

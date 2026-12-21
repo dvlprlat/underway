@@ -88,6 +88,19 @@ describe('US6 · inviteMember', () => {
 		expect(message?.text).not.toMatch(/\b\d{6}\b/);
 	});
 
+	it('con logo de marca (T184) el aviso lo lleva arriba; sin él, igual que siempre', async () => {
+		const logo = { url: `${TEST_ORIGIN}/marca/logo-correo.png?v=0a1b2c3d`, height: 40 };
+		await inviteMember({ ...deps(), brandName: 'Taller Sol', logo }, 'demo', 'conlogo@example.com');
+		await inviteMember({ ...deps(), brandName: 'Taller Sol' }, 'demo', 'sinlogo@example.com');
+		const withLogo = mailbox.messagesTo('conlogo@example.com')[0];
+		const without = mailbox.messagesTo('sinlogo@example.com')[0];
+		expect(withLogo?.html).toContain(
+			`<img src="${logo.url}" alt="Taller Sol" width="140" height="40"`
+		);
+		expect(without?.html).not.toContain('<img');
+		expect(withLogo?.text).toBe(without?.text);
+	});
+
 	it('un correo existente invitado a otro proyecto no se duplica y recibe el aviso del nuevo', async () => {
 		const first = await inviteMember(deps(), 'demo', 'existente@example.com');
 		mailbox.clear();

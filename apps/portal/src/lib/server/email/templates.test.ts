@@ -99,3 +99,70 @@ describe('escapeHtml', () => {
 		);
 	});
 });
+
+describe('logo en los correos (T184)', () => {
+	const logo = { url: 'https://avances.astel.mx/marca/logo-correo.png?v=0a1b2c3d', height: 40 };
+	const imgTag = (html: string) => /<img\b[^>]*>/.exec(html)?.[0] ?? '';
+	const cases = [
+		['código', (l?: typeof logo) => otpEmail({ code: '048213', brandName: 'Taller Sol', logo: l })],
+		[
+			'invitación',
+			(l?: typeof logo) =>
+				inviteEmail({
+					project: 'Tienda',
+					client: 'Cliente X',
+					loginUrl: 'https://avances.astel.mx/login',
+					brandName: 'Taller Sol',
+					logo: l
+				})
+		]
+	] as const;
+
+	for (const [name, build] of cases) {
+		describe(name, () => {
+			it('con logo pone arriba una imagen con URL absoluta, medidas fijas, sin borde y alt con el nombre', () => {
+				const html = build(logo).html;
+				const img = imgTag(html);
+				expect(img).toContain('src="https://avances.astel.mx/marca/logo-correo.png?v=0a1b2c3d"');
+				expect(img).toContain('alt="Taller Sol"');
+				expect(img).toContain('width="140"');
+				expect(img).toContain('height="40"');
+				expect(img).toContain('border="0"');
+				expect(img).toMatch(/display:\s*block/);
+				expect(img).toMatch(/border:\s*0/);
+				// Con imágenes bloqueadas el alt se ve como hoy el nombre: misma letra, tamaño y peso.
+				expect(img).toMatch(/font-size:\s*15px/);
+				expect(img).toMatch(/font-weight:\s*600/);
+				// Está en la franja de arriba, antes del título.
+				expect(html.indexOf('<img')).toBeLessThan(html.indexOf('<h1'));
+				expect(html.match(/<img\b/g)).toHaveLength(1);
+				// El nombre en texto ya no se repite como celda aparte: lo cubre el alt.
+				expect(html).not.toMatch(/>Taller Sol<\/td>/);
+			});
+
+			it('el texto plano es idéntico con y sin logo', () => {
+				expect(build(logo).text).toBe(build(undefined).text);
+				expect(build(logo).subject).toBe(build(undefined).subject);
+			});
+
+			it('sin logo el HTML queda exactamente como antes: nombre en texto y ninguna imagen', () => {
+				const html = build(undefined).html;
+				expect(html).not.toMatch(/<(img|svg)\b/i);
+				expect(html).toMatch(/font-weight: 600;">Taller Sol<\/td>/);
+			});
+		});
+	}
+
+	it('el alt escapa el nombre de la marca y la URL se escapa como atributo', () => {
+		const hostile = otpEmail({
+			code: '048213',
+			brandName: '"><script>x</script> & Co',
+			logo: { url: 'https://avances.astel.mx/marca/logo-correo.png?v="><b>', height: 40 }
+		});
+		const img = imgTag(hostile.html);
+		expect(img).toContain('alt="&quot;&gt;&lt;script&gt;x&lt;/script&gt; &amp; Co"');
+		expect(img).toContain('?v=&quot;&gt;&lt;b&gt;"');
+		expect(hostile.html).not.toContain('<script>');
+		expect(hostile.html).not.toContain('<b>');
+	});
+});

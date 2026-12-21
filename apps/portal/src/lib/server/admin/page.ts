@@ -99,12 +99,13 @@ export interface AdminActionContext {
 
 /** Dependencias reales a partir de `getAuthDeps()`: `{ db, sendEmail, origin, now }`. */
 export function adminDeps(): AdminDeps {
-	const { db, sendEmail, baseURL, brandName } = getAuthDeps();
+	const { db, sendEmail, baseURL, brandName, logo } = getAuthDeps();
 	return {
 		db,
 		sendEmail,
 		origin: baseURL,
 		brandName,
+		logo,
 		now: () => new Date()
 	};
 }

@@ -1,10 +1,11 @@
 // Plantillas de los correos del portal (§8, FR-010, FR-021, spec 011 research R11).
 // Funciones puras: devuelven asunto, texto plano y HTML con tablas (compatible con Outlook Windows
-// y Gmail), colores de marca, letra del sistema y sin imágenes. Todo valor externo se escapa.
+// y Gmail), colores de marca y letra del sistema. Sin imágenes, salvo el logo opcional de la marca
+// (T184). Todo valor externo se escapa.
 import { BRAND_COLORS } from '#lib/brand/colors.js';
 import { m } from '#lib/paraglide/messages.js';
 import { OTP_EXPIRES_IN_SECONDS } from '../auth/options.js';
-import { DEFAULT_BRAND_NAME } from '../brand.js';
+import { DEFAULT_BRAND_NAME, EMAIL_LOGO_WIDTH, type EmailLogo } from '../brand.js';
 
 export interface EmailContent {
 	subject: string;
@@ -31,8 +32,13 @@ const MONO_FONT = 'Menlo, Consolas, monospace';
  * Documento HTML con tablas y `bgcolor` (research R11, maquetas/correo-*.html).
  * `body` ya viene con todo valor externo escapado.
  */
-function layout(title: string, body: string, brandName: string): string {
+function layout(title: string, body: string, brandName: string, logo?: EmailLogo): string {
 	const portal = escapeHtml(brandName);
+	const headerStyle = 'font-size: 15px; font-weight: 600;';
+	// Con logo, el nombre pasa al `alt` con la misma letra, para que con imágenes bloqueadas se lea igual.
+	const header = logo
+		? `<img src="${escapeHtml(logo.url)}" alt="${portal}" width="${EMAIL_LOGO_WIDTH}" height="${logo.height}" border="0" style="display: block; border: 0; outline: none; text-decoration: none; ${headerStyle} line-height: 20px; font-family: ${SANS_FONT}; color: ${BRAND_COLORS.ink};">`
+		: portal;
 	const footer = escapeHtml(m.email_footer({ portal: brandName }));
 	return [
 		'<!doctype html>',
@@ -48,7 +54,7 @@ function layout(title: string, body: string, brandName: string): string {
 		'<tr>',
 		'<td align="center" style="padding: 24px 12px;">',
 		`<table role="presentation" width="480" cellpadding="0" cellspacing="0" bgcolor="${BRAND_COLORS.paper}" style="width: 100%; max-width: 480px; border: 1px solid ${BRAND_COLORS.rule}; font-family: ${SANS_FONT}; color: ${BRAND_COLORS.ink};">`,
-		`<tr><td style="padding: 20px 28px; border-bottom: 2px solid ${BRAND_COLORS.ink}; font-size: 15px; font-weight: 600;">${portal}</td></tr>`,
+		`<tr><td style="padding: 20px 28px; border-bottom: 2px solid ${BRAND_COLORS.ink}; ${headerStyle}">${header}</td></tr>`,
 		'<tr><td style="padding: 28px; font-size: 16px; line-height: 24px;">',
 		body,
 		'</td></tr>',
@@ -65,10 +71,12 @@ function layout(title: string, body: string, brandName: string): string {
 /** Correo del código de un solo uso (FR-010, maquetas/correo-codigo.html). */
 export function otpEmail({
 	code,
-	brandName = DEFAULT_BRAND_NAME
+	brandName = DEFAULT_BRAND_NAME,
+	logo
 }: {
 	code: string;
 	brandName?: string;
+	logo?: EmailLogo;
 }): EmailContent {
 	const minutes = OTP_EXPIRES_IN_SECONDS / 60;
 	const subject = m.email_otp_subject({ code });
@@ -88,7 +96,8 @@ export function otpEmail({
 			`<p style="margin: 0 0 16px;">${escapeHtml(body)}</p>`,
 			`<p style="margin: 0; font-size: 14px; line-height: 21px; color: ${BRAND_COLORS.muted};">${escapeHtml(ignore)}</p>`
 		].join('\n'),
-		brandName
+		brandName,
+		logo
 	);
 
 	return { subject, text, html };
@@ -102,12 +111,14 @@ export function inviteEmail({
 	project,
 	client,
 	loginUrl,
-	brandName = DEFAULT_BRAND_NAME
+	brandName = DEFAULT_BRAND_NAME,
+	logo
 }: {
 	project: string;
 	client: string;
 	loginUrl: string;
 	brandName?: string;
+	logo?: EmailLogo;
 }): EmailContent {
 	const subject = m.email_invite_subject({ project });
 	const heading = m.email_invite_heading({ project });
@@ -145,7 +156,8 @@ export function inviteEmail({
 			'</tr></table>',
 			`<p style="margin: 20px 0 0; font-size: 14px; line-height: 21px; color: ${BRAND_COLORS.muted}; word-break: break-all;">${escapeHtml(help)}</p>`
 		].join('\n'),
-		brandName
+		brandName,
+		logo
 	);
 
 	return { subject, text, html };

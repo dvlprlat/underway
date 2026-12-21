@@ -28,3 +28,6 @@ PUBLIC_ORIGIN=http://localhost:5173
 # BRAND_NAME=
 # BRAND_LOGO_SVG=
 # BRAND_ICON_SVG=
+# Logo de los correos: un PNG en base64 en una sola línea (hasta 3 KiB ya decodificado; Gmail y Outlook
+# no muestran SVG). Ver "Marca" en el README: `base64 -w0 logo.png`.
+# BRAND_EMAIL_LOGO_PNG=

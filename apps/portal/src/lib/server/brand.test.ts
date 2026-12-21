@@ -4,10 +4,14 @@ import { renderHtml } from '#lib/components/render-html.js';
 import { m } from '#lib/paraglide/messages.js';
 import defaultIconSvg from '../brand/icon.svg?raw';
 import { inviteEmail, otpEmail } from './email/templates.js';
+import { makeTestPng, toBase64 } from './testing/png.js';
 import {
 	DEFAULT_BRAND_NAME,
+	EMAIL_LOGO_WIDTH,
 	MAX_BRAND_NAME_LENGTH,
 	MAX_BRAND_SVG_BYTES,
+	MAX_EMAIL_LOGO_BYTES,
+	emailLogoFor,
 	readBrand,
 	toBrandView
 } from './brand.js';
@@ -161,5 +165,124 @@ describe('readBrand', () => {
 			expect(content).toContain('Taller Sol');
 			expect(content).not.toContain('Underway');
 		}
+	});
+});
+
+describe('readBrand · BRAND_EMAIL_LOGO_PNG (T184)', () => {
+	const png = makeTestPng(420, 120);
+
+	function read(value: unknown) {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			const brand = readBrand({ BRAND_EMAIL_LOGO_PNG: value });
+			return { brand, warn: warn.mock.calls.flat().join(' '), warnCalls: warn.mock.calls.length };
+		} finally {
+			warn.mockRestore();
+		}
+	}
+
+	it('sin configurar o vacío no hay logo de correo y no avisa', () => {
+		for (const value of [undefined, '']) {
+			const { brand, warnCalls } = read(value);
+			expect(brand.emailLogo).toBeNull();
+			expect(warnCalls).toBe(0);
+		}
+	});
+
+	it('acepta un PNG en base64, con espacios o salto de línea al borde, y guarda los bytes exactos', () => {
+		const { brand, warnCalls } = read(`  ${toBase64(png)}\n`);
+		expect(brand.emailLogo).not.toBeNull();
+		expect(Array.from(brand.emailLogo?.png ?? [])).toEqual(Array.from(png));
+		expect(brand.emailLogo?.version).toMatch(/^[0-9a-f]{8}$/);
+		expect(warnCalls).toBe(0);
+	});
+
+	it('calcula el alto con el que se muestra a 140 px de ancho según la proporción real del PNG', () => {
+		expect(EMAIL_LOGO_WIDTH).toBe(140);
+		expect(read(toBase64(makeTestPng(420, 120))).brand.emailLogo?.height).toBe(40);
+		expect(read(toBase64(makeTestPng(280, 140))).brand.emailLogo?.height).toBe(70);
+	});
+
+	it('la versión cambia si cambian los bytes', () => {
+		const a = read(toBase64(makeTestPng(420, 120))).brand.emailLogo?.version;
+		const b = read(toBase64(makeTestPng(420, 118))).brand.emailLogo?.version;
+		expect(a).toBeDefined();
+		expect(a).not.toBe(b);
+	});
+
+	it('acepta un PNG de justo 3 KiB', () => {
+		const exact = new Uint8Array(MAX_EMAIL_LOGO_BYTES);
+		exact.set(png.subarray(0, 33)); // firma + IHDR; el resto no se decodifica
+		expect(read(toBase64(exact)).brand.emailLogo).not.toBeNull();
+	});
+
+	it('ignora lo que no es un PNG válido y avisa sin imprimir el valor', () => {
+		const secret = 'secreto-marca';
+		const notPng = Buffer.from(`GIF89a${secret}`).toString('base64');
+		const noIhdr = toBase64(
+			Uint8Array.from([...png.subarray(0, 12), ...Buffer.from('XXXX'), ...png.subarray(16)])
+		);
+		const zeroWidth = toBase64(makeTestPng(0, 10));
+		const tooTall = toBase64(makeTestPng(100, 100));
+		const tooLarge = toBase64(new Uint8Array(MAX_EMAIL_LOGO_BYTES + 1).fill(7));
+		const bigPng = new Uint8Array(MAX_EMAIL_LOGO_BYTES + 1);
+		bigPng.set(png.subarray(0, 33));
+		const values: unknown[] = [
+			notPng,
+			'esto no es base64 !!',
+			`${toBase64(png)}%`,
+			noIhdr,
+			zeroWidth,
+			tooTall,
+			tooLarge,
+			toBase64(bigPng),
+			'A'.repeat(20_000),
+			42,
+			{ png: 1 }
+		];
+		for (const value of values) {
+			const { brand, warn, warnCalls } = read(value);
+			expect(brand.emailLogo).toBeNull();
+			expect(warnCalls).toBe(1);
+			expect(warn).toContain('BRAND_EMAIL_LOGO_PNG');
+			expect(warn).not.toContain(secret);
+			if (typeof value === 'string') expect(warn).not.toContain(value.slice(0, 20));
+		}
+	});
+
+	it('un valor inválido no afecta al nombre, al logo SVG ni al ícono', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			const brand = readBrand({
+				BRAND_NAME: 'Taller Sol',
+				BRAND_LOGO_SVG: VALID_LOGO,
+				BRAND_EMAIL_LOGO_PNG: 'no-es-png'
+			});
+			expect(brand.name).toBe('Taller Sol');
+			expect(brand.logoSvg).toBe(VALID_LOGO);
+			expect(brand.emailLogo).toBeNull();
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it('emailLogoFor arma la URL absoluta con la versión y sin barras de más; sin logo da undefined', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			const brand = readBrand({ BRAND_EMAIL_LOGO_PNG: toBase64(png) });
+			const logo = emailLogoFor(brand, 'https://avances.astel.mx/');
+			expect(logo).toEqual({
+				url: `https://avances.astel.mx/marca/logo-correo.png?v=${brand.emailLogo?.version}`,
+				height: 40
+			});
+			expect(emailLogoFor(readBrand({}), 'https://avances.astel.mx')).toBeUndefined();
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it('toBrandView no expone nada del logo de correo', () => {
+		const brand = readBrand({ BRAND_EMAIL_LOGO_PNG: toBase64(png) });
+		expect(toBrandView(brand)).toEqual({ name: 'Underway', hasLogo: false });
 	});
 });
