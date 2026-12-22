@@ -104,7 +104,8 @@
 						{m.admin_summary_progress_heading({
 							percent: formatCount(data.overview.progress.percent),
 							done: formatCount(data.overview.progress.done),
-							total: formatCount(data.overview.progress.total)
+							total: formatCount(data.overview.progress.total),
+							totalCount: data.overview.progress.total
 						})}
 					{:else}
 						{m.admin_summary_progress_no_tasks()}

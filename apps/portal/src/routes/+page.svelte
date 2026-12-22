@@ -47,7 +47,8 @@
 							>
 								{m.report_tasks_count({
 									done: formatCount(project.progress.done),
-									total: formatCount(project.progress.total)
+									total: formatCount(project.progress.total),
+									totalCount: project.progress.total
 								})}
 								{#if project.progress.pendingSpecs > 0}
 									<small class="block text-sm text-muted">

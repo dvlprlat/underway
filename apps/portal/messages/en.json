@@ -63,7 +63,22 @@
 	"admin_notice_not_entered_detail_one": "Their invitation was sent {days} days ago.",
 	"admin_notice_not_entered_detail_many": "The first invitation was sent {days} days ago.",
 	"admin_notice_not_entered_action_many": "See people",
-	"admin_summary_progress_heading": "Progress: {percent}%, {done} of {total} tasks",
+	"admin_summary_progress_heading": [
+		{
+			"declarations": [
+				"input percent",
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "Progress: {percent}%, {done} of {total} task",
+				"totalPlural=other": "Progress: {percent}%, {done} of {total} tasks"
+			}
+		}
+	],
 	"admin_summary_progress_heading_plain": "Progress",
 	"admin_summary_progress_no_tasks": "Progress: no tasks planned yet",
 	"admin_summary_empty_body": "No progress has arrived yet. It shows up as soon as the repository is connected and has its .avances.yml file.",
@@ -344,7 +359,21 @@
 	"admin_project_reopened": "Project reopened.",
 	"admin_project_status_unchanged": "The project already had that status; nothing changed.",
 	"admin_specs_empty": "No spec has sent progress yet.",
-	"admin_spec_tasks": "{done} of {total} tasks",
+	"admin_spec_tasks": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} of {total} task",
+				"totalPlural=other": "{done} of {total} tasks"
+			}
+		}
+	],
 	"admin_spec_reset_confirm_title": "Delete the progress of {specId}",
 	"admin_spec_reset_confirm_consequence": "Your client will see this part as “Not started” until the repository sends it again. It doesn't touch the repository.",
 	"admin_spec_reset_confirm_submit": "Yes, delete",
@@ -519,20 +548,38 @@
 	"report_header_updated": "{client}. Updated {date}, {time}",
 	"report_header_finished": "{client}. Completed {date}",
 	"report_header_finished_nodate": "{client}. Completed",
-	"report_tasks_count": "{done} of {total} tasks",
+	"report_tasks_count": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} of {total} task",
+				"totalPlural=other": "{done} of {total} tasks"
+			}
+		}
+	],
 	"report_tasks_count_with_pending": [
 		{
 			"declarations": [
 				"input done",
 				"input total",
+				"input totalCount",
 				"input pending",
 				"input pendingText",
+				"local totalPlural = totalCount: plural",
 				"local pendingPlural = pending: plural"
 			],
-			"selectors": ["pendingPlural"],
+			"selectors": ["totalPlural", "pendingPlural"],
 			"match": {
-				"pendingPlural=one": "{done} of {total} tasks, not counting {pendingText} part not started",
-				"pendingPlural=other": "{done} of {total} tasks, not counting {pendingText} parts not started"
+				"totalPlural=one, pendingPlural=one": "{done} of {total} task, not counting {pendingText} part not started",
+				"totalPlural=one, pendingPlural=other": "{done} of {total} task, not counting {pendingText} parts not started",
+				"totalPlural=other, pendingPlural=one": "{done} of {total} tasks, not counting {pendingText} part not started",
+				"totalPlural=other, pendingPlural=other": "{done} of {total} tasks, not counting {pendingText} parts not started"
 			}
 		}
 	],

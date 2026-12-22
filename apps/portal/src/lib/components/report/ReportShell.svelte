@@ -58,11 +58,12 @@
 			return m.report_tasks_count_with_pending({
 				done,
 				total,
+				totalCount: header.progress.total,
 				pending: header.progress.pendingSpecs,
 				pendingText: formatCount(header.progress.pendingSpecs)
 			});
 		}
-		return m.report_tasks_count({ done, total });
+		return m.report_tasks_count({ done, total, totalCount: header.progress.total });
 	});
 
 	const printHref = $derived(

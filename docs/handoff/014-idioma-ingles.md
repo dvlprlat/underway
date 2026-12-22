@@ -133,12 +133,12 @@ Todas aceptadas por el orquestador (1 a 8 en la Pausa 1; 9 a 17 en la Pausa 2; 1
 19. **Aplicadas** en `en.json`: B2 y M1 a M18 y M21, tal como las propone la revisión (M5 «is complete»; M12 solo el
     título, el botón sigue «Mark as completed»; M13 «full report»). Los términos nuevos están en el glosario.
 20. **Pendientes fuera de 014** (no se aplican aquí, FR-002: `es.json` no cambia):
-    - **M19.** «{done} de {total} tareas» sin plural en español («0 de 1 tareas») en `report_tasks_count`,
+    - **M19 (resuelto en `fix-textos`).** «{done} de {total} tareas» sin plural en español («0 de 1 tareas») en `report_tasks_count`,
       `admin_summary_progress_heading` y `admin_spec_tasks`. En inglés tampoco se aplicó: `total` llega ya
       formateado como texto (`formatCount`), así que un plural en `en.json` necesitaría que los lugares de uso pasen
       el número (`totalCount`, como `email_progress_tasks_count`), lo que cambia las variables de la clave y,
       por la regla 2 del catálogo, también la de `es.json`. Necesita decisión del orquestador.
-    - **M20.** `es.json` cita textos que ya no existen en pantalla: «Tokens de ingesta»
+    - **M20. RESUELTO** (rama `fix-textos`): `es.json` ahora dice «Llave de envío» y «Volver a leer». Texto original: `es.json` citaba textos que ya no existen en pantalla: «Tokens de ingesta»
       (`admin_guide_step_token`) y «Volver a leer todo» (`admin_github_error_limits_background`). El inglés cita los
       que sí se ven. Corregir el español: «Llave de envío» y «Volver a leer».
 
@@ -184,7 +184,7 @@ Ninguna: T001 a T032 marcadas.
 
 **Pendientes fuera de 014** (decididos por el orquestador; FR-002: este spec no cambia ningún texto existente de `es.json`):
 
-- **M19.** Sin plural en "{done} de {total} tareas" (`report_tasks_count`, `admin_summary_progress_heading`, `admin_spec_tasks`): con `total` = 1 dice "0 de 1 tareas" y, en inglés, "0 of 1 tasks". Un plural necesita que los lugares de uso pasen el número (`totalCount`, como `email_progress_tasks_count`), lo que cambia las variables de la clave y, por la regla 2 del catálogo, también `es.json`.
+- **M19. RESUELTO** (rama `fix-textos`): plural según `totalCount` en `report_tasks_count`, `report_tasks_count_with_pending` (dos selectores: total y pendientes), `admin_summary_progress_heading` y `admin_spec_tasks`, en `es.json` y `en.json`; prueba en `src/lib/i18n/plural-tareas.test.ts`. Texto original: sin plural en "{done} de {total} tareas" (`report_tasks_count`, `admin_summary_progress_heading`, `admin_spec_tasks`): con `total` = 1 dice "0 de 1 tareas" y, en inglés, "0 of 1 tasks". Un plural necesita que los lugares de uso pasen el número (`totalCount`, como `email_progress_tasks_count`), lo que cambia las variables de la clave y, por la regla 2 del catálogo, también `es.json`.
 - **M20.** `es.json` cita textos que ya no existen en pantalla: «Tokens de ingesta» (`admin_guide_step_token`) y «Volver a leer todo» (`admin_github_error_limits_background`). Corregir el español a «Llave de envío» y «Volver a leer» (el inglés ya cita los que se ven).
 
 Riesgos: nada impide hoy un texto fijo en un componente nuevo (revisión del código, R-06). `catalog.test.ts` y `sin-espanol.test.ts` solo miran el catálogo y lo que renderizan las pantallas con prueba (correos y pantallas del cliente); las de `/admin` con datos (alta, proyecto, repositorio, ajustes) se cubren con `assertLanguage` en `capturas:en`, que es manual. Un `<p>Guardado</p>` en un componente nuevo de `/admin` pasaría `pnpm test`; la auditoría de T031 no encontró ninguno hoy. Una prueba que recorra `src/**/*.svelte` buscando texto entre etiquetas o letras del español entraría limpia y queda como mejora. Además, una frase nueva en `es.json` sin su par en `en.json` rompe `pnpm test` (es lo que se busca). El detector de español (`messages/spanish-fragments.ts`) solo mira fragmentos de más de 12 caracteres sin variables; una frase corta olvidada no lo dispararía, pero `catalog.test.ts` (regla 4) sí detecta que un texto en inglés es idéntico al español.

@@ -236,7 +236,8 @@
 						{#each data.specs as spec (spec.specId)}
 							{@const tasks = m.admin_spec_tasks({
 								done: formatCount(spec.tasksDone),
-								total: formatCount(spec.tasksTotal)
+								total: formatCount(spec.tasksTotal),
+								totalCount: spec.tasksTotal
 							})}
 							{@const status = statusLabel(spec.status)}
 							{@const when = formatWhen(spec.updatedAt, data.now)}

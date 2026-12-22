@@ -63,7 +63,22 @@
 	"admin_notice_not_entered_detail_one": "Su invitación es de hace {days} días.",
 	"admin_notice_not_entered_detail_many": "La primera invitación es de hace {days} días.",
 	"admin_notice_not_entered_action_many": "Ver personas",
-	"admin_summary_progress_heading": "Avance: {percent}%, {done} de {total} tareas",
+	"admin_summary_progress_heading": [
+		{
+			"declarations": [
+				"input percent",
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "Avance: {percent}%, {done} de {total} tarea",
+				"totalPlural=other": "Avance: {percent}%, {done} de {total} tareas"
+			}
+		}
+	],
 	"admin_summary_progress_heading_plain": "Avance",
 	"admin_summary_progress_no_tasks": "Avance: sin tareas planeadas todavía",
 	"admin_summary_empty_body": "Todavía no llega ningún avance. Aparece en cuanto el repo esté conectado y tenga su archivo .avances.yml.",
@@ -344,7 +359,21 @@
 	"admin_project_reopened": "Proyecto reabierto.",
 	"admin_project_status_unchanged": "El proyecto ya tenía ese estado; no hubo cambios.",
 	"admin_specs_empty": "Todavía no llega avance de ningún spec.",
-	"admin_spec_tasks": "{done} de {total} tareas",
+	"admin_spec_tasks": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} de {total} tarea",
+				"totalPlural=other": "{done} de {total} tareas"
+			}
+		}
+	],
 	"admin_spec_reset_confirm_title": "Borrar el avance de {specId}",
 	"admin_spec_reset_confirm_consequence": "Tu cliente verá esta parte como «Por iniciar» hasta que el repo la vuelva a enviar. No toca el repo.",
 	"admin_spec_reset_confirm_submit": "Sí, borrar",
@@ -429,7 +458,7 @@
 	"admin_github_error_project_mismatch": ".avances.yml dice otro proyecto. Cambia la línea para que quede así:",
 	"admin_github_error_unknown_spec": "El avance trae partes que no están en .avances.yml. Agrégalas y sube el cambio:",
 	"admin_github_error_limits_exceeded": "El repo pasa los límites del portal (500 specs, 10 000 tareas por spec):",
-	"admin_github_error_limits_background": "El repo tiene más de 150 specs y la lectura completa no cabe en el aviso de GitHub. Pulsa «Volver a leer todo».",
+	"admin_github_error_limits_background": "El repo tiene más de 150 specs y la lectura completa no cabe en el aviso de GitHub. Pulsa «Volver a leer».",
 	"admin_github_error_tree_truncated": "La carpeta specs/ es demasiado grande para leerla.",
 	"admin_github_error_file_too_large": "Un archivo pasa de 1 MB:",
 	"admin_github_error_unsupported_entry": "Estas entradas del repo son enlaces simbólicos o submódulos y la App no puede leerlas:",
@@ -448,7 +477,7 @@
 	"admin_guide_file_config": "templates/avances.yml → .avances.yml",
 	"admin_guide_step_config": "En .avances.yml escribe esta línea y agrega una entrada por cada carpeta de specs/. Si falta alguna, el envío falla a propósito, para que nada se quede fuera.",
 	"admin_guide_config_line": "proyecto: {slug}",
-	"admin_guide_step_token": "Genera un token en la sección «Tokens de ingesta» de esta página y guárdalo en GitHub como secreto AVANCES_TOKEN (Settings → Secrets and variables → Actions → New repository secret).",
+	"admin_guide_step_token": "Genera un token en la sección «Llave de envío» de esta página y guárdalo en GitHub como secreto AVANCES_TOKEN (Settings → Secrets and variables → Actions → New repository secret).",
 	"admin_guide_step_first_push": "Haz el primer envío completo: en GitHub, Actions → avances → Run workflow, marca «all» y ejecútalo. Desde ahí, cada push envía solo lo que cambió.",
 	"admin_guide_more": "Más detalle en templates/README.md del repo del portal.",
 	"login_title": "Entrar",
@@ -519,20 +548,38 @@
 	"report_header_updated": "{client}. Actualizado el {date}, {time}",
 	"report_header_finished": "{client}. Terminado el {date}",
 	"report_header_finished_nodate": "{client}. Terminado",
-	"report_tasks_count": "{done} de {total} tareas",
+	"report_tasks_count": [
+		{
+			"declarations": [
+				"input done",
+				"input total",
+				"input totalCount",
+				"local totalPlural = totalCount: plural"
+			],
+			"selectors": ["totalPlural"],
+			"match": {
+				"totalPlural=one": "{done} de {total} tarea",
+				"totalPlural=other": "{done} de {total} tareas"
+			}
+		}
+	],
 	"report_tasks_count_with_pending": [
 		{
 			"declarations": [
 				"input done",
 				"input total",
+				"input totalCount",
 				"input pending",
 				"input pendingText",
+				"local totalPlural = totalCount: plural",
 				"local pendingPlural = pending: plural"
 			],
-			"selectors": ["pendingPlural"],
+			"selectors": ["totalPlural", "pendingPlural"],
 			"match": {
-				"pendingPlural=one": "{done} de {total} tareas, sin contar {pendingText} parte por empezar",
-				"pendingPlural=other": "{done} de {total} tareas, sin contar {pendingText} partes por empezar"
+				"totalPlural=one, pendingPlural=one": "{done} de {total} tarea, sin contar {pendingText} parte por empezar",
+				"totalPlural=one, pendingPlural=other": "{done} de {total} tarea, sin contar {pendingText} partes por empezar",
+				"totalPlural=other, pendingPlural=one": "{done} de {total} tareas, sin contar {pendingText} parte por empezar",
+				"totalPlural=other, pendingPlural=other": "{done} de {total} tareas, sin contar {pendingText} partes por empezar"
 			}
 		}
 	],
